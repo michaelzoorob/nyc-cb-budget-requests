@@ -15,7 +15,7 @@ h1{margin:0 0 4px;font-size:19px}
 h2{font-size:15px;margin:0 0 4px}
 .sub{color:var(--mut);margin:0 0 12px;font-size:13px;max-width:900px}
 .bar-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-select{padding:7px 9px;border:1px solid var(--bd);border-radius:8px;font-size:13px;background:#fff;color:var(--ink)}
+select{padding:7px 9px;border:1px solid var(--bd);border-radius:8px;font-size:13px;background:#fff;color:var(--ink);max-width:100%}
 .btn{padding:7px 12px;border:1px solid var(--acc);border-radius:8px;font-size:13px;text-decoration:none;white-space:nowrap}
 .cards{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .card{background:#f1f5f9;border:1px solid var(--bd);border-radius:8px;padding:8px 12px;min-width:110px}
@@ -104,6 +104,11 @@ function fmt(n, d){ return Number(n).toLocaleString("en-US", {maximumFractionDig
 function pct(x){ return Math.round(x * 100) + "%"; }
 function boardName(b){ return b.borough + " Community Board " + b.code.replace(/^\D+/, ""); }
 function shortName(code){ var b = D.boards[code]; return b.borough + " CB" + code.replace(/^\D+/, ""); }
+// Every neighborhood the atlas lists (alphabetically), with those in DCP's area name first.
+function neighborhoods(b){
+  var all = b.neighborhoods.split(", "), first = b.areaName.split(", ").filter(function(n){ return all.indexOf(n) >= 0; });
+  return first.concat(all.filter(function(n){ return first.indexOf(n) < 0; })).join(", ");
+}
 function fy(y){ return "FY" + y; }
 function yearRange(ys){
   if (!ys.length) return "";
@@ -218,7 +223,7 @@ function renderOverview(){
     html += '<div class="ov-b"><h3>' + boro + "</h3>";
     codes.forEach(function(c){
       var gaps = Object.values(D.boards[c].needs).filter(function(n){ return classify(n).k === "gap"; }).length;
-      html += '<a href="?board=' + c + '"><span>CB ' + c.replace(/^\D+/, "") + ' <span class="small">' + esc(D.boards[c].neighborhoods.split(",").slice(0, 2).join(",")) + "</span></span>" +
+      html += '<a href="?board=' + c + '"><span>CB ' + c.replace(/^\D+/, "") + ' <span class="small">' + esc(D.boards[c].areaName) + "</span></span>" +
         (gaps ? '<span class="tag t-gap">' + gaps + "</span>" : '<span class="small">–</span>') + "</a>";
     });
     html += "</div>";
@@ -230,7 +235,7 @@ function renderBoard(code){
   var b = D.boards[code], P = b.profile;
   $("title").textContent = boardName(b) + ": next-cycle planner";
   document.title = shortName(code) + " · Next-Cycle Planner";
-  $("subtitle").textContent = b.neighborhoods + ". What the district’s data and the City’s past responses suggest for the FY" + (+D.latestFy + 1) + " budget requests.";
+  $("subtitle").textContent = neighborhoods(b) + ". What the district’s data and the City’s past responses suggest for the FY" + (+D.latestFy + 1) + " budget requests.";
   $("dash").href = "/dashboard/?board=" + code;
   $("back").href = FROM || "/dashboard/?board=" + code;
   var card = function(k, v, s){ return '<div class="card"><div class="k">' + k + '</div><div class="v">' + v + "</div>" + (s ? '<div class="s">' + s + "</div>" : "") + "</div>"; };
@@ -333,7 +338,8 @@ function footer(){
     "<li><b>Supported is not funded.</b> Support is read from the first sentence of the agency’s response. The Register has no funded amount.</li>" +
     "<li><b>Profiles approximate district boundaries.</b> ACS figures are aggregated from census tracts. Community districts are not Census geographies.</li>" +
     '</ul><p>Sources: <a href="' + D.sources["311"].url + '">' + esc(D.sources["311"].name) + '</a> · <a href="' + D.sources.register.url + '">' + esc(D.sources.register.name) +
-    '</a> · <a href="' + D.sources.profile.url + '">' + esc(D.sources.profile.name) + "</a>. Data built " + esc(D.generated.slice(0, 10)) + ".</p>";
+    '</a> · <a href="' + D.sources.profile.url + '">' + esc(D.sources.profile.name) + '</a> · <a href="' + D.sources.areas.url + '">' + esc(D.sources.areas.name) +
+    "</a>. Data built " + esc(D.generated.slice(0, 10)) + ".</p>";
 }
 
 function route(){
@@ -353,7 +359,7 @@ fetch(location.pathname.replace(/\/(index\.html)?$/, "") + "/planner.json").then
     var g = document.createElement("optgroup"); g.label = boro;
     Object.keys(D.boards).filter(function(c){ return D.boards[c].borough === boro; })
       .sort(function(a, b){ return D.boards[a].borocd - D.boards[b].borocd; })
-      .forEach(function(c){ var o = document.createElement("option"); o.value = c; o.textContent = shortName(c) + " · " + D.boards[c].neighborhoods.split(",")[0]; g.appendChild(o); });
+      .forEach(function(c){ var o = document.createElement("option"); o.value = c; o.textContent = shortName(c) + " · " + D.boards[c].areaName; g.appendChild(o); });
     sel.appendChild(g);
   });
   sel.addEventListener("change", function(){
