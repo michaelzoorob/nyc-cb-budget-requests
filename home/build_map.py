@@ -169,7 +169,6 @@ main{position:relative;flex:1 1 auto;min-height:0}
 .legend .row{display:flex;align-items:center;gap:6px;margin:2px 0}
 .legend .sw{width:11px;height:11px;border-radius:3px;display:inline-block;flex:0 0 auto}
 .leaflet-tooltip.cd-tip{font-size:12.5px;padding:4px 8px}
-.cd-tip .go{color:var(--mut);font-size:11.5px}
 .district-special{cursor:default!important}
 </style>
 </head>
@@ -222,7 +221,7 @@ var layer = L.geoJSON(DISTRICTS, {
   style: styleFor,
   onEachFeature: function(feature, lyr){
     var p = feature.properties;
-    lyr.bindTooltip(p.board ? "<b>" + esc(p.label) + "</b><br>" + esc(p.area) + '<br><span class="go">Click to view requests</span>' : esc(p.label),
+    lyr.bindTooltip(p.board ? "<b>" + esc(p.label) + "</b><br>" + esc(p.area) : esc(p.label),
       {sticky: true, className: "cd-tip"});
     lyr.on("mouseover", function(){
       if(!p.special) lyr.setStyle({fillOpacity: 0.7, weight: 2.5});
