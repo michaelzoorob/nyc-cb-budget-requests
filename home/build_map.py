@@ -5,7 +5,8 @@ shapefile) overlaid on OpenStreetMap tiles, in the style of boundaries.beta.nyc.
 
 Source: NYC Open Data, "Community Districts" (5crt-au7u), fetched live from the
 Socrata GeoJSON endpoint each time this script runs (not committed as raw data,
-same pattern as pipeline/ for the CSV builds).
+same pattern as pipeline/ for the CSV builds). Each district's tooltip also names
+its main neighborhoods, from "2020 Community District Tabulation Areas" (xn3r-zk6y).
 
 Unlike the rest of this site, this page is not fully self-contained: it loads
 Leaflet from a CDN and OpenStreetMap tile images over the network at view time,
@@ -20,7 +21,11 @@ import os
 import sys
 import urllib.request
 
-OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "index.html")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "pipeline"))
+from shared import CDTA_URL, area_names
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "index.html")
 SRC_URL = "https://data.cityofnewyork.us/resource/5crt-au7u.geojson?$limit=100"
 SIMPLIFY_EPS = 0.00005          # degrees; ~97k input points -> ~17k after simplifying
 
@@ -80,6 +85,12 @@ def main():
     data = fetch()
     feats = data["features"]
     assert len(feats) == 71, f"expected 71 community-district areas, got {len(feats)}"
+    # Draw the parks and airports last, whatever order the API returns, so their outlines
+    # stay on top of the districts' white borders.
+    feats.sort(key=lambda f: (f["properties"]["boro_cd"] in SPECIAL_NAMES, int(f["properties"]["boro_cd"])))
+    print("fetching", CDTA_URL, file=sys.stderr)
+    with urllib.request.urlopen(CDTA_URL) as r:
+        areas = area_names(json.load(r))
 
     out_features = []
     minlon = minlat = 1e9
@@ -114,6 +125,7 @@ def main():
             "type": "Feature",
             "properties": {
                 "label": label, "boro": boro_abbr, "special": is_special, "board": board_id,
+                "area": areas[board_id] if board_id else "",
             },
             "geometry": {"type": "MultiPolygon", "coordinates": simp_polys},
         })
@@ -157,6 +169,7 @@ main{position:relative;flex:1 1 auto;min-height:0}
 .legend .row{display:flex;align-items:center;gap:6px;margin:2px 0}
 .legend .sw{width:11px;height:11px;border-radius:3px;display:inline-block;flex:0 0 auto}
 .leaflet-tooltip.cd-tip{font-size:12.5px;padding:4px 8px}
+.cd-tip .go{color:var(--mut);font-size:11.5px}
 .district-special{cursor:default!important}
 </style>
 </head>
@@ -195,6 +208,8 @@ L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 }).addTo(map);
 
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
+
 function styleFor(feature){
   var p = feature.properties;
   if(p.special){
@@ -207,7 +222,7 @@ var layer = L.geoJSON(DISTRICTS, {
   style: styleFor,
   onEachFeature: function(feature, lyr){
     var p = feature.properties;
-    lyr.bindTooltip(p.board ? p.label + " → view requests" : p.label,
+    lyr.bindTooltip(p.board ? "<b>" + esc(p.label) + "</b><br>" + esc(p.area) + '<br><span class="go">Click to view requests</span>' : esc(p.label),
       {sticky: true, className: "cd-tip"});
     lyr.on("mouseover", function(){
       if(!p.special) lyr.setStyle({fillOpacity: 0.7, weight: 2.5});
