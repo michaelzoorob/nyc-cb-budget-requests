@@ -30,7 +30,7 @@ import urllib.request
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
-from shared import BORO_ABBR, PUBLICATIONS, REG_BORO_ABBR, REGISTER_AGENCY_NAMES, stance
+from shared import BORO_ABBR, CDTA_URL, PUBLICATIONS, REG_BORO_ABBR, REGISTER_AGENCY_NAMES, area_names, stance
 
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 arg = lambda flag, default: sys.argv[sys.argv.index(flag) + 1] if flag in sys.argv else default
@@ -42,12 +42,7 @@ AS_OF = dt.date.fromisoformat(arg("--as-of", dt.date.today().isoformat()))
 REGISTER_URL = "https://data.cityofnewyork.us/resource/vn4m-mk4t.csv"
 SR311_URL = "https://data.cityofnewyork.us/resource/erm2-nwe9.json"
 ATLAS_URL = "https://raw.githubusercontent.com/francisryansantos/nyc-cd-atlas/main/explorer/data/cd_profiles.json"
-CDTA_URL = "https://data.cityofnewyork.us/resource/xn3r-zk6y.json?$select=borocode,cdta2020,cdtaname,cdtatype&$limit=100"
 BORO_311 = {"MANHATTAN": "1", "BRONX": "2", "BROOKLYN": "3", "QUEENS": "4", "STATEN ISLAND": "5"}
-# DCP names each district's 2020 tabulation area for its main neighborhoods, joined
-# with hyphens ("QN02 Long Island City-Sunnyside-Woodside (CD 2 Approximation)").
-# These names have hyphens of their own.
-HYPHENATED = ("Bedford-Stuyvesant", "Co-op City", "Mid-Island")
 
 # Each need pairs the 311 complaint types that measure it with the requests that
 # address it. A request addresses a need when its DCP category is listed or its
@@ -180,14 +175,6 @@ FUNDED = re.compile(r"already (?:been )?funded|has been completed|will be (?:com
                     r"funding is in place|included in the", re.I)
 
 
-def area_name(cdtaname):
-    """'QN02 Long Island City-Sunnyside-Woodside (CD 2 Approximation)' -> 'Long Island City, Sunnyside, Woodside'."""
-    name = re.fullmatch(r"[A-Z]{2}\d\d (.+) \(CD \d+ (?:Equivalent|Approximation)\)", cdtaname).group(1)
-    for h in HYPHENATED:
-        name = name.replace(h, h.replace("-", "\0"))
-    return ", ".join(p.replace("\0", "-") for p in name.split("-"))
-
-
 def first_sentence(t):
     t = " ".join((t or "").split())
     t = re.sub(r"^OMB supports the agency's position as follows:\s*", "", t)
@@ -238,8 +225,7 @@ def main():
     # --- district profiles -------------------------------------------------------
     # The atlas lists every neighborhood alphabetically, so its first is often a small
     # one (Blissville for QCB2). DCP's tabulation-area names lead with the main ones.
-    areas = {f"{BORO_ABBR[r['borocode']]}CB{int(r['cdta2020'][2:])}": area_name(r["cdtaname"])
-             for r in json.load(open(fetch(CDTA_URL, "nyc_cdta2020.json"))) if r["cdtatype"] == "0"}  # 1 = park or airport
+    areas = area_names(json.load(open(fetch(CDTA_URL, "nyc_cdta2020.json"))))
     atlas = json.load(open(fetch(ATLAS_URL, "nyc_cd_atlas_profiles.json")))
     boards = {}
     for p in atlas["profiles"]:

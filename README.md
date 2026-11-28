@@ -90,7 +90,7 @@ not included.
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The home page, a map of the community districts built by `home/build_map.py`. |
+| `index.html` | The home page, a map of the community districts built by `home/build_map.py`. Hovering a district names its main neighborhoods, from DCP's 2020 Community District Tabulation Areas. |
 | `summary/index.html` | How agencies answered the requests, by agency and by board, for each year, and how many requests the boards made in at least three budget years. Built by `pipeline/build_summary.py`. |
 | `dashboard/index.html`, `fy<YEAR>/index.html` | The dashboard pages, with the latest year at `/dashboard/`. Generated, but committed. |
 | `pipeline/shared.py` | The fiscal years, each year's Register publications, agency names, request ids, the stance rule and the committee fallback. Every builder imports it. |

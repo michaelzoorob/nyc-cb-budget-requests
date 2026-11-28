@@ -41,6 +41,25 @@ BORO_ABBR = {"1": "M", "2": "BX", "3": "BK", "4": "Q", "5": "SI"}
 REG_BORO = {"1": "3", "2": "1", "3": "2", "4": "4", "5": "5"}
 REG_BORO_ABBR = {"1": "BX", "2": "BK", "3": "M", "4": "Q", "5": "SI"}
 
+# DCP names each district's 2020 tabulation area for its main neighborhoods, joined
+# with hyphens ("QN02 Long Island City-Sunnyside-Woodside (CD 2 Approximation)").
+# The planner and the home map show them. HYPHENATED names have hyphens of their own.
+CDTA_URL = "https://data.cityofnewyork.us/resource/xn3r-zk6y.json?$select=borocode,cdta2020,cdtaname,cdtatype&$limit=100"
+HYPHENATED = ("Bedford-Stuyvesant", "Co-op City", "Mid-Island")
+
+
+def area_names(rows):
+    """The CDTA dataset's rows -> {"QCB2": "Long Island City, Sunnyside, Woodside", ...} for the 59 districts."""
+    out = {}
+    for r in rows:
+        if r["cdtatype"] != "0":  # 1 = park or airport
+            continue
+        name = re.fullmatch(r"[A-Z]{2}\d\d (.+) \(CD \d+ (?:Equivalent|Approximation)\)", r["cdtaname"]).group(1)
+        for h in HYPHENATED:
+            name = name.replace(h, h.replace("-", "\0"))
+        out[f"{BORO_ABBR[r['borocode']]}CB{int(r['cdta2020'][2:])}"] = ", ".join(p.replace("\0", "-") for p in name.split("-"))
+    return out
+
 AGENCY = {
     "DCP": "Department of City Planning", "DOT": "Department of Transportation",
     "DCAS": "Department of Citywide Administrative Services",
