@@ -87,6 +87,7 @@ footer{color:var(--mut);font-size:12px;padding:8px 24px 32px;max-width:1280px}
   <div class="bar-row">
     <select id="board" aria-label="Community board"><option value="">Choose a community board…</option></select>
     <a class="btn" id="dash" href="/dashboard/?board=all">Budget requests dashboard →</a>
+    <a class="btn" id="storiesBtn" href="/stories/">What boards say and ask for →</a>
   </div>
   <div class="cards" id="cards"></div>
 </header>
@@ -210,6 +211,7 @@ var FROM = (function(){ try { var u = new URL(document.referrer);
 function renderOverview(){
   $("title").textContent = "Next-cycle planner";
   $("dash").href = "/dashboard/?board=all";
+  $("storiesBtn").href = "/stories/";
   $("back").href = FROM || "/dashboard/?board=all";
   document.title = "Next-Cycle Planner · NYC Community Board Budget Requests";
   $("cards").innerHTML = "";
@@ -237,6 +239,7 @@ function renderBoard(code){
   document.title = shortName(code) + " · Next-Cycle Planner";
   $("subtitle").textContent = neighborhoods(b) + ". What the district’s data and the City’s past responses suggest for the FY" + (+D.latestFy + 1) + " budget requests.";
   $("dash").href = "/dashboard/?board=" + code;
+  $("storiesBtn").href = "/stories/?area=" + code;
   $("back").href = FROM || "/dashboard/?board=" + code;
   var card = function(k, v, s){ return '<div class="card"><div class="k">' + k + '</div><div class="v">' + v + "</div>" + (s ? '<div class="s">' + s + "</div>" : "") + "</div>"; };
   var needs = D.needs.map(function(n){ return {def: n, d: b.needs[n.id], c: classify(b.needs[n.id])}; });

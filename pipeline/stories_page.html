@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What community boards say and ask for</title>
+<style>
+:root{--bd:#e2e8f0;--mut:#64748b;--ink:#0f172a;--acc:#2563eb;--soft:#f1f5f9;--gut:24px}
+@media (min-width:1200px){:root{--gut:max(48px,calc(50% - 660px))}}
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin:0;color:var(--ink);background:#f8fafc}
+header{padding:16px var(--gut) 10px;background:#fff}
+main{padding:8px var(--gut) 32px}
+h1{margin:0 0 4px;font-size:19px}
+h2{font-size:15px;margin:26px 0 8px}
+h3{font-size:14px;margin:18px 0 6px}
+.sub{color:var(--mut);margin:0 0 10px;font-size:13px;line-height:1.45}
+.links a{font-size:12px;color:var(--acc);text-decoration:none}
+.links a:hover{text-decoration:underline}
+.links span{color:#94a3b8;font-size:12px;margin:0 4px}
+.bar-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13px}
+select,input[type=search],button.f{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--bd);border-radius:8px;background:#fff;color:var(--ink)}
+select{max-width:100%}
+button.f{cursor:pointer}
+button.f:hover{background:var(--soft)}
+.card{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:14px 16px;margin-top:8px}
+.prose p{margin:0 0 9px;font-size:14px;line-height:1.55}
+.prose p:last-child{margin-bottom:0}
+.leads{margin:0;padding:0;list-style:none}
+.leads li{font-size:14px;line-height:1.5;padding:7px 0;border-bottom:1px solid var(--bd)}
+.leads li:last-child{border-bottom:0}
+a.lk{color:var(--ink);text-decoration:none;border-bottom:1px dotted #94a3b8;cursor:pointer}
+a.lk:hover{color:var(--acc);border-bottom-color:var(--acc)}
+.wrap{overflow-x:auto;background:#fff;border:1px solid var(--bd);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:right;white-space:nowrap;vertical-align:top}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:190px}
+th{background:var(--soft);font-weight:600;position:sticky;top:0;cursor:pointer;user-select:none;white-space:normal;vertical-align:bottom}
+th.tr{min-width:120px}
+th.bar{text-align:left}
+.nw{white-space:nowrap}
+th[aria-sort="ascending"]::after{content:" \25B2";font-size:9px}
+th[aria-sort="descending"]::after{content:" \25BC";font-size:9px}
+tr.grp td{background:#f8fafc;font-weight:600;font-size:12px;color:#475569;text-transform:uppercase;letter-spacing:.03em}
+tr.sel td{background:#eff6ff}
+td.bar{width:20%;min-width:110px}
+.stack{display:flex;height:11px;border-radius:3px;overflow:hidden;background:var(--soft);margin-top:3px}
+.stack span{display:block;height:100%}
+.n{color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mut);margin:8px 0 4px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.spark{vertical-align:middle}
+.quote{border-left:3px solid #cbd5e1;padding:2px 0 2px 12px;margin:12px 0}
+.scroll{max-height:560px;overflow:auto;border:1px solid var(--bd);border-radius:10px;background:#fff;padding:2px 14px}
+.wrap.scroll{padding:0}
+.quote .who{font-size:12px;color:var(--mut);margin-bottom:4px}
+.quote .who b{color:var(--ink)}
+.quote p{margin:0 0 6px;font-size:13.5px;line-height:1.55}
+.quote a{color:var(--acc);text-decoration:none}
+.picks td:first-child{min-width:200px}
+.picks td{white-space:normal;text-align:left}
+.reqs td{white-space:normal;text-align:left}
+.reqs td.t{min-width:320px}
+.reqs th{text-align:left;white-space:nowrap}
+.reqs td:nth-child(3),.reqs td:nth-child(4){min-width:170px}
+#issues th+th{white-space:nowrap}
+.reqs .x{color:#475569;font-size:12.5px;margin-top:2px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+.chips{font-size:12px;color:var(--mut)}
+mark{background:#fef08a;padding:0 1px}
+.hits .quote p{font-size:13px}
+.empty{color:var(--mut);font-size:13px}
+#story{scroll-margin-top:56px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:2px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--bd);padding:0 var(--gut);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{font:inherit;font-size:14px;font-weight:600;color:var(--mut);background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:10px 14px 8px;cursor:pointer;white-space:nowrap}
+.tabs button:first-child{margin-left:-14px}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{color:var(--acc);border-bottom-color:var(--acc)}
+.tabs button:focus-visible{outline:2px solid var(--acc);outline-offset:-4px;border-radius:8px}
+.guide{margin-top:14px}
+.guide a{color:var(--acc);text-decoration:none}
+.guide a:hover{text-decoration:underline}
+footer{color:var(--mut);font-size:12px;padding:0 var(--gut) 32px;line-height:1.5}
+footer p{margin:0}
+.seg{display:inline-flex;gap:0}
+.seg button.f{border-radius:0;margin-left:-1px}
+.seg button.f:first-child{border-radius:8px 0 0 8px;margin-left:0}
+.seg button.f:last-child{border-radius:0 8px 8px 0}
+.seg button.f[aria-pressed="true"]{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+#ngChart svg{display:block;width:100%;height:auto;overflow:visible}
+#ngChart .tip{position:absolute;pointer-events:none;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;font-size:12px;box-shadow:0 6px 18px rgba(15,23,42,.14);white-space:nowrap}
+#ngChart{position:relative}
+@media (min-width:1200px){#topics td:first-child{white-space:nowrap}}
+@media (max-width:700px){header,main,footer,.tabs{padding-left:16px;padding-right:16px} th.opt,td.opt{display:none}}
+</style>
+</head><body>
+<header>
+<div class="links"><a href="/">&larr; Map</a><span>&middot;</span><a id="dashLink" href="/dashboard/?board=all">Requests dashboard</a><span>&middot;</span><a id="sumLink" href="/summary/">How agencies answered</a><span>&middot;</span><a id="planLink" href="/plan/">Next-cycle planner</a></div>
+<h1>What community boards say and ask for</h1>
+<p class="sub">Read across New York City&rsquo;s 59 community boards. Pick the whole city, a borough, a council district or one board to see which issues the boards called most pressing in their Statements of Community District Needs, what they asked the City to fund, and how agencies answered.</p>
+<div class="bar-row">
+<label>Year <select id="year"></select></label>
+<label>Area <select id="scope"></select></label>
+</div>
+</header>
+<div class="tabs" id="tabs" role="tablist" aria-label="Parts of this page">
+<button type="button" role="tab" id="tb-overview" data-tab="overview" aria-controls="tab-overview" aria-selected="true">Overview</button>
+<button type="button" role="tab" id="tb-issues" data-tab="issues" aria-controls="tab-issues" aria-selected="false" tabindex="-1">Issues</button>
+<button type="button" role="tab" id="tb-topics" data-tab="topics" aria-controls="tab-topics" aria-selected="false" tabindex="-1">Requests by topic</button>
+<button type="button" role="tab" id="tb-search" data-tab="search" aria-controls="tab-search" aria-selected="false" tabindex="-1">Search over time</button>
+</div>
+<main>
+<section id="tab-overview" role="tabpanel" aria-labelledby="tb-overview">
+<h2 id="briefHead">Summary</h2>
+<div class="card prose" id="brief"></div>
+<div class="btns"><button type="button" class="f" id="copyBrief">Copy summary</button></div>
+<h2>What stands out</h2>
+<div class="card"><ul class="leads" id="leads"></ul></div>
+<p class="sub guide">The <a href="?tab=issues" data-tab-link="issues">Issues</a> tab lists every issue the boards named among their three most pressing. <a href="?tab=topics" data-tab-link="topics">Requests by topic</a> shows what they asked the City to fund and how agencies answered. <a href="?tab=search" data-tab-link="search">Search over time</a> charts any phrase across twenty years of the boards’ Statements.</p>
+</section>
+<section id="tab-issues" role="tabpanel" aria-labelledby="tb-issues" hidden>
+<h2>Issues the boards called most pressing</h2>
+<p class="sub" id="issuesNote"></p>
+<div class="wrap"><table id="issues"></table></div>
+<h3>Most important issue in each policy area</h3>
+<div class="wrap"><table class="picks" id="picks"></table></div>
+</section>
+<section id="tab-topics" role="tabpanel" aria-labelledby="tb-topics" hidden>
+<h2>What the boards asked the City to fund</h2>
+<p class="sub" id="topicsNote"></p>
+<div class="legend" id="legend"></div>
+<div class="wrap"><table id="topics"></table></div>
+</section>
+<section id="tab-search" role="tabpanel" aria-labelledby="tb-search" hidden>
+<h2>Search what the boards wrote, over time</h2>
+<p class="sub">Separate phrases with commas to compare them (bike lane, e-bike). Use + to count alternatives together (e-bike+electric bike) and * for any ending (flood*). Plurals and hyphens match on their own.</p>
+<div class="bar-row"><input type="search" id="q" placeholder="e.g. bike lane, e-bike" aria-label="Search the boards' Statements and requests" style="width:min(420px,100%)">
+<span class="seg" id="ngSrc" role="group" aria-label="Text to search"><button type="button" class="f" data-v="s" aria-pressed="true">Statements, FY2008 on</button><button type="button" class="f" data-v="r" aria-pressed="false">Budget requests, FY2020 on</button></span>
+<label>Measure <select id="ngMeasure"></select></label></div>
+<div id="ng" class="card" hidden><div id="ngChart"></div><div class="legend" id="ngLegend"></div><p class="sub" id="ngNote" style="margin:6px 0 0"></p></div>
+<div id="ngYear"></div>
+<div id="hits" class="hits"></div>
+</section>
+<div id="storyBox" hidden>
+<h2 id="story"></h2>
+<div class="card prose" id="storyText"></div>
+<div class="btns"><button type="button" class="f" id="copyStory">Copy this story</button><button type="button" class="f" id="csv">Download these requests (CSV)</button></div>
+<div id="quotes"></div>
+<div id="reqWrap"></div>
+</div>
+</main>
+<footer id="foot"></footer>
+<script>
+var M = __META__;
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+var ANS = {can:["Supports and can accommodate","#15803d"], cannot:["Supports but can’t accommodate","#86efac"],
+  completed:["Already completed","#60a5fa"], alternative:["Doesn’t support but can meet the need another way","#a78bfa"],
+  unclear:["Doesn’t understand the request","#fbbf24"], oppose:["Doesn’t support","#ef4444"],
+  none:["No response","#cbd5e1"], other:["Other","#94a3b8"]};
+var CACHE = {}, TR = null, Y = null;
+var S = {year: M.latest, scope: "all", story: null, q: "", tab: "overview"};
+var TABS = ["overview", "issues", "topics", "search"];
+var B = M.boards, T = M.topics;
+var AREA = {}; M.areas.forEach(function(a){ AREA[a[0]] = a[1]; });
+var FIRST = +M.allYears[0];
+
+// ---- helpers ---------------------------------------------------------------
+function pct(a, b){ if(!b) return "0%"; var p = 100 * a / b; return p > 0 && p < 1 ? "less than 1%" : Math.round(p) + "%"; }
+function num(n){ return Number(n).toLocaleString("en-US"); }
+function pl(n, one, many){ return num(n) + " " + (n === 1 ? one : (many || one + "s")); }
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+function slug(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+function andList(xs){ return xs.length < 3 ? xs.join(" and ") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]; }
+function issueName(i){ var n = M.issues[i][0]; return /^other - write in/i.test(n) ? "Other (written in)" : cap(n.toLowerCase()); }
+function issueProse(i){ return issueName(i).toLowerCase(); }
+function topicProse(t){ return T[t][1].replace(/^(\w)/, function(c){ return c.toLowerCase(); }).replace(/\bnycha\b/i, "NYCHA"); }
+function pickName(p){ return /^other - write in/i.test(M.picks[p][1]) ? "Other (written in)" : M.picks[p][1]; }
+function areaOfPick(p){ return AREA[M.areaDcp[M.picks[p][0]]]; }
+
+// ---- scope -----------------------------------------------------------------
+function scopeBoards(sc){
+  sc = sc || S.scope;
+  if(sc === "all") return B.map(function(b, i){ return i; });
+  var m = sc.match(/^b:(\w+)$/); if(m) return B.map(function(b, i){ return b.boro === m[1] ? i : -1; }).filter(function(i){ return i >= 0; });
+  m = sc.match(/^cd:(\d+)$/); if(m && M.cds[m[1]]) return M.cds[m[1]].boards.map(function(x){ return x[0]; });
+  m = sc.match(/^bd:(\w+)$/); if(m){ for(var i = 0; i < B.length; i++) if(B[i].code === m[1]) return [i]; }
+  return B.map(function(b, i){ return i; });
+}
+function scopeInfo(){
+  var sc = S.scope, bs = scopeBoards(), n = bs.length, m;
+  if(sc === "all") return {name: "New York City", poss: "the city’s " + n + " community boards", all: "all " + n + " of the city’s community boards", short: "the city’s boards", one: false, city: true};
+  if((m = sc.match(/^b:(\w+)$/))){ var bn = M.boros.filter(function(x){ return x[0] === m[1]; })[0][1], the = bn === "Bronx" ? "the " : "";
+    return {name: (the ? "The " : "") + bn, poss: the + bn + "’s " + n + " community boards", all: "all " + n + " of " + the + bn + "’s community boards", short: bn + " boards", one: false}; }
+  if((m = sc.match(/^cd:(\d+)$/))) return {name: "Council District " + m[1], poss: "the " + n + " community boards that serve Council District " + m[1],
+    all: (n === 2 ? "both" : "all " + n) + " community boards that serve Council District " + m[1],
+    short: "these boards", one: n === 1, cd: m[1]};
+  return {name: B[bs[0]].name, poss: B[bs[0]].name, short: B[bs[0]].name, one: true};
+}
+function setOf(xs){ var o = {}; xs.forEach(function(x){ o[x] = 1; }); return o; }
+
+// ---- aggregates ------------------------------------------------------------
+// Request fields: board, topic, capital, answer, years requested, every year, agency, title, explanation, response, label id.
+function agg(bset){
+  var r = {n: 0, ans: {}, r3: 0, ev: 0, t: {}};
+  Y.requests.forEach(function(q){
+    if(!bset[q[0]]) return;
+    var a = M.answers[q[3]], t = r.t[q[1]] || (r.t[q[1]] = {n: 0, ans: {}, boards: {}, r3: 0, ev: 0, byBoard: {}});
+    r.n++; r.ans[a] = (r.ans[a] || 0) + 1; t.n++; t.ans[a] = (t.ans[a] || 0) + 1; t.boards[q[0]] = 1;
+    t.byBoard[q[0]] = (t.byBoard[q[0]] || 0) + 1;
+    if(q[4] >= 3){ r.r3++; t.r3++; } if(q[5]){ r.ev++; t.ev++; }
+  });
+  return r;
+}
+function issueAgg(bset, data){
+  var top = {}, picks = {}, wrote = 0;
+  Object.keys(data.narr).forEach(function(b){
+    if(!bset[b]) return; var n = data.narr[b]; if(n.top3.length) wrote++;
+    n.top3.forEach(function(x){ var l = top[x.i] || (top[x.i] = []); if(l.indexOf(+b) < 0) l.push(+b); });
+    n.areas.forEach(function(a){ a.i.forEach(function(p){ (picks[p] || (picks[p] = [])).push(+b); }); });
+  });
+  return {top: top, picks: picks, wrote: wrote};
+}
+function trend(t, bs){
+  // Boards asking each year (or requests, for one board), FY2020 on, up to the selected year.
+  return M.allYears.filter(function(y){ return +y <= +S.year; }).map(function(y){
+    var d = TR[y], boards = 0, reqs = 0;
+    if(d) bs.forEach(function(b){ var c = (d.n[b] || {})[t] || 0; reqs += c; if(c) boards++; });
+    return {y: y, boards: boards, reqs: reqs};
+  });
+}
+function spark(vals, title){
+  var w = 84, h = 20, mx = Math.max.apply(null, vals.concat([1])), n = vals.length;
+  var pts = vals.map(function(v, i){ return [n > 1 ? 2 + i * (w - 4) / (n - 1) : w / 2, h - 3 - (h - 6) * v / mx]; });
+  return '<svg class="spark" width="' + w + '" height="' + h + '" role="img" aria-label="' + esc(title) + '"><title>' + esc(title) + '</title><polyline fill="none" stroke="#2563eb" stroke-width="1.5" points="' +
+    pts.map(function(p){ return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ") + '"/><circle cx="' + pts[n - 1][0].toFixed(1) + '" cy="' + pts[n - 1][1].toFixed(1) + '" r="2.2" fill="#2563eb"/></svg>';
+}
+function stack(c, n){
+  return '<div class="stack" role="img" aria-label="' + esc(M.answers.filter(function(k){ return c[k]; }).map(function(k){ return ANS[k][0] + " " + pct(c[k], n); }).join(", ")) + '">' +
+    M.answers.map(function(k){ var v = c[k] || 0; return v ? '<span style="width:' + (100 * v / n) + '%;background:' + ANS[k][1] + '" title="' + esc(ANS[k][0] + ": " + v + " (" + pct(v, n) + ")") + '"></span>' : ""; }).join("") + "</div>";
+}
+
+// ---- narrative -------------------------------------------------------------
+function storyLink(kind, id, text){ return '<a class="lk" data-k="' + kind + '" data-id="' + id + '">' + esc(text) + "</a>"; }
+function capLink(kind, id, text){ return storyLink(kind, id, cap(text)); }
+function shortPct(a, b){ var p = b ? 100 * a / b : 0; return p > 0 && p < 1 ? "<1%" : Math.round(p) + "%"; }
+function ranked(obj){ return Object.keys(obj).map(function(k){ return [+k, obj[k]]; }).sort(function(a, b){ return b[1].length - a[1].length || a[0] - b[0]; }); }
+function realIssues(rk){ return rk.filter(function(x){ return !/^other - write in/i.test(M.issues[x[0]][0]); }); }
+function brief(){
+  var I = scopeInfo(), bs = scopeBoards(), bset = setOf(bs), A = agg(bset), C = agg(setOf(B.map(function(b, i){ return i; })));
+  var IA = issueAgg(bset, Y), IC = issueAgg(setOf(B.map(function(b, i){ return i; })), Y), out = [];
+  var rk = realIssues(ranked(IA.top));
+  // Pressing issues.
+  if(I.one){
+    var n = Y.narr[bs[0]];
+    if(n && n.top3.length){
+      var names = n.top3.map(function(x){ return /^other - write in/i.test(M.issues[x.i][0]) ? (x.w ? "an issue it wrote in (" + esc(x.w) + ")" : "an issue it wrote in") : storyLink("i", x.i, issueProse(x.i)); });
+      out.push("In its FY" + S.year + " Statement of Community District Needs, " + esc(I.name) + " named " + andList(names) + " as " + (names.length === 3 ? "its three most pressing issues" : "its most pressing " + (names.length === 1 ? "issue" : "issues")) + ".");
+    }
+  } else if(rk.length){
+    var top = rk[0][1].length, firsts = rk.filter(function(x){ return x[1].length === top; });
+    var cityClause = function(i){ return I.city ? "" : ", vs " + (IC.top[i] || []).length + " of 59 citywide"; };
+    var s = "In their FY" + S.year + " Statements of Community District Needs, " + esc(I.poss) + " most often named " +
+      andList(firsts.map(function(x){ return storyLink("i", x[0], issueProse(x[0])); })) + " as one of their three most pressing issues (" +
+      top + " of " + bs.length + " boards" + (firsts.length === 1 ? cityClause(firsts[0][0]) : " each") + ").";
+    var next = rk.filter(function(x){ return x[1].length < top; }).slice(0, 2);
+    if(next.length) s += " " + next.map(function(x, j){ return (j ? storyLink : capLink)("i", x[0], issueProse(x[0])) + " (" + x[1].length + ")"; }).join(" and ") + " came next.";
+    out.push(s);
+  }
+  // Requests by topic.
+  if(A.n){
+    var tk = Object.keys(A.t).map(function(k){ return [+k, A.t[k].n]; }).sort(function(a, b){ return b[1] - a[1]; });
+    var lead = I.one ? esc(I.name) + " made " : "The boards made ";
+    var s2 = lead + pl(A.n, "budget request") + " for FY" + S.year + ". The most common were about " +
+      andList(tk.slice(0, 3).map(function(x){ return storyLink("t", x[0], topicProse(x[0])) + " (" + x[1] + ")"; })) + ".";
+    if(!I.one && rk.length){
+      var it = M.issues[rk[0][0]][1], k = 0; it.forEach(function(t){ k += (A.t[t] || {n: 0}).n; });
+      var shown = tk.slice(0, 3).map(function(x){ return x[0]; });
+      if(it.length && !it.some(function(t){ return shown.indexOf(t) >= 0; }))
+        s2 += " " + cap(issueProse(rk[0][0])) + ", the issue they named most often, drew " + pl(k, "request") + " (" + pct(k, A.n) + " of the total).";
+    }
+    out.push(s2);
+    var a = A.ans, c = C.ans, vs = function(k){ return I.city || Math.abs((a[k] || 0) / A.n - (c[k] || 0) / C.n) < 0.02 ? "" : " (vs " + pct(c[k] || 0, C.n) + " citywide)"; };
+    out.push("Agencies said they support and can accommodate " + pct(a.can || 0, A.n) + " of these requests" + vs("can") +
+      ". They said they support but can’t accommodate " + pct(a.cannot || 0, A.n) + vs("cannot") +
+      ", which usually means the agency likes a request but has no money for it, and that they don’t support " + pct(a.oppose || 0, A.n) + vs("oppose") + "." +
+      ((a.unclear || 0) ? " They said they didn’t understand " + pl(a.unclear, "request") + " (" + pct(a.unclear, A.n) + ")." : ""));
+    var span = +S.year - FIRST + 1;
+    if(A.r3) out.push((I.one ? esc(I.name) + " had" : "The boards had") + " made " + num(A.r3) + " of these requests (" + pct(A.r3, A.n) + ") in at least three budget years" +
+      (span >= 4 && A.ev ? ", and " + num(A.ev) + " in every year since FY" + FIRST : "") + ".");
+  }
+  return out;
+}
+
+// When one agency gave most of a topic's answers of one kind, say so (DEP answers almost
+// every request "Agency does not support and cannot accommodate").
+function whoSaid(t, kind, bset){
+  var c = {}, n = 0, k = M.answers.indexOf(kind);
+  Y.requests.forEach(function(q){ if(bset[q[0]] && q[1] === t && q[3] === k){ c[q[6]] = (c[q[6]] || 0) + 1; n++; } });
+  var top = Object.keys(c).sort(function(a, b){ return c[b] - c[a]; })[0];
+  if(top == null || c[top] < 0.7 * n || !Y.agencies[top]) return "";
+  var all = 0, same = 0; Y.requests.forEach(function(q){ if(bset[q[0]] && q[6] === +top){ all++; if(q[3] === k) same++; } });
+  return " " + (c[top] === n ? "All" : "Most") + " of those answers came from the " + esc(Y.agencies[top]).replace(/^the /i, "") + ", which gave the same answer to " + num(same) + " of the " + num(all) + " requests it received from these boards (" + pct(same, all) + ").";
+}
+function leads(){
+  var I = scopeInfo(), bs = scopeBoards(), bset = setOf(bs), A = agg(bset), all = setOf(B.map(function(b, i){ return i; })), C = agg(all);
+  var IA = issueAgg(bset, Y), L = [], used = {};
+  var minN = I.one ? 3 : Math.max(8, Math.round(A.n * 0.01));
+  var rows = Object.keys(A.t).map(function(k){ var t = A.t[k]; t.id = +k; t.b = Object.keys(t.boards).length; return t; }).filter(function(t){ return T[t.id][0] !== "other"; });
+  function add(t, label, text){ if(used[t]) return; used[t] = 1; L.push("<b>" + cap(label) + "</b> " + text); }
+  used[T.map(function(t){ return t[0]; }).indexOf("other")] = 1;
+  // An issue named often that draws few requests.
+  var rk = realIssues(ranked(IA.top));
+  if(!I.one && rk.length){
+    var i0 = rk[0][0], ts = M.issues[i0][1], k = 0; ts.forEach(function(t){ k += (A.t[t] || {n: 0}).n; });
+    if(ts.length && rk[0][1].length >= Math.max(2, bs.length / 3) && k / A.n < 0.08 && !ts.forEach(function(t){ used[t] = 1; }))
+      L.push("<b>" + esc(cap(issueProse(i0))) + " tops the boards’ list of pressing issues but draws few budget requests.</b> " + capLink("i", i0, issueProse(i0)) +
+        " was among the three most pressing issues for " + rk[0][1].length + " of " + bs.length + " boards, but it accounts for " + pct(k, A.n) + " of their requests (" + num(k) + " of " + num(A.n) + ").");
+  }
+  // Topics this area asks about more than the city does.
+  if(!I.city){
+    var over = rows.filter(function(t){ return t.n >= minN && (I.one || t.b >= 2); }).map(function(t){
+      var cs = (C.t[t.id] || {n: 0}).n / C.n, ss = t.n / A.n; return {t: t, r: cs ? ss / cs : 0, ss: ss, cs: cs}; })
+      .filter(function(x){ return x.r >= 1.6 && x.ss - x.cs >= 0.015; }).sort(function(a, b){ return b.r - a.r; });
+    over.slice(0, 2).forEach(function(x){
+      add(x.t.id, (I.one ? esc(I.name) + " asks" : esc(I.short) + " ask") + " about " + esc(topicProse(x.t.id)) + " more than boards citywide.",
+        capLink("t", x.t.id, topicProse(x.t.id)) + " accounts for " + pct(x.t.n, A.n) + " of " + (I.one ? "its" : "their") + " requests (vs " + pct(x.cs * C.n, C.n) + " citywide)" +
+        (I.one ? "." : ", and " + x.t.b + " of " + bs.length + " boards asked."));
+    });
+  }
+  // Rising and falling, counted by boards asking (requests for one board).
+  var tr = T.map(function(t, i){ var v = trend(i, bs); return {id: i, a: v[0], z: v[v.length - 1]}; }).filter(function(x){ return x.a && x.z && x.a.y !== x.z.y; });
+  var key = I.one ? "reqs" : "boards", unit = I.one ? "requests" : "boards asking";
+  var minD = I.one ? 3 : Math.max(3, Math.round(bs.length * 0.1));
+  var up = tr.filter(function(x){ return x.z[key] - x.a[key] >= minD && x.z[key] >= 1.5 * Math.max(1, x.a[key]); }).sort(function(a, b){ return (b.z[key] - b.a[key]) - (a.z[key] - a.a[key]); })[0];
+  if(up) add(up.id, (I.one ? esc(I.name) + " asks more often" : "More boards are asking") + " about " + esc(topicProse(up.id)) + ".",
+    "In FY" + up.z.y + ", " + (I.one ? esc(I.name) + " made " + pl(up.z.reqs, "request") + " about " : pl(up.z.boards, "board") + " asked about ") + storyLink("t", up.id, topicProse(up.id)) + " (vs " + up.a[key] + " in FY" + up.a.y + ").");
+  var down = tr.filter(function(x){ return x.a[key] - x.z[key] >= minD && x.z[key] <= 0.7 * x.a[key]; }).sort(function(a, b){ return (b.a[key] - b.z[key]) - (a.a[key] - a.z[key]); })[0];
+  if(down) add(down.id, (I.one ? esc(I.name) + " asks less often" : "Fewer boards are asking") + " about " + esc(topicProse(down.id)) + ".",
+    "In FY" + down.z.y + ", " + (I.one ? esc(I.name) + " made " + pl(down.z.reqs, "request") + " about " : pl(down.z.boards, "board") + " asked about ") + storyLink("t", down.id, topicProse(down.id)) + " (vs " + down.a[key] + " in FY" + down.a.y + ").");
+  // Supported but not funded; refused; not understood.
+  var big = rows.filter(function(t){ return t.n >= Math.max(minN, 10); });
+  var gap = big.filter(function(t){ return (t.ans.cannot || 0) / t.n >= 0.5; }).sort(function(a, b){ return (b.ans.cannot || 0) / b.n - (a.ans.cannot || 0) / a.n; })[0];
+  if(gap) add(gap.id, "Agencies support most requests about " + esc(topicProse(gap.id)) + " but say they can’t accommodate them.",
+    "They said they support but can’t accommodate " + num(gap.ans.cannot) + " of the " + num(gap.n) + " requests about " + storyLink("t", gap.id, topicProse(gap.id)) + " (" + pct(gap.ans.cannot, gap.n) + ")." + whoSaid(gap.id, "cannot", bset));
+  var base = (A.ans.oppose || 0) / A.n;
+  var no = big.filter(function(t){ return (t.ans.oppose || 0) / t.n >= Math.max(0.3, 1.5 * base); }).sort(function(a, b){ return (b.ans.oppose || 0) / b.n - (a.ans.oppose || 0) / a.n; })[0];
+  if(no) add(no.id, "Agencies most often turned down requests about " + esc(topicProse(no.id)) + ".",
+    "They said they don’t support " + num(no.ans.oppose) + " of the " + num(no.n) + " requests about " + storyLink("t", no.id, topicProse(no.id)) + " (" + pct(no.ans.oppose, no.n) + ", vs " + pct(A.ans.oppose || 0, A.n) + " across all topics)." + whoSaid(no.id, "oppose", bset));
+  var un = big.filter(function(t){ return (t.ans.unclear || 0) / t.n >= 0.1; }).sort(function(a, b){ return (b.ans.unclear || 0) / b.n - (a.ans.unclear || 0) / a.n; })[0];
+  if(un) add(un.id, "Agencies often said they didn’t understand requests about " + esc(topicProse(un.id)) + ".",
+    "They gave that answer to " + num(un.ans.unclear) + " of the " + num(un.n) + " requests about " + storyLink("t", un.id, topicProse(un.id)) + " (" + pct(un.ans.unclear, un.n) + ")." + whoSaid(un.id, "unclear", bset));
+  // Long-running requests.
+  var ev = rows.filter(function(t){ return t.ev >= 3; }).sort(function(a, b){ return b.ev - a.ev; })[0];
+  if(ev && +S.year - FIRST >= 3) add(ev.id, "Some " + esc(topicProse(ev.id)) + " requests go back years.",
+    (I.one ? esc(I.name) + " has" : "The boards have") + " made " + num(ev.ev) + " of the requests about " + storyLink("t", ev.id, topicProse(ev.id)) + " in every year since FY" + FIRST + ".");
+  return L;
+}
+
+// ---- tables ----------------------------------------------------------------
+function renderIssues(){
+  var I = scopeInfo(), bs = scopeBoards(), bset = setOf(bs), IA = issueAgg(bset, Y), IC = issueAgg(setOf(B.map(function(b, i){ return i; })), Y);
+  var prev = CACHE[String(+S.year - 1)], IP = prev ? issueAgg(bset, prev) : null;
+  var rk = ranked(IA.top);
+  $("issuesNote").textContent = IA.wrote ? "Each board names its three most pressing issues from DCP’s list (or writes one in). " + (I.one ? "" : (IA.wrote === bs.length ? (I.city ? "All 59 boards" : "All " + bs.length + " boards here") : IA.wrote + " of the " + bs.length + " boards here") + " did so for FY" + S.year + ".") : "";
+  if(!rk.length){ $("issues").innerHTML = '<tbody><tr><td class="empty">No Statement for FY' + S.year + ".</td></tr></tbody>"; }
+  else $("issues").innerHTML = "<thead><tr><th>Issue</th>" + (I.one ? "" : "<th>Boards naming it</th>") + (I.city ? "" : "<th>Citywide</th>") + (IP ? "<th class=\"opt\">FY" + (+S.year - 1) + "</th>" : "") + "</tr></thead><tbody>" +
+    rk.map(function(x){ var i = x[0], n = x[1].length, names = x[1].map(function(b){ return B[b].name; }).join(", ");
+      var wi = /^other - write in/i.test(M.issues[i][0]) ? x[1].map(function(b){ var w = Y.narr[b].top3.filter(function(t){ return t.i === i && t.w; }).map(function(t){ return t.w; }); return w.length ? B[b].name + " (" + w.join("; ") + ")" : ""; }).filter(Boolean) : [];
+      return '<tr' + (S.story && S.story.k === "i" && S.story.id === i ? ' class="sel"' : "") + "><td>" + storyLink("i", i, issueName(i)) + (wi.length ? '<div class="chips">' + esc(wi.join("; ")) + "</div>" : "") +
+        (I.one ? "" : '<div class="chips">' + esc(names) + "</div>") + "</td>" +
+        (I.one ? "" : "<td>" + n + ' <span class="n">of ' + bs.length + "</span></td>") + (I.city ? "" : "<td>" + (IC.top[i] || []).length + ' <span class="n">of 59</span></td>') +
+        (IP ? '<td class="opt">' + (I.one ? ((IP.top[i] || []).length ? "Named" : '<span class="n">Not named</span>') : (IP.top[i] || []).length) + "</td>" : "") + "</tr>"; }).join("") + "</tbody>";
+  // Per-area picks.
+  var byArea = {};
+  Object.keys(IA.picks).forEach(function(p){ var a = M.picks[p][0]; (byArea[a] || (byArea[a] = [])).push([+p, IA.picks[p].length]); });
+  $("picks").innerHTML = "<thead><tr><th>Policy area</th><th style=\"text-align:left\">" + (I.one ? "The board’s pick" : "Most common picks (boards)") + "</th></tr></thead><tbody>" +
+    M.areaDcp.map(function(ak, a){ var xs = (byArea[a] || []).sort(function(x, y){ return y[1] - x[1]; });
+      return "<tr><td>" + esc(AREA[ak]) + "</td><td>" + (xs.length ? xs.slice(0, I.one ? 3 : 4).map(function(x){ return storyLink("p", x[0], pickName(x[0])) + (I.one ? "" : ' <span class="n">(' + x[1] + ")</span>"); }).join("; ") : '<span class="n">none</span>') + "</td></tr>"; }).join("") + "</tbody>";
+}
+var TSORT = ["area", 1];
+function renderTopics(){
+  var I = scopeInfo(), bs = scopeBoards(), bset = setOf(bs), A = agg(bset), C = I.city ? A : agg(setOf(B.map(function(b, i){ return i; })));
+  $("topicsNote").textContent = "Each request is grouped into a topic from its DCP request category or, for requests filed under an agency’s catch-all category, from words in its title and explanation. Click a topic to read its story.";
+  $("legend").innerHTML = ["can", "cannot", "completed", "alternative", "unclear", "oppose"].map(function(k){ return '<span><i style="background:' + ANS[k][1] + '"></i>' + esc(ANS[k][0]) + "</span>"; }).join("");
+  var rows = Object.keys(A.t).map(function(k){ var t = A.t[k], v = trend(+k, bs); return {id: +k, n: t.n, b: Object.keys(t.boards).length, ans: t.ans, r3: t.r3,
+    can: (t.ans.can || 0) / t.n, cannot: (t.ans.cannot || 0) / t.n, oppose: (t.ans.oppose || 0) / t.n, tr: v, area: T[+k][2]}; });
+  var key = TSORT[0], dir = TSORT[1];
+  var order = M.areas.map(function(a){ return a[0]; });
+  rows.sort(key === "area" ? function(a, b){ return order.indexOf(a.area) - order.indexOf(b.area) || b.n - a.n; } :
+    function(a, b){ return ((a[key] < b[key]) ? -1 : (a[key] > b[key]) ? 1 : 0) * dir || b.n - a.n; });
+  var th = function(k, t, cls){ return '<th data-s="' + k + '"' + (cls ? ' class="' + cls + '"' : "") + ' aria-sort="' + (key === k ? (dir > 0 ? "ascending" : "descending") : "none") + '">' + t + "</th>"; };
+  var trendHead = (I.one ? "Requests, " : "Boards asking, ") + '<span class="nw">FY' + FIRST + "–" + S.year + "</span>";
+  var html = "<thead><tr>" + th("area", "Topic") + th("n", "Requests") + (I.one ? "" : th("b", "Boards")) + '<th class="bar">Answers</th>' + th("can", "Can accommodate", "opt") + th("cannot", "Can’t accommodate", "opt") + th("oppose", "Don’t support", "opt") + th("r3", "3+\u00a0years", "opt") + '<th class="opt tr">' + trendHead + "</th></tr></thead><tbody>";
+  var lastArea = null;
+  rows.forEach(function(r){
+    if(key === "area" && r.area !== lastArea){ lastArea = r.area; html += '<tr class="grp"><td colspan="' + (I.one ? 8 : 9) + '">' + esc(AREA[r.area]) + "</td></tr>"; }
+    var cs = (C.t[r.id] || {n: 0}).n / C.n, sv = r.tr.map(function(x){ return I.one ? x.reqs : x.boards; });
+    html += "<tr" + (S.story && S.story.k === "t" && S.story.id === r.id ? ' class="sel"' : "") + "><td>" + storyLink("t", r.id, T[r.id][1]) + "</td><td>" + r.n +
+      ' <span class="n">(' + shortPct(r.n, A.n) + (I.city ? "" : "; city " + shortPct(cs * C.n, C.n)) + ")</span></td>" + (I.one ? "" : "<td>" + r.b + ' <span class="n">of ' + bs.length + "</span></td>") +
+      '<td class="bar">' + stack(r.ans, r.n) + "</td>" +
+      ["can", "cannot", "oppose"].map(function(k){ return '<td class="opt">' + shortPct(r.ans[k] || 0, r.n) + "</td>"; }).join("") +
+      '<td class="opt">' + shortPct(r.r3, r.n) + '</td><td class="opt">' + spark(sv, r.tr.map(function(x){ return "FY" + x.y + " " + (I.one ? x.reqs : x.boards); }).join(" · ")) + "</td></tr>";
+  });
+  $("topics").innerHTML = html + "</tbody>";
+  [].forEach.call($("topics").querySelectorAll("th[data-s]"), function(h){ h.addEventListener("click", function(){
+    var k = h.dataset.s; TSORT = [k, TSORT[0] === k ? -TSORT[1] : (k === "area" ? 1 : -1)]; renderTopics(); }); });
+}
+
+// ---- story -----------------------------------------------------------------
+function quoteHtml(b, label, paras, page){
+  var url = B[b].pdf[S.year];
+  return '<div class="quote"><div class="who"><b>' + esc(B[b].name) + "</b> · " + esc(label) + (page ? ' · <a href="' + esc(url) + '" target="_blank" rel="noopener">Statement, p. ' + page + "</a>" : "") + "</div>" +
+    paras.map(function(p){ return "<p>" + esc(p) + "</p>"; }).join("") + "</div>";
+}
+function storyRequests(ts, bset){ return Y.requests.filter(function(q){ return bset[q[0]] && ts.indexOf(q[1]) >= 0; }); }
+function reqTable(rs){
+  if(!rs.length) return "";
+  rs = rs.slice().sort(function(a, b){ return b[4] - a[4] || a[0] - b[0]; });
+  var url = M.yearUrl[S.year];
+  return "<h3>The requests (" + num(rs.length) + ")</h3><div class=\"wrap" + (rs.length > 8 ? " scroll" : "") + "\"><table class=\"reqs\"><thead><tr><th>Board</th><th>Request</th><th>Agency</th><th>Answer</th><th>Years made</th></tr></thead><tbody>" +
+    rs.map(function(q){ var x = q[8].length > 260 ? q[8].slice(0, 258).replace(/\s+\S*$/, "") + "…" : q[8];
+      return "<tr><td>" + esc(B[q[0]].name) + '</td><td class="t"><a class="lk" href="' + esc(url + "?board=" + B[q[0]].code + "&q=" + encodeURIComponent(q[7])) + '" target="_blank" rel="noopener">' + esc(q[7]) + '</a><div class="x">' + esc(x) + "</div></td><td>" +
+        esc(Y.agencies[q[6]] || "") + "</td><td>" + esc(ANS[M.answers[q[3]]][0]) + "</td><td>" + q[4] + "</td></tr>"; }).join("") + "</tbody></table></div>";
+}
+function topicStory(t){
+  var I = scopeInfo(), bs = scopeBoards(), bset = setOf(bs), A = agg(bset), C = agg(setOf(B.map(function(b, i){ return i; }))), x = A.t[t];
+  var name = topicProse(t), out = [];
+  if(!x){ return {head: T[t][1], text: ["No board here asked about " + esc(name) + " in FY" + S.year + "."], rs: [], quotes: ""}; }
+  var b = Object.keys(x.boards).length, cs = (C.t[t] || {n: 0}).n;
+  var vsCity = pct(x.n, A.n) === pct(cs, C.n) ? "" : ", vs " + pct(cs, C.n) + " citywide";
+  if(I.one) out.push("In FY" + S.year + ", " + esc(I.name) + " made " + pl(x.n, "request") + " about " + esc(name) + " (" + pct(x.n, A.n) + " of its requests" + vsCity + ").");
+  else out.push("In FY" + S.year + ", " + (b === bs.length ? esc(I.all) : b + " of " + esc(I.poss)) + " made " + pl(x.n, "request") + " about " + esc(name) + " (" + pct(x.n, A.n) + " of their requests" + (I.city ? "" : vsCity) + ").");
+  if(!I.one && b > 1){ var bb = Object.keys(x.byBoard).sort(function(p, q){ return x.byBoard[q] - x.byBoard[p]; });
+    if(x.byBoard[bb[0]] > x.byBoard[bb[1]]) out[0] += " " + esc(B[bb[0]].name) + " made the most (" + x.byBoard[bb[0]] + ")."; }
+  var a = x.ans, parts = [];
+  if(a.can) parts.push("support and can accommodate " + num(a.can)); if(a.cannot) parts.push("support but can’t accommodate " + num(a.cannot));
+  if(a.oppose) parts.push("don’t support " + num(a.oppose)); if(a.alternative) parts.push("can meet the need another way for " + num(a.alternative));
+  var s = parts.length ? "Agencies said they " + andList(parts) + "." : "", extra = [];
+  if(a.completed) extra.push(num(a.completed) + (a.completed === 1 ? " was" : " were") + " already completed");
+  if(a.unclear) extra.push("they didn’t understand " + num(a.unclear));
+  if(extra.length) s += " They also said " + andList(extra) + ".";
+  if(s) out.push(s.trim());
+  if(x.r3) out.push((I.one ? esc(I.name) + " had" : "The boards had") + " made " + num(x.r3) + " of these requests in at least three budget years" + (x.ev && +S.year - FIRST >= 3 ? ", " + num(x.ev) + " of them in every year since FY" + FIRST : "") + ".");
+  var v = trend(t, bs);
+  if(v.length > 1){
+    var f = v[0], z = v[v.length - 1];
+    if(I.one){ var yrs = v.filter(function(y){ return y.reqs; }).length; out.push(esc(I.name) + " made requests about " + esc(name) + " in " + yrs + " of the " + v.length + " budget years since FY" + f.y + "."); }
+    else if(Math.abs(z.boards - f.boards) >= 2) out.push("The number of " + (I.city ? "boards" : "these boards") + " asking about it went from " + f.boards + " in FY" + f.y + " to " + z.boards + " in FY" + z.y + ".");
+    else out.push("About as many of " + (I.city ? "the city’s boards" : "these boards") + " asked about it in FY" + f.y + " (" + f.boards + ").");
+  }
+  // DCP issues that line up with this topic.
+  var IA = issueAgg(bset, Y), picks = [], tops = [];
+  M.picks.forEach(function(p, i){ if(p[2].indexOf(t) >= 0 && IA.picks[i]) picks.push([i, IA.picks[i]]); });
+  M.issues.forEach(function(p, i){ if(p[1].indexOf(t) >= 0 && IA.top[i]) tops.push([i, IA.top[i]]); });
+  var ps = picks.map(function(p){ return pl(p[1].length, "board") + " named " + storyLink("p", p[0], pickName(p[0]).toLowerCase()); });
+  if(picks.length) out.push(I.one ? "In its Statement, " + esc(I.name) + " named " + andList(picks.map(function(p){ return storyLink("p", p[0], pickName(p[0]).toLowerCase()); })) + " as its most important issue for " + esc(areaOfPick(picks[0][0]).toLowerCase()) + "."
+    : "In their Statements, " + andList(ps) + " as their most important issue for " + esc(areaOfPick(picks[0][0]).toLowerCase()) + ".");
+  if(tops.length && !I.one) out.push(tops.map(function(p, j){ return (j ? storyLink : capLink)("i", p[0], issueProse(p[0])) + " was among the three most pressing issues for " + pl(p[1].length, "board"); }).join(". ") + ".");
+  // Quotes: the boards' own words on the matching issues.
+  var q = "";
+  picks.forEach(function(p){ p[1].forEach(function(b){ var n = Y.narr[b]; n.areas.forEach(function(ar){ if(ar.i.indexOf(p[0]) >= 0 && ar.t.length) q += quoteHtml(b, "Most important issue: " + pickName(p[0]), ar.t, ar.p); }); }); });
+  tops.forEach(function(p){ p[1].forEach(function(b){ Y.narr[b].top3.forEach(function(x){ if(x.i === p[0] && x.t.length) q += quoteHtml(b, "Top three issue: " + issueName(p[0]), x.t, x.p); }); }); });
+  return {head: T[t][1] + " · " + I.name + ", FY" + S.year, text: out, rs: storyRequests([t], bset), quotes: quotesBlock(q), ts: [t]};
+}
+function issueStory(i){
+  var I = scopeInfo(), bs = scopeBoards(), bset = setOf(bs), IA = issueAgg(bset, Y), IC = issueAgg(setOf(B.map(function(b, k){ return k; })), Y);
+  var who = IA.top[i] || [], name = issueProse(i), out = [], prev = CACHE[String(+S.year - 1)];
+  if(I.one) out.push(who.length ? esc(I.name) + " named " + esc(name) + " as one of its three most pressing issues in its FY" + S.year + " Statement." : esc(I.name) + " did not name " + esc(name) + " among its three most pressing issues for FY" + S.year + ".");
+  else { var p0 = prev ? (issueAgg(bset, prev).top[i] || []).length : null;
+    out.push("Of " + esc(I.poss) + ", " + who.length + " named " + esc(name) + " as one of their three most pressing issues in their FY" + S.year + " Statements" + (I.city ? "" : " (vs " + (IC.top[i] || []).length + " of 59 citywide)") +
+      (p0 == null ? "." : p0 === who.length ? ", the same number as for FY" + prev.fy + "." : ", " + (who.length > p0 ? "up" : "down") + " from " + p0 + " for FY" + prev.fy + ".")); }
+  var ts = M.issues[i][1];
+  if(ts.length){
+    var A = agg(bset), k = 0, an = {}; ts.forEach(function(t){ var x = A.t[t]; if(x){ k += x.n; Object.keys(x.ans).forEach(function(a){ an[a] = (an[a] || 0) + x.ans[a]; }); } });
+    out.push((I.one ? esc(I.name) + " made " : "The boards made ") + pl(k, "budget request") + " about " + andList(ts.map(function(t){ return storyLink("t", t, topicProse(t)); })) + " (" + pct(k, A.n) + " of " + (I.one ? "its" : "their") + " requests)." +
+      (k ? " Agencies said they support and can accommodate " + num(an.can || 0) + ", support but can’t accommodate " + num(an.cannot || 0) + " and don’t support " + num(an.oppose || 0) + "." : ""));
+  }
+  var q = "";
+  who.forEach(function(b){ Y.narr[b].top3.forEach(function(x){ if(x.i === i && x.t.length) q += quoteHtml(b, x.w ? "Wrote in: " + x.w : "Top three issue", x.t, x.p); }); });
+  return {head: issueName(i) + " · " + I.name + ", FY" + S.year, text: out, rs: storyRequests(ts, bset), quotes: quotesBlock(q), ts: ts};
+}
+function pickStory(p){
+  var I = scopeInfo(), bs = scopeBoards(), bset = setOf(bs), IA = issueAgg(bset, Y), IC = issueAgg(setOf(B.map(function(b, k){ return k; })), Y);
+  var who = IA.picks[p] || [], area = areaOfPick(p).toLowerCase(), out = [];
+  out.push(I.one ? (who.length ? esc(I.name) + " named " + esc(pickName(p).toLowerCase()) + " as its most important issue for " + esc(area) + " in its FY" + S.year + " Statement." : esc(I.name) + " picked another issue for " + esc(area) + ".")
+    : "Of " + esc(I.poss) + ", " + who.length + " named " + esc(pickName(p).toLowerCase()) + " as their most important issue for " + esc(area) + " in their FY" + S.year + " Statements" + (I.city ? "" : " (vs " + (IC.picks[p] || []).length + " of 59 citywide)") + ".");
+  var ts = M.picks[p][2];
+  if(ts.length){ var A = agg(bset), k = 0; ts.forEach(function(t){ k += (A.t[t] || {n: 0}).n; });
+    out.push((I.one ? esc(I.name) + " made " : "The boards made ") + pl(k, "budget request") + " about " + andList(ts.map(function(t){ return storyLink("t", t, topicProse(t)); })) + "."); }
+  var q = "";
+  who.forEach(function(b){ Y.narr[b].areas.forEach(function(ar){ if(ar.i.indexOf(p) >= 0 && ar.t.length) q += quoteHtml(b, "Most important issue for " + areaOfPick(p).toLowerCase(), ar.t, ar.p); }); });
+  return {head: pickName(p) + " · " + I.name + ", FY" + S.year, text: out, rs: storyRequests(ts, bset), quotes: quotesBlock(q), ts: ts};
+}
+function quotesBlock(q){ var n = (q.match(/class="quote"/g) || []).length;
+  return n ? "<h3>In the boards’ own words (" + n + (n === 1 ? " passage" : " passages") + ")</h3>" + (n > 3 ? '<div class="scroll">' + q + "</div>" : q) : ""; }
+var CUR = null;
+function renderStory(){
+  if(!S.story){ var A = agg(setOf(scopeBoards())), top = Object.keys(A.t).sort(function(a, b){ return A.t[b].n - A.t[a].n; })[0]; S.story = {k: "t", id: +top}; }
+  var st = S.story.k === "t" ? topicStory(S.story.id) : S.story.k === "i" ? issueStory(S.story.id) : pickStory(S.story.id);
+  CUR = st;
+  $("story").textContent = st.head;
+  $("storyText").innerHTML = st.text.map(function(p){ return "<p>" + p + "</p>"; }).join("");
+  $("quotes").innerHTML = st.quotes;
+  $("reqWrap").innerHTML = reqTable(st.rs);
+}
+
+// ---- search ----------------------------------------------------------------
+function renderSearch(){
+  renderNgram();
+  var t = (S.q.split(",")[0] || "").split("+")[0].replace(/\*+$/, "").trim().toLowerCase();
+  if(t.length < 3){ $("hits").innerHTML = t ? '<p class="empty">Type at least three letters.</p>' : ""; return; }
+  var bs = scopeBoards(), bset = setOf(bs), rx = new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+  var hl = function(s){ return esc(s).replace(new RegExp(esc(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), function(m){ return "<mark>" + m + "</mark>"; }); };
+  var sents = function(paras){ var o = []; paras.forEach(function(p){ (p.match(/[^.!?]+[.!?]+["”)]*|[^.!?]+$/g) || [p]).forEach(function(s){ if(s.toLowerCase().indexOf(t) >= 0) o.push(s.trim()); }); }); return o; };
+  var html = "", boards = 0;
+  bs.forEach(function(b){
+    var n = Y.narr[b]; if(!n) return; var parts = [];
+    var push = function(label, paras, page){ var s = sents(paras); if(s.length) parts.push([label, s, page]); };
+    push("Overview", n.ov, n.ovp);
+    n.top3.forEach(function(x){ push("Top three issue: " + (x.w || issueName(x.i)), x.t, x.p); });
+    n.areas.forEach(function(ar){ push("Most important issue for " + AREA[M.areaDcp[ar.a]].toLowerCase(), ar.t, ar.p); ar.n.forEach(function(nd){ push(nd.h || "Needs", nd.t, nd.p); }); });
+    if(!parts.length) return; boards++;
+    parts.slice(0, 4).forEach(function(pt){ html += '<div class="quote"><div class="who"><b>' + esc(B[b].name) + "</b> · " + esc(pt[0]) + (pt[2] ? ' · <a href="' + esc(B[b].pdf[S.year]) + '" target="_blank" rel="noopener">Statement, p. ' + pt[2] + "</a>" : "") + "</div>" + pt[1].slice(0, 3).map(function(s){ return "<p>" + hl(s) + "</p>"; }).join("") + "</div>"; });
+    if(parts.length > 4) html += '<p class="empty">' + esc(B[b].name) + " mentions it in " + (parts.length - 4) + " more sections.</p>";
+  });
+  var rs = Y.requests.filter(function(q){ return bset[q[0]] && (q[7] + " " + q[8] + " " + q[9]).toLowerCase().indexOf(t) >= 0; });
+  var rb = {}; rs.forEach(function(q){ rb[q[0]] = 1; });
+  $("hits").innerHTML = "<h3>In FY" + S.year + "</h3>" + '<p class="sub">“' + esc(t) + "” appears in what " + pl(boards, "board") + " wrote in their FY" + S.year + " Statements and in " + pl(rs.length, "request") + " from " + pl(Object.keys(rb).length, "board") + ".</p>" + html + reqTable(rs);
+}
+
+// ---- phrase trends (ngram) ---------------------------------------------------
+// ngram.json: S = [board, year bit mask, sentence] (Statement narrative, FY2008 on),
+// R = [board, [year index per request], explanation] (budget requests, FY2020 on).
+var NG = null, NGP = null, NGSRC = "s", NGPICK = null;
+var NGCOL = ["#2563eb", "#dc2626", "#16a34a", "#9333ea", "#ea580c"];
+function loadNgram(){
+  if(!NGP) NGP = fetch("ngram.json").then(function(r){ return r.json(); }).then(function(d){
+    var pos = {}; B.forEach(function(b, i){ pos[b.code] = i; }); d.map = d.boards.map(function(c){ return pos[c]; }); NG = d; return d; });
+  return NGP;
+}
+function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function termRx(t){
+  t = t.trim(); var star = /\*$/.test(t), toks = t.replace(/\*+$/, "").toLowerCase().split(/[\s\-]+/).filter(Boolean);
+  if(!toks.length || toks.join("").length < 2) return null;
+  return new RegExp("\\b" + toks.map(escRe).join("[\\s\\-]*") + (star ? "\\w*" : "(?:e?s)?\\b"), "gi");
+}
+function parseSeries(q){
+  return q.split(",").map(function(s){ return s.trim(); }).filter(Boolean).slice(0, 5).map(function(s){
+    return {label: s, rx: s.split("+").map(termRx).filter(Boolean)}; }).filter(function(s){ return s.rx.length; });
+}
+function hits(text, rxs){ var n = 0; rxs.forEach(function(rx){ rx.lastIndex = 0; var m = text.match(rx); if(m) n += m.length; }); return n; }
+function measures(){
+  var one = scopeInfo().one;
+  return NGSRC === "s" ? [["boards", "Share of boards"], ["words", "Mentions per 100,000 words"], ["count", "Mentions"]]
+    : [["share", "Share of requests"], ["boards", "Share of boards"], ["count", "Requests"]];
+}
+function ngCompute(series){
+  var bset = setOf(scopeBoards()), years = NGSRC === "s" ? NG.sy : NG.ry, Y0 = years.map(function(){ return 0; });
+  var res = series.map(function(){ return {boards: years.map(function(){ return {}; }), count: Y0.slice()}; });
+  var denB = years.map(function(y, i){ return NGSRC === "s" ? NG.filed[i].filter(function(b){ return bset[NG.map[b]]; }).length
+    : Object.keys(NG.nreq[i]).filter(function(b){ return bset[NG.map[b]]; }).length; });
+  var denW = years.map(function(y, i){ var w = 0; Object.keys(NG.words[i] || {}).forEach(function(b){ if(bset[NG.map[b]]) w += NG.words[i][b]; }); return w; });
+  var denR = years.map(function(y, i){ var n = 0; Object.keys(NG.nreq[i] || {}).forEach(function(b){ if(bset[NG.map[b]]) n += NG.nreq[i][b]; }); return n; });
+  (NGSRC === "s" ? NG.S : NG.R).forEach(function(e){
+    if(!bset[NG.map[e[0]]]) return;
+    series.forEach(function(s, k){
+      var n = hits(e[2], s.rx); if(!n) return;
+      if(NGSRC === "s"){ for(var i = 0; i < years.length; i++) if(e[1] >> i & 1){ res[k].boards[i][e[0]] = 1; res[k].count[i] += n; } }
+      else e[1].forEach(function(i){ res[k].boards[i][e[0]] = 1; res[k].count[i] += 1; });
+    });
+  });
+  return {years: years, res: res, denB: denB, denW: denW, denR: denR};
+}
+function ngValue(C, k, i, m){
+  var r = C.res[k], nb = Object.keys(r.boards[i]).length;
+  if(m === "boards") return C.denB[i] ? 100 * nb / C.denB[i] : null;
+  if(m === "words") return C.denW[i] ? 100000 * r.count[i] / C.denW[i] : null;
+  if(m === "share") return C.denR[i] ? 100 * r.count[i] / C.denR[i] : null;
+  return C.denB[i] ? r.count[i] : null;
+}
+function ngLabel(C, k, i, m){
+  var r = C.res[k], nb = Object.keys(r.boards[i]).length, v = ngValue(C, k, i, m);
+  if(v == null) return "no " + (NGSRC === "s" ? "Statements" : "requests");
+  if(m === "boards") return nb + " of " + C.denB[i] + " boards (" + Math.round(v) + "%)";
+  if(m === "words") return v.toFixed(1) + " per 100,000 words (" + pl(r.count[i], "mention") + ")";
+  if(m === "share") return num(r.count[i]) + " of " + num(C.denR[i]) + " requests (" + (!v ? "0%" : v < 0.1 ? "less than 0.1%" : v < 10 ? v.toFixed(1) + "%" : Math.round(v) + "%") + ")";
+  return pl(r.count[i], NGSRC === "s" ? "mention" : "request");
+}
+function drawNgram(series, C){
+  var m = $("ngMeasure").value, W = Math.max(320, $("ngChart").clientWidth || 700), H = 250, L = 46, R = 14, T = 14, Bm = 30;
+  var xs = function(i){ return L + (C.years.length > 1 ? i * (W - L - R) / (C.years.length - 1) : 0); };
+  var vals = [], mx = 0;
+  series.forEach(function(s, k){ vals[k] = C.years.map(function(y, i){ var v = ngValue(C, k, i, m); if(v != null) mx = Math.max(mx, v); return v; }); });
+  // Round steps (1, 2, 2.5 or 5 times a power of ten), about four of them.
+  var stepOf = function(x){ if(x <= 0) return 1; var p = Math.pow(10, Math.floor(Math.log10(x))), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; };
+  var step = stepOf(mx / 4), nt = Math.max(1, Math.ceil(mx / step)), top = step * nt, ys = function(v){ return T + (H - T - Bm) * (1 - v / top); };
+  var unit = m === "boards" || m === "share" ? "%" : "";
+  var g = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Mentions over time">';
+  for(var t = 0; t <= nt; t++){ var v = step * t, y = ys(v);
+    g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#e2e8f0"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" font-size="11" fill="#64748b" text-anchor="end">' + (step < 1 ? +v.toFixed(2) : step % 1 ? +v.toFixed(1) : Math.round(v)) + unit + "</text>"; }
+  var every = C.years.length > 12 ? 2 : 1;
+  C.years.forEach(function(y, i){ if(i % every === 0 || i === C.years.length - 1) g += '<text x="' + xs(i) + '" y="' + (H - 10) + '" font-size="11" fill="#64748b" text-anchor="middle">' + (C.years.length > 12 ? "’" + String(y).slice(2) : "FY" + y) + "</text>"; });
+  if(NGSRC === "s") [2017, NG.parsedFrom].forEach(function(y){ var i = C.years.indexOf(y); if(i > 0){
+    g += '<line x1="' + (xs(i) - (xs(1) - xs(0)) / 2) + '" x2="' + (xs(i) - (xs(1) - xs(0)) / 2) + '" y1="' + T + '" y2="' + (H - Bm) + '" stroke="#94a3b8" stroke-dasharray="3 3"/>' +
+      '<text x="' + (xs(i) - (xs(1) - xs(0)) / 2 + 4) + '" y="' + (T + 10) + '" font-size="10" fill="#94a3b8">New DCP format</text>'; } });
+  series.forEach(function(s, k){
+    var pts = vals[k].map(function(v, i){ return v == null ? null : [xs(i), ys(v)]; }), d = "", pen = false;
+    pts.forEach(function(p){ if(!p){ pen = false; return; } d += (pen ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1); pen = true; });
+    g += '<path d="' + d + '" fill="none" stroke="' + NGCOL[k] + '" stroke-width="2"/>';
+    pts.forEach(function(p, i){ if(p) g += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (NGPICK === i ? 4.5 : 3) + '" fill="' + NGCOL[k] + '"/>'; });
+  });
+  C.years.forEach(function(y, i){ var w = C.years.length > 1 ? (W - L - R) / (C.years.length - 1) : 40;
+    g += '<rect class="hot" data-i="' + i + '" x="' + (xs(i) - w / 2) + '" y="' + T + '" width="' + w + '" height="' + (H - T - Bm) + '" fill="transparent" style="cursor:pointer"/>'; });
+  $("ngChart").innerHTML = g + '</svg><div class="tip" hidden></div>';
+  var tip = $("ngChart").querySelector(".tip");
+  [].forEach.call($("ngChart").querySelectorAll("rect.hot"), function(r){
+    r.addEventListener("mousemove", function(e){ var i = +r.dataset.i, box = $("ngChart").getBoundingClientRect();
+      tip.innerHTML = "<b>FY" + C.years[i] + "</b>" + series.map(function(s, k){ return '<div><span style="color:' + NGCOL[k] + '">\u25cf</span> ' + esc(s.label) + ": " + esc(ngLabel(C, k, i, m)) + "</div>"; }).join("");
+      tip.hidden = false; var x = e.clientX - box.left + 12; tip.style.left = Math.min(x, box.width - tip.offsetWidth - 4) + "px"; tip.style.top = (e.clientY - box.top + 12) + "px"; });
+    r.addEventListener("mouseleave", function(){ tip.hidden = true; });
+    r.addEventListener("click", function(){ NGPICK = +r.dataset.i; drawNgram(series, C); ngYear(series, C); });
+  });
+  $("ngLegend").innerHTML = series.map(function(s, k){ return '<span><i style="background:' + NGCOL[k] + '"></i>' + esc(s.label) + "</span>"; }).join("");
+  var I = scopeInfo();
+  $("ngNote").textContent = (NGSRC === "s"
+    ? "Each point counts what the boards" + (I.city ? "" : " here") + " wrote in that year’s Statement, outside DCP’s template and request tables. Boards without a Statement that year are left out (DCP has 23 for FY2014). Older Statements are partly scans read by OCR, which can miss words, and FY2021’s PDFs drop the letters “ti” from many words (most are put back). DCP changed the format in FY2017 and FY2026."
+    : "Each point counts the explanations of that year’s budget requests, cut at 800 characters as the Register cuts them before FY2026.") + " Click a year to read the mentions.";
+}
+function ngYear(series, C){
+  if(NGPICK == null){ $("ngYear").innerHTML = ""; return; }
+  var i = NGPICK, y = C.years[i], bset = setOf(scopeBoards()), rows = [];
+  (NGSRC === "s" ? NG.S : NG.R).forEach(function(e){
+    if(!bset[NG.map[e[0]]]) return;
+    if(NGSRC === "s" ? !(e[1] >> i & 1) : e[1].indexOf(i) < 0) return;
+    var k = -1; series.forEach(function(s, j){ if(k < 0 && hits(e[2], s.rx)) k = j; }); if(k >= 0) rows.push([e[0], e[2], k]);
+  });
+  rows.sort(function(a, b){ return NG.map[a[0]] - NG.map[b[0]]; });
+  var all = [].concat.apply([], series.map(function(s){ return s.rx; }));
+  var hl = function(t){ var h = esc(t); all.forEach(function(rx){ var r = new RegExp(rx.source, "gi"); h = h.replace(r, function(m){ return "<mark>" + m + "</mark>"; }); }); return h; };
+  var boards = {}; rows.forEach(function(r){ boards[r[0]] = 1; });
+  var html = "<h3>FY" + y + ": " + pl(rows.length, NGSRC === "s" ? "passage" : "request") + " from " + pl(Object.keys(boards).length, "board") + "</h3>";
+  if(rows.length){
+    var last = null, body = "";
+    rows.slice(0, 300).forEach(function(r){ var b = B[NG.map[r[0]]];
+      if(r[0] !== last){ if(last != null) body += "</div>"; last = r[0];
+        var pdf = "https://github.com/NYCPlanning/labs-cd-needs-statements/blob/master/" + encodeURIComponent({M: "MN", BX: "BX", BK: "BK", Q: "QN", SI: "SI"}[b.boro] + " DNS FY " + y) + "/";
+        body += '<div class="quote"><div class="who"><b>' + esc(b.name) + "</b>" + (NGSRC === "s" ? ' · <a href="' + esc(pdf) + '" target="_blank" rel="noopener">FY' + y + " Statements</a>" : "") + "</div>"; }
+      body += '<p><span style="color:' + NGCOL[r[2]] + '">\u25cf</span> ' + hl(r[1]) + "</p>"; });
+    html += '<div class="scroll">' + body + "</div></div>" + (rows.length > 300 ? '<p class="empty">Showing the first 300.</p>' : "");
+  }
+  $("ngYear").innerHTML = html;
+}
+function renderNgram(){
+  var series = parseSeries(S.q);
+  if(!series.length || S.q.trim().length < 3){ $("ng").hidden = true; $("ngYear").innerHTML = ""; return; }
+  $("ng").hidden = false;
+  if(!NG){ $("ngChart").innerHTML = '<p class="empty">Loading twenty years of Statements…</p>'; loadNgram().then(renderNgram); return; }
+  var ms = measures(), cur = $("ngMeasure").value;
+  $("ngMeasure").innerHTML = ms.map(function(x){ return '<option value="' + x[0] + '">' + x[1] + "</option>"; }).join("");
+  $("ngMeasure").value = ms.some(function(x){ return x[0] === cur; }) ? cur : (scopeInfo().one ? "count" : ms[0][0]);
+  var C = ngCompute(series);
+  if(NGPICK != null && NGPICK >= C.years.length) NGPICK = null;
+  drawNgram(series, C); ngYear(series, C);
+}
+
+// ---- copy and download -----------------------------------------------------
+function plain(html){ var d = document.createElement("div"); d.innerHTML = html; return d.textContent; }
+function pageUrl(){ return location.origin + location.pathname + location.search; }
+function copy(text, btn){
+  var done = function(){ var o = btn.textContent; btn.textContent = "Copied"; setTimeout(function(){ btn.textContent = o; }, 1400); };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function(){ fallback(); }); else fallback();
+  function fallback(){ var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch(e){} ta.remove(); }
+}
+var SOURCE = "Source: NYC community boards’ budget requests and agency responses (DCP’s Statements of Community District Needs and the Register of Community Board Budget Requests).";
+function csv(rs){
+  var q = function(s){ s = String(s == null ? "" : s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  var lines = [["Fiscal year", "Board", "Topic", "Agency", "Type", "Title", "Explanation", "Agency response", "Answer", "Years requested"].join(",")];
+  rs.forEach(function(r){ lines.push([S.year, B[r[0]].name, T[r[1]][1], Y.agencies[r[6]] || "", r[2] ? "Capital" : "Expense", r[7], r[8], r[9], ANS[M.answers[r[3]]][0], r[4]].map(q).join(",")); });
+  var blob = new Blob([lines.join("\n")], {type: "text/csv"}), a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "cb-requests-" + slug($("story").textContent) + ".csv"; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+}
+
+// ---- state, URL, events ------------------------------------------------------
+function storyParam(){ if(!S.story) return null; var s = S.story;
+  return s.k === "t" ? ["topic", T[s.id][0]] : s.k === "i" ? ["issue", slug(M.issues[s.id][0])] : ["pick", slug(M.picks[s.id][1])]; }
+function writeURL(){
+  var p = new URLSearchParams();
+  if(S.year !== M.latest) p.set("year", S.year);
+  if(S.scope !== "all"){ var m = S.scope.split(":"); p.set("area", m[0] === "b" ? m[1].toLowerCase() : m[0] === "cd" ? "cd" + m[1] : m[1]); }
+  var base = p.toString();
+  [].forEach.call(document.querySelectorAll("a[data-tab-link]"), function(a){ var u = new URLSearchParams(base); u.set("tab", a.dataset.tabLink); a.href = "?" + u.toString(); });
+  if(S.tab !== "overview") p.set("tab", S.tab);
+  var sp = storyParam(); if(sp && S.tab === storyTab()) p.set(sp[0], sp[1]);
+  if(S.q.trim() && S.tab === "search") p.set("q", S.q.trim());
+  try { history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p.toString() : "")); } catch(e){}
+}
+function readURL(){
+  var p = new URLSearchParams(location.search), a = (p.get("area") || "").trim();
+  if(p.get("year") && M.years.indexOf(p.get("year")) >= 0) S.year = p.get("year");
+  if(a){ var A = a.toUpperCase();
+    if(M.boros.some(function(b){ return b[0] === A; })) S.scope = "b:" + A;
+    else if(/^CD\d+$/.test(A) && M.cds[A.slice(2)]) S.scope = "cd:" + A.slice(2);
+    else if(B.some(function(b){ return b.code === A; })) S.scope = "bd:" + A; }
+  var t = p.get("topic"), i = p.get("issue"), k = p.get("pick");
+  if(t) T.forEach(function(x, j){ if(x[0] === t) S.story = {k: "t", id: j}; });
+  if(i) M.issues.forEach(function(x, j){ if(slug(x[0]) === i) S.story = {k: "i", id: j}; });
+  if(k) M.picks.forEach(function(x, j){ if(slug(x[1]) === k) S.story = {k: "p", id: j}; });
+  S.q = p.get("q") || "";
+  var tb = p.get("tab");
+  S.tab = TABS.indexOf(tb) >= 0 ? tb : S.q ? "search" : (i || k) ? "issues" : t ? "topics" : "overview";
+}
+function render(){
+  var I = scopeInfo(), bs = scopeBoards();
+  $("briefHead").textContent = I.name + ", FY" + S.year + (I.cd && M.cds[I.cd].name ? " (Council Member " + M.cds[I.cd].name + ")" : "");
+  var bt = brief();
+  if(I.cd) bt.push("Council District " + I.cd + " overlaps " + andList(M.cds[I.cd].boards.map(function(x){ return esc(B[x[0]].name) + " (" + Math.round(100 * x[1]) + "% of the board’s area)"; })) + ". The numbers here cover all of those boards’ requests.");
+  $("brief").innerHTML = bt.map(function(p){ return "<p>" + p + "</p>"; }).join("");
+  var L = leads();
+  $("leads").innerHTML = L.length ? L.map(function(x){ return "<li>" + x + "</li>"; }).join("") : '<li class="empty">Nothing here stands far apart from the rest of the city.</li>';
+  syncStory(); renderIssues(); renderTopics(); renderStory(); showTab(); if(S.tab === "search") renderSearch();
+  var one = bs.length === 1 ? B[bs[0]].code : null;
+  $("dashLink").href = M.yearUrl[S.year] + "?board=" + (one || (S.scope === "all" ? "all" : bs.map(function(b){ return B[b].code; }).join(",")));
+  $("sumLink").href = "/summary/" + (S.year !== M.latest ? "?year=" + S.year : "");
+  $("planLink").href = "/plan/" + (one ? "?board=" + one : "");
+  writeURL();
+}
+function load(fy){
+  if(CACHE[fy]) return Promise.resolve(CACHE[fy]);
+  return fetch("fy" + fy + ".json").then(function(r){ return r.json(); }).then(function(d){ CACHE[fy] = d; return d; });
+}
+function go(){
+  var prev = String(+S.year - 1);
+  Promise.all([load(S.year), M.years.indexOf(prev) >= 0 ? load(prev) : Promise.resolve(null)]).then(function(r){ Y = r[0]; render(); });
+}
+document.addEventListener("click", function(e){
+  var tl = e.target.closest && e.target.closest("a[data-tab-link]");
+  if(tl){ e.preventDefault(); setTab(tl.dataset.tabLink); toTabs(); return; }
+  var a = e.target.closest && e.target.closest("a.lk[data-k]"); if(!a) return;
+  e.preventDefault(); if(S.story) LAST[storyTab()] = S.story; S.story = {k: a.dataset.k, id: +a.dataset.id}; S.tab = storyTab(); render(); $("story").scrollIntoView({behavior: "smooth", block: "start"});
+});
+// ---- tabs ---------------------------------------------------------------------
+// Topic stories open under Requests by topic; issue and pick stories under Issues.
+function storyTab(){ return S.story && S.story.k !== "t" ? "issues" : "topics"; }
+// Each story tab keeps its own story: the last one opened there, else its top row.
+var LAST = {};
+function defaultStory(tab){
+  var bset = setOf(scopeBoards());
+  if(tab === "issues"){ var rk = ranked(issueAgg(bset, Y).top); return rk.length ? {k: "i", id: rk[0][0]} : null; }
+  var A = agg(bset), top = Object.keys(A.t).sort(function(a, b){ return A.t[b].n - A.t[a].n; })[0];
+  return top == null ? null : {k: "t", id: +top};
+}
+function syncStory(){
+  if((S.tab !== "topics" && S.tab !== "issues") || !Y || (S.story && storyTab() === S.tab)) return false;
+  if(S.story) LAST[storyTab()] = S.story;
+  S.story = LAST[S.tab] || defaultStory(S.tab);
+  return true;
+}
+function showTab(){
+  TABS.forEach(function(t){ var on = t === S.tab, b = $("tb-" + t); $("tab-" + t).hidden = !on; b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
+  var sb = $("storyBox"), on = S.tab === storyTab();
+  if(on) $("tab-" + S.tab).appendChild(sb);
+  sb.hidden = !on;
+}
+function setTab(t, focus){
+  if(TABS.indexOf(t) < 0) return;
+  S.tab = t; if(syncStory()){ renderIssues(); renderTopics(); renderStory(); }
+  showTab(); if(t === "search" && Y) renderSearch(); writeURL();
+  if(focus) $("tb-" + t).focus();
+}
+// After a switch, start the new tab at its top when the page was scrolled past the header.
+function toTabs(){ var y = document.querySelector("header").offsetHeight; if(window.scrollY > y) window.scrollTo(0, y); }
+[].forEach.call($("tabs").querySelectorAll("[role=tab]"), function(b){ b.addEventListener("click", function(){ setTab(b.dataset.tab); toTabs(); }); });
+$("tabs").addEventListener("keydown", function(e){
+  var i = TABS.indexOf(S.tab), n = e.key === "ArrowRight" ? (i + 1) % TABS.length : e.key === "ArrowLeft" ? (i + TABS.length - 1) % TABS.length : e.key === "Home" ? 0 : e.key === "End" ? TABS.length - 1 : -1;
+  if(n >= 0){ e.preventDefault(); setTab(TABS[n], true); }
+});
+$("copyBrief").addEventListener("click", function(){
+  copy($("briefHead").textContent + "\n\n" + bt2text() + "\n\n" + SOURCE + "\n" + pageUrl(), this); });
+function bt2text(){ return [].map.call($("brief").querySelectorAll("p"), function(p){ return p.textContent; }).join("\n\n") + "\n\n" + [].map.call($("leads").querySelectorAll("li"), function(li){ return "• " + li.textContent; }).join("\n"); }
+$("copyStory").addEventListener("click", function(){ copy($("story").textContent + "\n\n" + [].map.call($("storyText").querySelectorAll("p"), function(p){ return p.textContent; }).join("\n\n") + "\n\n" + SOURCE + "\n" + pageUrl(), this); });
+$("csv").addEventListener("click", function(){ if(CUR) csv(CUR.rs); });
+[].forEach.call($("ngSrc").querySelectorAll("button"), function(b){ b.addEventListener("click", function(){
+  NGSRC = b.dataset.v; NGPICK = null; [].forEach.call($("ngSrc").querySelectorAll("button"), function(x){ x.setAttribute("aria-pressed", x === b); }); renderNgram(); }); });
+$("ngMeasure").addEventListener("change", function(){ renderNgram(); });
+window.addEventListener("resize", function(){ if(NG && S.tab === "search" && !$("ng").hidden) renderNgram(); });
+var qt = null;
+$("q").addEventListener("input", function(){ S.q = this.value; clearTimeout(qt); qt = setTimeout(function(){ renderSearch(); writeURL(); }, 250); });
+M.years.forEach(function(y){ var o = document.createElement("option"); o.value = y; o.textContent = "FY" + y; $("year").appendChild(o); });
+(function(){
+  var sel = $("scope"), og = function(label){ var g = document.createElement("optgroup"); g.label = label; sel.appendChild(g); return g; };
+  var opt = function(g, v, t){ var o = document.createElement("option"); o.value = v; o.textContent = t; g.appendChild(o); };
+  var o0 = document.createElement("option"); o0.value = "all"; o0.textContent = "All of New York City"; sel.appendChild(o0);
+  var g = og("Borough"); M.boros.forEach(function(b){ opt(g, "b:" + b[0], b[1]); });
+  g = og("Council district"); Object.keys(M.cds).forEach(function(k){ opt(g, "cd:" + k, "District " + k + (M.cds[k].name ? " (" + M.cds[k].name + ")" : "")); });
+  M.boros.forEach(function(bo){ var gg = og(bo[1] + " boards"); B.forEach(function(b){ if(b.boro === bo[0]) opt(gg, "bd:" + b.code, b.name + (b.area ? " (" + b.area + ")" : "")); }); });
+})();
+$("year").addEventListener("change", function(){ S.year = this.value; go(); });
+$("scope").addEventListener("change", function(){ S.scope = this.value; S.story = null; LAST = {}; go(); });
+$("foot").innerHTML = "<p>Issues and quotes come from each board’s Statement of Community District Needs for the year, which DCP publishes as a PDF (" +
+  '<a href="https://github.com/NYCPlanning/labs-cd-needs-statements" target="_blank" rel="noopener">all Statements</a>). Requests and answers are the same as on the dashboard. ' +
+  "Topics come from each request’s DCP category and, for catch-all categories, from words in its title and explanation, so they are approximate. " +
+  "One board can file many requests on one topic, so the trends count boards asking as well as requests. A council district here includes every board with at least a tenth of its area in the district.</p>";
+readURL(); showTab(); $("year").value = S.year; $("scope").value = S.scope; $("q").value = S.q;
+fetch("trends.json").then(function(r){ return r.json(); }).then(function(d){ TR = d; go(); });
+</script>
+</body></html>

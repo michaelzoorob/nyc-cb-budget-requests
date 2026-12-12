@@ -143,7 +143,7 @@ footer{color:var(--mut);font-size:12px;padding:0 24px 32px;max-width:900px;line-
 </style>
 </head><body>
 <header>
-<div class="links"><a href="/">&larr; Map</a><span>&middot;</span><a id="dashLink" href="/dashboard/?board=all">Requests dashboard</a><span>&middot;</span><a id="planLink" href="/plan/">Next-cycle planner</a></div>
+<div class="links"><a href="/">&larr; Map</a><span>&middot;</span><a id="dashLink" href="/dashboard/?board=all">Requests dashboard</a><span>&middot;</span><a id="planLink" href="/plan/">Next-cycle planner</a><span>&middot;</span><a id="storiesLink" href="/stories/">What boards say and ask for</a></div>
 <h1>How the City answered community board budget requests</h1>
 <p class="sub">Each year, NYC's 59 community boards send the City their budget requests, and the agency that would carry each one out answers it. Click an agency or a board to see its requests.</p>
 <div class="bar-row"><label>Year <select id="year"></select></label>
@@ -238,6 +238,8 @@ function render(){
   var bq = B ? P.join(",") : "all";
   $("dashLink").href = url + "?board=" + bq;
   $("planLink").href = "/plan/" + (P.length === 1 ? "?board=" + encodeURIComponent(P[0]) : "");
+  var tq = []; if(P.length === 1) tq.push("area=" + encodeURIComponent(P[0])); if(url !== "/dashboard/") tq.push("year=" + S.year);
+  $("storiesLink").href = "/stories/" + (tq.length ? "?" + tq.join("&") : "");
   $("agencyHead").textContent = B ? "By agency, for " + name : "By agency";
   var agencies = Y.agencies;
   if(B){ var m = {};

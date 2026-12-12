@@ -175,7 +175,7 @@ main{position:relative;flex:1 1 auto;min-height:0}
 <body>
 <header>
 <h1>NYC Community Board Budget Requests</h1>
-<p class="sub">Pan and zoom the map, then click a community district to see its budget requests. Or see <a href="/summary/">how the City answered them, by agency and board</a>.</p>
+<p class="sub">Pan and zoom the map, then click a community district to see its budget requests. Or see <a href="/summary/">how the City answered them, by agency and board</a>, and <a href="/stories/">what the boards say and ask for</a>.</p>
 </header>
 <main>
 <div id="map"></div>
