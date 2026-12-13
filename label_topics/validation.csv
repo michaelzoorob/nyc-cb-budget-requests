@@ -1,0 +1,201 @@
+sample_id,text_key,year,board,agency,title,second_topic,second_confidence,second_runner_up,run_topic,run_confidence,keyword_topic
+v001,f75b11f2eea9,2026,BKCB9,Department of Transportation,"Improve traffic and pedestrian safety, including traffic calming",trafficsafety,medium,bikes,trafficsafety,medium,trafficsafety
+v002,7b9c53e0dc87,2027,QCB8,Department of Parks & Recreation,Other park maintenance and safety requests,parkcare,high,,parkcare,high,parkcare
+v003,367d86a622df,2024,QCB2,Department of Parks & Recreation,"Forestry services, including street tree maintenance",trees,high,streets,trees,high,trees
+v004,ca32b66b2dc5,2023,BKCB2,Small Business Services,Support non-profit organizational development and capacity building,business,medium,jobs,business,medium,jobs
+v005,64cd19c36ebf,2020,BXCB2,Police Department,Assign additional traffic enforcement officers,trafficenf,high,,trafficenf,high,trafficenf
+v006,67579896a9a4,2020,BKCB3,Police Department,Increase resources for other crime prevention programs,prevent,medium,housing,prevent,high,prevent
+v007,c36bbbe66bc0,2021,BXCB11,Department of Parks & Recreation,"Reconstruct or upgrade a park or amenity (i.e. playground, outdoor athletic field)",parkfix,high,,parkfix,high,parkfix
+v008,12d2381a0e79,2024,BKCB9,Dept. of Health & Mental Hygiene,"Create or promote programs for education and awareness on preventing chronic diseases including quitting smoking, nutrition, physical activity, etc.",health,medium,food,health,medium,food
+v009,169218d4e6f5,2025,MCB1,Department of Transportation,Conduct traffic or parking studies,congestion,high,trafficenf,congestion,high,trafficsafety
+v010,9010b5695616,2022,SICB1,New York Public Library,Other capital budget request for NYPL,libraries,high,,libraries,high,libraries
+v011,049db931eadb,2027,BKCB18,Department of Transportation,"Improve traffic and pedestrian safety, including traffic calming",trafficsafety,high,,trafficsafety,high,trafficsafety
+v012,ccbce0b735f5,2027,QCB12,Department of Transportation,"Repair or construct sidewalks, curbs, or pedestrian ramps",streets,high,flooding,streets,high,streets
+v013,63afdac06eb1,2026,BXCB1,Youth & Community Development,Other youth workforce development requests,youthjobs,high,,youthjobs,high,youthjobs
+v014,aeacb3215571,2022,BKCB12,Department of Sanitation,Provide more frequent garbage or recycling pick-up,sanitation,high,,sanitation,high,sanitation
+v015,0c37bc89d2d6,2025,QCB8,Department of Education,Renovate or upgrade an elementary school,schoolfix,high,,schoolfix,high,schoolfix
+v016,47672fef4cee,2027,MCB1,Economic Development Corporation,Rebuild New Market Building,waterfront,low,community,waterfront,medium,waterfront
+v017,aa7cc81daf87,2025,BXCB12,NYC Housing Authority,Install security cameras or make other safety upgrades,nycha,high,cameras,nycha,high,nycha
+v018,f3b817ca60e3,2025,BXCB11,New York Public Library,"Extend library hours, expand library programs, and enhance library collections (NYPL)",libraries,high,,libraries,high,libraries
+v019,6e3ad5292fb3,2021,BXCB4,MTA / NYC Transit,Repair or upgrade subway stations or other transit infrastructure,subways,high,,subways,high,subways
+v020,65a866c5620a,2025,MCB12,Small Business Services,Provide or expand business education to businesses and entrepreneurs,business,high,,business,high,business
+v021,ce8ae76cf8a3,2024,QCB7,Department of Parks & Recreation,"Reconstruct or upgrade a park or amenity (i.e. playground, outdoor athletic field)",parkfix,high,,parkfix,high,parkfix
+v022,7cb8f582f99b,2026,QCB11,Department for the Aging,Funding for a new senior center program,seniors,high,,seniors,high,seniors
+v023,8ed7d949fe0f,2020,MCB8,Department of Homeless Services,Other request for services for the homeless,housing,medium,homeless,housing,medium,homeless
+v024,710eb000d0b4,2026,BXCB11,Department of Parks & Recreation,Add lighting in Bronx Park at Allerton Turf Field and Skate Park,parkfix,high,,parkfix,high,parkfix
+v025,7a8d05592825,2022,SICB1,Dept. of Health & Mental Hygiene,Create or promote programs to de-stigmatize mental health needs and encourage treatment,mental,high,health,mental,high,mental
+v026,e04d2ff80e0a,2022,BXCB8,Department of Environmental Protection,"Evaluate a public location or property for green infrastructure, e.g. rain gardens, stormwater greenstreets, green playgrounds",flooding,high,,flooding,high,flooding
+v027,b205e68ca324,2027,BKCB4,Economic Development Corporation,Invest in infrastructure that will support growth in commercial business districts,business,medium,streets,business,medium,business
+v028,f74e344e0cea,2021,MCB2,Department of Transportation,"Improve traffic and pedestrian safety, including traffic calming (Capital)",trafficsafety,high,,trafficsafety,high,trafficsafety
+v029,912640b1318e,2027,SICB1,Department of Environmental Protection,Other capital budget request for DEP,flooding,high,,flooding,high,flooding
+v030,a76adb44c914,2026,BKCB3,Department of Transportation,Pedestrian redesign Fulton & Utica,trafficsafety,high,plazas,trafficsafety,high,trafficsafety
+v031,9ae10b86b7e9,2022,SICB3,Department of Environmental Protection,Other capital budget request for DEP,flooding,high,,flooding,high,flooding
+v032,9117614dfddf,2025,QCB4,Department of Parks & Recreation,"Reconstruct or upgrade a park or amenity (i.e. playground, outdoor athletic field)",parkfix,high,,parkfix,high,parkfix
+v033,b899cd7ed6cf,2027,BXCB3,Economic Development Corporation,Technology & Infrastructure,other,medium,business,other,medium,waterfront
+v034,4c70ca343aeb,2027,BXCB5,School Construction Authority,Renovate exterior building component,schoolfix,high,,schoolfix,high,schoolfix
+v035,a5f02ce27838,2027,BXCB7,Department of Parks & Recreation,Improve trash removal and cleanliness,parkcare,high,sanitation,parkcare,high,parkcare
+v036,434d6dba5bb3,2027,BKCB15,Police Department,Smart Phones For Traffic Agents,trafficenf,medium,police,trafficenf,high,police
+v037,3a18516e23e3,2027,BKCB14,Department of Homeless Services,Expand street outreach,homeless,high,,homeless,high,homeless
+v038,cc5cd8a1e1eb,2027,QCB13,Department of Parks & Recreation,New equipment for maintenance,parkcare,high,,parkcare,high,parkcare
+v039,f007f9b3a717,2025,QCB14,Department of Environmental Protection,Move a planned capital project into the budget for the next fiscal year,flooding,high,streets,flooding,high,flooding
+v040,20393613a881,2027,MCB1,Department of Transportation,Canal South Plans,plazas,high,trafficsafety,plazas,high,trafficsafety
+v041,760ae0dda605,2027,QCB8,Department of Parks & Recreation,Other park maintenance and safety requests,trees,medium,parkcare,trees,medium,parkcare
+v042,bbc66272d989,2024,MCB7,Department of Transportation,"Improve traffic and pedestrian safety, including traffic calming",trafficsafety,high,,trafficsafety,high,trafficsafety
+v043,9c53bec7e5d9,2021,BXCB6,Youth & Community Development,"Provide, expand, or enhance the Summer Youth Employment Program",youthjobs,high,,youthjobs,high,youthjobs
+v044,472e1c26ba88,2027,SICB1,Dept. of Health & Mental Hygiene,Create or promote Programs for Mental Health Needs,mental,high,health,mental,high,mental
+v045,6db0250c3bc1,2021,MCB4,Department of Education,Renovate interior building component,schoolfix,medium,cameras,schoolfix,medium,schoolfix
+v046,1484fe0178cd,2027,BKCB9,Department of Transportation,Improve parking operations,congestion,medium,trafficenf,congestion,medium,congestion
+v047,62cee36eea59,2027,BKCB16,Housing Preservation & Development,Other expense budget request for HPD,housing,high,,housing,high,housing
+v048,3d7f071af3e6,2024,QCB11,Department of Parks & Recreation,"Reconstruct or upgrade a park or amenity (i.e. playground, outdoor athletic field)",parkfix,high,,parkfix,high,parkfix
+v049,32e5f6ddff71,2027,BKCB13,Department of Education,Need more school psychologists and social workers,schoolprog,high,,schoolprog,high,schoolprog
+v050,aba002ac1df7,2026,MCB4,Department of Transportation,Conduct traffic or parking studies,trafficsafety,high,,trafficsafety,high,trafficsafety
+v051,b8a14dbd69c1,2026,BXCB9,Department of Transportation,Conduct traffic or parking studies,congestion,medium,trafficsafety,trafficsafety,medium,trafficsafety
+v052,c5e156accd60,2023,MCB11,Department of Education,Renovate interior building component,schoolfix,high,,schoolfix,high,schoolfix
+v053,16208f3882fe,2027,MCB2,Department of Parks & Recreation,"Revitalize the ""Clarkson Street Corridor"" including JJ Walker Park courts, playgrounds and pathways",parkfix,high,,parkfix,high,parkfix
+v054,8de6d8568619,2025,BKCB16,Department of Transportation,Repair or provide new street lights,lights,high,,lights,high,lights
+v055,445aa1ca4d60,2025,BKCB9,Department of Sanitation,Other garbage collection and recycling infrastructure requests,sanitation,high,pests,sanitation,high,sanitation
+v056,9293ef93c16f,2027,BKCB9,Department of Transportation,"Improve traffic and pedestrian safety, including traffic calming",trafficsafety,high,trafficenf,trafficsafety,high,trafficsafety
+v057,00f58d745e08,2027,BKCB3,Small Business Services,"Support local, long-standing businesses",business,high,,business,high,business
+v058,82badc39ffdc,2021,MCB3,Department of Parks & Recreation,Reconstruct or upgrade a park or playground,streets,medium,parkfix,streets,medium,parkfix
+v059,2b5f02344069,2027,BKCB15,Fire Department,FDNY GATOR VEHICLES,fire,high,,fire,high,fire
+v060,dcf70b4fa9ca,2025,BKCB8,Human Resources Administration,"Provide, expand, or enhance educational programs for adults",jobs,medium,lowinc,jobs,medium,jobs
+v061,89ac19da6085,2026,BKCB9,Office of Management & Budget,Other expense request,boards,high,,boards,high,landuse
+v062,40eb898638a8,2026,QCB11,Police Department,Provide surveillance (Argus) cameras,cameras,high,,cameras,high,cameras
+v063,b96353dc56c4,2025,MCB8,Department of Parks & Recreation,"Reconstruct or upgrade a park or amenity (i.e. playground, outdoor athletic field)",parkfix,high,,parkfix,high,parkfix
+v064,d22b47f7de1b,2020,MCB1,Department of Environmental Protection,Resiliency infrastructure,coastal,high,flooding,coastal,high,coastal
+v065,0383fa65c9ee,2027,MCB5,Landmarks Preservation Commission,More inspectors,landuse,medium,codes,landuse,medium,landuse
+v066,450d1f35a6ae,2027,MCB3,Department for the Aging,Increased funding for Social Workers at NORCS,seniors,high,,seniors,high,seniors
+v067,86d21b71d284,2027,BKCB13,School Construction Authority,New School - middle schools,seats,high,,seats,high,seats
+v068,59e6851a90cb,2027,BKCB9,Department of Transportation,"Improve traffic and pedestrian safety, including traffic calming",trafficsafety,high,,trafficsafety,high,trafficsafety
+v069,74bd33451f2d,2027,BXCB2,Department of Environmental Protection,Clean catch basins,flooding,high,,flooding,high,flooding
+v070,1cb0931469e6,2025,BXCB8,Department of Transportation,Conduct traffic or parking studies,congestion,high,,congestion,high,trafficsafety
+v071,7d097fb3c55f,2024,MCB5,Department of Sanitation,Other garbage collection and recycling infrastructure requests,sanitation,high,,sanitation,high,sanitation
+v072,95e3a4e788d9,2022,BKCB10,Department for the Aging,Increase home delivered meals capacity,seniors,high,,seniors,high,seniors
+v073,601c4ab13679,2021,BXCB7,Dept. of Health & Mental Hygiene,"Create or promote programs for education and awareness on nutrition, physical activity, etc.",health,medium,food,health,medium,food
+v074,64adcc554fd1,2023,BXCB9,NYC Housing Authority,Other public housing upgrades or renovations requests,nycha,high,,nycha,high,nycha
+v075,d1115807eb26,2026,BKCB12,Department of Sanitation,Other cleaning requests,sanitation,high,,sanitation,high,sanitation
+v076,8f576b7c2952,2027,BKCB9,Department of Education,Other expense budget request for DOE,schoolfix,medium,schoolprog,schoolfix,medium,schoolprog
+v077,658d8794e861,2027,QCB9,Department of Sanitation,Maintaining and cleaning center median,sanitation,medium,streets,sanitation,high,sanitation
+v078,eeba5ee3603b,2026,MCB10,Department of Parks & Recreation,"Adam Clayton Powell, Jr Malls - Park No. M096",parkfix,medium,plazas,parkfix,medium,parkfix
+v079,28524ecc5227,2027,QCB3,Department of Parks & Recreation,"Enhance park safety through design interventions, e.g. better lighting",waterfront,medium,parkfix,waterfront,medium,parkfix
+v080,6df83bd0fba1,2027,SICB2,Department of Environmental Protection,Move a planned capital project into the budget for the next fiscal year,flooding,medium,water,flooding,low,flooding
+v081,eabbb1128ab6,2020,BKCB17,Housing Preservation & Development,Expand programs for housing inspections to correct code violations,codes,high,,codes,high,codes
+v082,c349095ae680,2024,BXCB8,Department of Education,Renovate interior building component,schoolfix,high,,schoolfix,high,schoolfix
+v083,b2943b16e7df,2020,MCB11,Department of Sanitation,Provide new or upgrade existing sanitation garages or other sanitation infrastructure,sanitation,high,air,sanitation,high,sanitation
+v084,7557319f42c8,2026,QCB7,Human Resources Administration,"Provide, expand, or enhance food assistance, such as Food Stamps / SNAP",food,high,,food,high,food
+v085,6bf5a5745eac,2025,BXCB11,Department of Parks & Recreation,"Improve access to a park or amenity (i.e. playground, outdoor athletic field)",parkfix,high,,parkfix,high,parkfix
+v086,541ce3ef38ee,2027,BKCB3,Department of Parks & Recreation,Statue for Fulton Park,culture,medium,parkfix,culture,medium,parkfix
+v087,c94fecde39ef,2023,BXCB9,NYC Housing Authority,Other public housing upgrades or renovations requests,nycha,high,,nycha,high,nycha
+v088,ac686d660518,2027,QCB7,Department of Environmental Protection,Increase Staff,flooding,medium,streets,flooding,high,flooding
+v089,8bddb9ce90a4,2024,BXCB8,NYC Housing Authority,Other expense budget request,nycha,high,,nycha,high,nycha
+v090,9fcd9a568e84,2027,MCB12,Fire Department,EMS 13,fire,high,,fire,high,fire
+v091,7b0e2515e729,2026,QCB7,Department of Transportation,Other traffic improvement requests,streets,low,other,streets,low,trafficsafety
+v092,37aa3ef5bd05,2022,SICB2,Department of Environmental Protection,Investigate air quality complaints at specific location,air,high,,air,high,air
+v093,b71b50074ecd,2027,MCB9,MTA / NYC Transit,Other transit service requests,buses,high,,buses,high,subways
+v094,207f0657cf9d,2027,MCB9,Department of Transportation,Convent Ave Crosswalk,trafficsafety,high,plazas,trafficsafety,high,plazas
+v095,76251ede3850,2027,BXCB5,Department of Sanitation,Other cleaning requests,sanitation,high,streets,sanitation,high,sanitation
+v096,e7114ab0a846,2027,MCB5,Department of Parks & Recreation,More PEP officers,parkcare,high,,parkcare,high,parkcare
+v097,4998448b0d13,2026,MCB8,Department of Parks & Recreation,Provide Funding to Rehabilitate the Park House and Related Infrastructure in John Jay Park.,parkfix,high,,parkfix,high,parkfix
+v098,85dd3134c388,2025,BKCB11,Dept. of Health & Mental Hygiene,Animal and pest control requests including reducing rat and mosquito populations,pests,high,,pests,high,pests
+v099,0603d7cc76bb,2022,QCB6,MTA / NYC Transit,"Improve subway station or train cleanliness, safety and maintenance",subways,high,,subways,high,subways
+v100,98b407a7f57c,2022,QCB5,Department of Parks & Recreation,"Provide a new, or new expansion to, a building in a park",newparks,medium,parkfix,parkfix,medium,newparks
+v101,12c12494f9c1,2025,BKCB14,Department of Transportation,Upgrade or create new greenways,plazas,high,bikes,plazas,high,plazas
+v102,f82978ae9481,2027,BXCB6,Dept. of Health & Mental Hygiene,Other programs to address public health issues requests,mental,high,,mental,high,health
+v103,6c892c36ec98,2025,SICB2,New York Public Library,Other capital budget request for NYPL,libraries,high,,libraries,high,libraries
+v104,a8fecca0eb1a,2023,QCB14,Department of Parks & Recreation,Other park maintenance and safety requests,waterfront,low,parkcare,parkcare,medium,parkcare
+v105,615d269af1e6,2027,MCB1,Economic Development Corporation,Pier 26 Estuarium,culture,medium,waterfront,waterfront,low,waterfront
+v106,9bf56cfe9879,2023,SICB1,NYC Health + Hospitals,Other health care facilities requests,health,high,,health,high,health
+v107,be8dbdc01d23,2025,BKCB10,Department for the Aging,Increase home delivered meals capacity,seniors,high,,seniors,high,seniors
+v108,f32666a5d2ff,2027,BXCB9,Department of Parks & Recreation,New equipment for maintenance,parkcare,high,,parkcare,high,parkcare
+v109,19b1642c533f,2027,BKCB17,Department for the Aging,Other senior center program requests,seniors,high,jobs,seniors,high,seniors
+v110,d5aaf5eaa94b,2026,BKCB15,NYC Health + Hospitals,Renovate or upgrade an existing health care facility,health,high,,health,high,health
+v111,ab0b467fbf94,2027,MCB4,Housing Preservation & Development,Other capital budget request for HPD,housing,medium,nycha,housing,high,housing
+v112,fd9b191ba0c4,2021,QCB1,Department of Transportation,Other capital traffic improvements requests,buses,low,subways,buses,medium,trafficsafety
+v113,d04fd73f8ecd,2026,MCB12,Housing Preservation & Development,"Provide, expand, or enhance loan programs to rehabilitate multiple dwelling buildings",housing,high,,housing,high,housing
+v114,36ef7b5dd816,2027,BKCB18,Department of Parks & Recreation,Other park maintenance and safety requests,parkcare,medium,police,parkcare,high,parkcare
+v115,daf1184a1835,2027,MCB11,Dept. of Health & Mental Hygiene,Funding for additional social workers,mental,high,,mental,high,mental
+v116,6ed10a60ef34,2025,QCB5,MTA / NYC Transit,Other transit infrastructure requests,air,high,subways,air,medium,subways
+v117,a946389efa9a,2026,QCB7,Department of Transportation,Reconstruct streets,streets,high,flooding,streets,high,streets
+v118,62dd1c5494e5,2026,QCB4,Small Business Services,Conduct a commercial district needs assessment,business,high,,business,high,business
+v119,feb79461c0d0,2025,BXCB8,Department of Parks & Recreation,Other capital budget request for DPR,flooding,medium,parkfix,parkfix,medium,parkfix
+v120,6ccdaefee1e1,2026,QCB9,Department of Parks & Recreation,Phil Rizzuto Park Security Camera,cameras,medium,parkcare,parkcare,medium,parkfix
+v121,e52a307c5430,2020,BKCB15,Department of Sanitation,Provide more on-street trash cans and recycling containers,sanitation,high,,sanitation,high,sanitation
+v122,ab2cff14acce,2025,BKCB8,Department of Cultural Affairs,Purchase equipment for cultural facility,culture,high,,culture,high,culture
+v123,97977e9b61d6,2025,QCB6,Queens Public Library,Other expense budget request for QL,libraries,high,,libraries,high,libraries
+v124,cc74eb02aa6e,2027,BXCB7,Police Department,Hire additional school safety agents,police,high,,police,high,police
+v125,8030ee18c953,2026,MCB2,Youth & Community Development,Restore The Door - Fund the Restoration of The Door's Exterior Facade,afterschool,medium,community,afterschool,medium,afterschool
+v126,c9904bdac23e,2027,BKCB14,School Construction Authority,Provide a new or expand an existing elementary school,seats,high,,seats,high,seats
+v127,4d67e87717d9,2027,QCB5,Department of Parks & Recreation,Establish a Community/Recreation Center in Maspeth,community,medium,newparks,community,medium,newparks
+v128,21c92dbbd2ca,2020,MCB11,Housing Preservation & Development,Other affordable housing programs requests,housing,medium,lowinc,lowinc,medium,housing
+v129,875e4c30a69d,2025,QCB2,Department of Parks & Recreation,"Other requests for park, building, or access improvements",parkfix,medium,culture,parkfix,medium,parkfix
+v130,a0be50bdfa2e,2021,BKCB15,Police Department,Assign additional uniformed officers,police,high,,police,high,police
+v131,f881ff221154,2024,MCB7,Department of Transportation,"Improve traffic and pedestrian safety, including traffic calming",trafficsafety,low,congestion,trafficsafety,high,trafficsafety
+v132,5ae7393fa755,2026,BXCB5,Police Department,"Provide a new NYPD facility, such as a new precinct house or sub-precinct",police,high,,police,high,police
+v133,a93d8e87a496,2027,SICB1,Department of Transportation,"Improve traffic and pedestrian safety, including traffic calming",trafficsafety,high,,trafficsafety,high,trafficsafety
+v134,d21bda02c32b,2027,BXCB3,Department of Parks & Recreation,Native Plants,parkfix,low,trees,newparks,low,coastal
+v135,d3faf29710b4,2027,QCB7,Police Department,New Precinct,police,high,,police,high,police
+v136,6fc8ae1a9f14,2027,QCB2,NYC Health + Hospitals,Provide a new or expanded health care facility neonatal maternal,health,high,,health,high,health
+v137,d35746a6d2dd,2027,QCB5,Department of Transportation,Reconstruct streets (Metropolitan Avenue/Woodhaven Boulevard),streets,medium,congestion,streets,high,streets
+v138,272cd24f8bb9,2026,QCB2,Department of Parks & Recreation,"Forestry services, including street tree maintenance",trees,high,streets,trees,high,trees
+v139,724bb18f99bc,2022,BKCB11,Department of Transportation,Other traffic improvement requests,streets,high,,streets,high,trafficsafety
+v140,9a490b777740,2026,BKCB9,Department of City Planning,Study land use and zoning to better match current use or future neighborhood needs,landuse,high,housing,landuse,high,landuse
+v141,dcd6235fb501,2025,MCB11,Housing Preservation & Development,Other affordable housing programs requests,housing,high,,housing,high,housing
+v142,a013167a9330,2025,BKCB9,Department of Transportation,"Roadway maintenance (resurfacing, trench restoration, etc.)",streets,high,,streets,high,streets
+v143,70d06a972824,2023,BKCB2,Department of Parks & Recreation,"Reconstruct or upgrade a park or amenity (i.e. playground, outdoor athletic field)",parkfix,high,flooding,parkfix,high,parkfix
+v144,6334c6700daa,2021,SICB2,Department of Parks & Recreation,Other street trees and forestry services requests,trees,high,,trees,high,trees
+v145,ab8a83598c44,2027,BXCB1,School Construction Authority,Renovate or upgrade an elementary school,schoolfix,high,,schoolfix,medium,schoolfix
+v146,7363197603a6,2021,QCB2,MTA / NYC Transit,Other transit infrastructure requests,pests,high,subways,pests,medium,subways
+v147,e7cd437018d9,2022,QCB11,Department of Parks & Recreation,"Other requests for park, building, or access improvements",parkfix,medium,plazas,parkfix,medium,parkfix
+v148,3ca66a0fa578,2027,BXCB11,Department of Transportation,Upgrade or create new plazas,plazas,high,,plazas,high,plazas
+v149,c0aa8121f507,2023,MCB6,Housing Preservation & Development,Provide more housing for extremely low and low income households,housing,high,,housing,high,housing
+v150,9a29920e0401,2021,MCB4,Department of City Planning,Other zoning and land use requests,landuse,medium,congestion,landuse,medium,landuse
+v151,5b96e5ffee24,2020,MCB12,Department of Education,Provide technology upgrade,schoolfix,high,,schoolfix,high,schoolfix
+v152,427250977b32,2027,QCB7,Economic Development Corporation,Support Small BusinessesExpand programs to support MWBE-owned firms and businesses,business,high,,business,high,business
+v153,7a634f178d47,2027,BKCB12,Department of Parks & Recreation,Provide better park maintenance,parkcare,high,,parkcare,high,parkcare
+v154,2d37559bdf35,2027,BKCB7,Department for the Aging,air tags,seniors,high,,seniors,high,seniors
+v155,ef578391d610,2020,BKCB7,Department of Citywide Administrative Services,"Renovate, upgrade or provide new community board facilities and equipment",boards,high,,boards,high,boards
+v156,7dbdcee2e5bd,2027,SICB1,Department of Transportation,Bay Street Increased Lighting,lights,high,,lights,high,lights
+v157,1f166a7489fb,2025,QCB6,Queens Public Library,"Create a new, or renovate or upgrade an existing public library (QL)",libraries,high,,libraries,high,libraries
+v158,27341f90de62,2023,BKCB5,Department of Sanitation,Other enforcement requests,sanitation,medium,trafficenf,congestion,medium,sanitation
+v159,fde998c06495,2021,MCB1,Department of Environmental Protection,Inspect water main on specific street segment and repair or replace as needed (Capital),water,high,,water,high,water
+v160,af53f9c5e3c1,2022,MCB3,Dept. of Health & Mental Hygiene,Animal and pest control requests including reducing rat and mosquito populations,pests,high,,pests,high,pests
+v161,daed56367e9f,2025,BKCB15,Police Department,Hire additional uniformed officers,police,high,,police,high,police
+v162,1406195890e8,2027,BXCB1,Department of Sanitation,Provide more frequent garbage or recycling pick-up,sanitation,medium,nycha,sanitation,high,sanitation
+v163,fd6a6f8d474a,2021,BKCB5,Department of Education,Renovate other site component,schoolfix,high,parkfix,schoolfix,medium,schoolfix
+v164,cd2e3e3993a4,2021,MCB9,Housing Preservation & Development,Expand loan programs to rehabilitate multiple dwelling buildings,housing,high,,housing,high,housing
+v165,6d8cc44149e7,2020,QCB1,Department for the Aging,Provide additional senior center staffing,seniors,high,,seniors,high,seniors
+v166,01f2ee9de659,2026,MCB10,Police Department,Other NYPD programs requests,prevent,high,jobs,prevent,high,prevent
+v167,9bace88aae5a,2026,BXCB7,Youth & Community Development,"Provide, expand, or enhance Cornerstone and Beacon programs (all ages, including young adults)",afterschool,high,,afterschool,high,afterschool
+v168,4af039f94af4,2024,BKCB5,Department of Education,Renovate exterior building component,schoolfix,medium,cameras,schoolfix,medium,schoolfix
+v169,2c202361b48d,2022,QCB7,Department of Transportation,"Improve traffic and pedestrian safety, including traffic calming",congestion,medium,trafficsafety,trafficsafety,high,trafficsafety
+v170,70a97b48e05b,2023,MCB2,New York Public Library,Other expense budget request for NYPL,libraries,high,,libraries,high,libraries
+v171,6c23244ba8be,2025,QCB6,Economic Development Corporation,Invest in infrastructure that will support growth in commercial business districts,business,medium,plazas,business,medium,business
+v172,4a994f26ee1d,2025,MCB5,Department of Education,"Assign more non-teaching staff, e.g., to provide social, health and other services",schoolprog,medium,lowinc,schoolprog,medium,schoolprog
+v173,ad5a6cee340e,2026,BXCB4,Department of Parks & Recreation,"Reconstruct or upgrade a park or amenity (i.e. playground, outdoor athletic field)",parkfix,high,,parkfix,high,parkfix
+v174,2db63ccdcbef,2021,BKCB2,Department of Transportation,Upgrade or create new plazas,plazas,high,,plazas,high,plazas
+v175,b0634c2e409a,2027,BKCB11,Department of Environmental Protection,Other capital budget request for DEP,flooding,high,,flooding,high,flooding
+v176,34ec2820b3d3,2026,MCB12,Small Business Services,MyCity AI,business,low,other,business,low,business
+v177,80c0ae725965,2024,QCB7,Department of Parks & Recreation,"Reconstruct or upgrade a park or amenity (i.e. playground, outdoor athletic field)",parkfix,high,,parkfix,high,parkfix
+v178,e682459ffffe,2020,MCB3,NYC Housing Authority,Renovate or upgrade public housing developments,nycha,high,,nycha,high,nycha
+v179,1b2eb84ae5c3,2024,MCB4,Department of City Planning,Study land use and zoning to better match current uses or neighborhood character,landuse,high,business,landuse,high,landuse
+v180,7bae826dfa5e,2027,BXCB7,Economic Development Corporation,Invest in financial incentives and low cost financing for job creation and retention,jobs,high,,jobs,medium,business
+v181,0dc4d0b121e3,2022,QCB7,Fire Department,Expand funding for fire prevention and life safety initiatives,fire,high,,fire,high,fire
+v182,313a94450e9b,2025,MCB3,Department of Sanitation,Provide more frequent litter basket collection,sanitation,high,,sanitation,high,sanitation
+v183,3e97277ce435,2027,MCB5,Department for the Aging,Home delivered meals,seniors,high,,seniors,high,seniors
+v184,1a1b694e0097,2021,BKCB9,Brooklyn Public Library,"Create a new, or renovate or upgrade an existing public library",libraries,high,,libraries,high,libraries
+v185,0023df5ed779,2025,MCB6,MTA / NYC Transit,Repair or upgrade subway stations or other transit infrastructure,subways,high,,subways,high,subways
+v186,a9ed9fa789e2,2027,BKCB2,Department of Sanitation,DSNY MOM Units,sanitation,high,,sanitation,high,sanitation
+v187,d073d17aca7e,2027,MCB4,Department of City Planning,Cumulative Impact Study,landuse,high,,landuse,medium,landuse
+v188,07683340d0f9,2027,QCB8,Department of Parks & Recreation,"Reconstruct or upgrade a park or amenity (i.e. playground, outdoor athletic field)",parkfix,high,,parkfix,high,parkfix
+v189,0e5bcfa91b48,2026,MCB12,Department of Parks & Recreation,"Reconstruct or upgrade a park or amenity (i.e. playground, outdoor athletic field)",waterfront,high,parkfix,waterfront,medium,parkfix
+v190,ffeda1d6daf7,2024,MCB4,Department of Sanitation,Other capital budget request for DSNY,landuse,low,sanitation,sanitation,medium,sanitation
+v191,1897d75aa816,2023,QCB5,Department of Parks & Recreation,"Reconstruct or upgrade a park or amenity (i.e. playground, outdoor athletic field)",parkfix,high,,parkfix,high,parkfix
+v192,cbd872b72d8e,2022,BKCB17,Department of Transportation,"Improve mobility options, including bike share",bikes,high,,bikes,high,bikes
+v193,c82da5856f22,2027,QCB2,Department of Environmental Protection,"Evaluate a public location or property for green infrastructure, e.g. rain gardens, stormwater greenstreets, green playgrounds",flooding,high,,flooding,high,flooding
+v194,d4317f1184a4,2027,BXCB6,Department of Sanitation,DSNY Personnel,sanitation,high,,sanitation,high,sanitation
+v195,066b73d9276b,2025,MCB10,Police Department,Other NYPD programs requests,prevent,medium,mental,prevent,medium,prevent
+v196,45b80e860cce,2023,MCB9,NYC Housing Authority,Renovate or upgrade NYCHA community facilities or open space,nycha,high,parkfix,nycha,high,nycha
+v197,5e163e4d62b7,2027,MCB2,Housing Preservation & Development,Study Units Converted to Rent-Regulated Residential Uses,housing,medium,landuse,housing,medium,housing
+v198,eb4f5b05e9a4,2027,BXCB2,Police Department,Hire additional traffic enforcement agents,trafficenf,low,police,trafficenf,medium,trafficenf
+v199,ba1d7c2d7dde,2027,BKCB1,Department of Parks & Recreation,"Reconstruct or upgrade a park or amenity (i.e. playground, outdoor athletic field)",parkfix,high,,parkfix,high,parkfix
+v200,152626abb575,2026,QCB4,Youth & Community Development,"Provide, expand, or enhance after school programs for elementary school students (grades K-5)",afterschool,high,,afterschool,high,afterschool

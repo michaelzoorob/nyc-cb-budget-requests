@@ -3,6 +3,8 @@
 borough, a council district or one board it says which issues the boards called most
 pressing in their Statements of Community District Needs, what they asked the City to
 fund (by topic, see topics.py), how agencies answered, and quotes the boards' own words.
+Each request's topic comes from topic_labels.csv (see label_topics/); a request without
+a label falls back to the rules in topics.py, and the build log counts those.
 
     build_stories.py [DATA_DIR] [OUT_DIR]
 
@@ -70,6 +72,20 @@ def board_code(pdf_code):
     return f"{pre}CB{int(pdf_code[2:])}"
 
 
+def topic_labels():
+    """{Label ID: topic} from topic_labels.csv, keeping only topics that topics.py defines."""
+    path = os.path.join(HERE, "topic_labels.csv")
+    if not os.path.exists(path):
+        return {}
+    d = pd.read_csv(path, dtype=str).fillna("")
+    ok = {t[0] for t in TOPICS}
+    return {i: t for i, t in zip(d["id"], d["topic"]) if t in ok}
+
+
+LABELED = topic_labels()
+FELL_BACK = {}      # year -> requests that took the keyword rules' topic
+
+
 def requests(fy):
     """One year's requests with their DCP category (from the Register) and topic."""
     d = pd.read_csv(os.path.join(DATA, f"CB FY{fy} Requests (all boards, detailed, 2-stage).csv"), dtype=str).fillna("")
@@ -80,7 +96,9 @@ def requests(fy):
         d = d.merge(r[["tracking_code", "request"]], left_on="Tracking Code", right_on="tracking_code", how="left").fillna("")
     else:
         d["request"] = ""
-    d["topic"] = [topic_of(c or t, a, ty, t, e) for c, a, ty, t, e in zip(d.request, d.Agency, d.Type, d.Title, d.Explanation)]
+    rule = [topic_of(c or t, a, ty, t, e) for c, a, ty, t, e in zip(d.request, d.Agency, d.Type, d.Title, d.Explanation)]
+    d["topic"] = [LABELED.get(i, r) for i, r in zip(d["Label ID"], rule)]
+    FELL_BACK[fy] = sum(i not in LABELED for i in d["Label ID"])
     first = int(min(YEARS))
     ys = d["History Years"].map(lambda h: sorted({int(y) for y in str(h).split("|") if y.strip().isdigit() and int(y) <= int(fy)} | {int(fy)}))
     d["years"] = ys.map(len)
@@ -183,3 +201,5 @@ with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
     f.write(page.replace("__META__", json.dumps(META, ensure_ascii=False, separators=(",", ":"))))
 sizes = {fn: os.path.getsize(os.path.join(OUT, fn)) // 1024 for fn in sorted(os.listdir(OUT))}
 print("wrote", os.path.normpath(OUT), sizes, file=sys.stderr)
+fell = {fy: n for fy, n in sorted(FELL_BACK.items()) if n}
+print(f"topics: {len(LABELED)} labeled Label IDs; requests on the keyword rules instead: {fell or 'none'}", file=sys.stderr)

@@ -380,7 +380,7 @@ function renderIssues(){
 var TSORT = ["area", 1];
 function renderTopics(){
   var I = scopeInfo(), bs = scopeBoards(), bset = setOf(bs), A = agg(bset), C = I.city ? A : agg(setOf(B.map(function(b, i){ return i; })));
-  $("topicsNote").textContent = "Each request is grouped into a topic from its DCP request category or, for requests filed under an agency’s catch-all category, from words in its title and explanation. Click a topic to read its story.";
+  $("topicsNote").textContent = "An AI model (Claude) read each request’s agency, DCP category, title and explanation and assigned it one topic. Click a topic to read its story.";
   $("legend").innerHTML = ["can", "cannot", "completed", "alternative", "unclear", "oppose"].map(function(k){ return '<span><i style="background:' + ANS[k][1] + '"></i>' + esc(ANS[k][0]) + "</span>"; }).join("");
   var rows = Object.keys(A.t).map(function(k){ var t = A.t[k], v = trend(+k, bs); return {id: +k, n: t.n, b: Object.keys(t.boards).length, ans: t.ans, r3: t.r3,
     can: (t.ans.can || 0) / t.n, cannot: (t.ans.cannot || 0) / t.n, oppose: (t.ans.oppose || 0) / t.n, tr: v, area: T[+k][2]}; });
@@ -798,7 +798,8 @@ $("year").addEventListener("change", function(){ S.year = this.value; go(); });
 $("scope").addEventListener("change", function(){ S.scope = this.value; S.story = null; LAST = {}; go(); });
 $("foot").innerHTML = "<p>Issues and quotes come from each board’s Statement of Community District Needs for the year, which DCP publishes as a PDF (" +
   '<a href="https://github.com/NYCPlanning/labs-cd-needs-statements" target="_blank" rel="noopener">all Statements</a>). Requests and answers are the same as on the dashboard. ' +
-  "Topics come from each request’s DCP category and, for catch-all categories, from words in its title and explanation, so they are approximate. " +
+  'An AI model (Claude) <a href="https://github.com/michaelzoorob/nyc-cb-budget-requests/tree/main/label_topics" target="_blank" rel="noopener">assigned each request a topic</a> after reading its agency, DCP category, title and explanation. ' +
+  "A second model labeled a random sample of 200 requests without seeing those topics and chose the same topic for most of them (94%), so topics are approximate. " +
   "One board can file many requests on one topic, so the trends count boards asking as well as requests. A council district here includes every board with at least a tenth of its area in the district.</p>";
 readURL(); showTab(); $("year").value = S.year; $("scope").value = S.scope; $("q").value = S.q;
 fetch("trends.json").then(function(r){ return r.json(); }).then(function(d){ TR = d; go(); });
