@@ -1,0 +1,432 @@
+{
+ "requests_fy2027": 3809,
+ "requests_range": [
+  3411,
+  3820
+ ],
+ "boards": 59,
+ "median_per_board": 61,
+ "min_max_per_board": [
+  9,
+  134
+ ],
+ "capital_share_fy2027": 51.4,
+ "top_category_n": 267,
+ "top_category_boards": 49,
+ "top_category_first_every_year": true,
+ "top_category_range": [
+  231,
+  272
+ ],
+ "topic:Park repairs and upgrades": {
+  "n": 479,
+  "share": 12.6,
+  "boards": 57
+ },
+ "topic:Street reconstruction and repair": {
+  "n": 253,
+  "share": 6.6,
+  "boards": 51
+ },
+ "topic:Trash collection and cleanliness": {
+  "n": 206,
+  "share": 5.4,
+  "boards": 56
+ },
+ "topic:Traffic and pedestrian safety": {
+  "n": 190,
+  "share": 5.0,
+  "boards": 42
+ },
+ "topic:Flooding and sewers": {
+  "n": 167,
+  "share": 4.4,
+  "boards": 44
+ },
+ "catch_all_share": 34,
+ "boards_top_agency_parks": 34,
+ "boards_top_agency_dot": 19,
+ "repeat_share": 80,
+ "every_year_n": 1173,
+ "every_year_share": 31,
+ "repeat_share_range_14_largest_groups": [
+  73,
+  90
+ ],
+ "fy2027:Parks": {
+  "req_share": 21.9,
+  "exp_share": 0.56,
+  "exp_req_share": 12.7,
+  "cap_req_share": 30.6,
+  "cap_share": 3.0
+ },
+ "fy2027:Transportation": {
+  "req_share": 16.2,
+  "exp_share": 1.3,
+  "exp_req_share": 10.7,
+  "cap_req_share": 21.4,
+  "cap_share": 6.9
+ },
+ "fy2027:Education (DOE + SCA)": {
+  "req_share": 7.4,
+  "exp_share": 30.6,
+  "exp_req_share": 5.9,
+  "cap_req_share": 8.7,
+  "cap_share": 16.6
+ },
+ "fy2027:Police": {
+  "req_share": 6.1,
+  "exp_share": 5.0,
+  "exp_req_share": 7.3,
+  "cap_req_share": 5.0,
+  "cap_share": 1.0
+ },
+ "fy2027:Sanitation": {
+  "req_share": 5.4,
+  "exp_share": 1.7,
+  "exp_req_share": 8.9,
+  "cap_req_share": 2.1,
+  "cap_share": 0.72
+ },
+ "fy2027:Environmental Protection": {
+  "req_share": 5.0,
+  "exp_share": 1.5,
+  "exp_req_share": 3.5,
+  "cap_req_share": 6.4,
+  "cap_share": 17.1
+ },
+ "fy2027:Health & Mental Hygiene": {
+  "req_share": 3.8,
+  "exp_share": 2.2,
+  "exp_req_share": 7.2,
+  "cap_req_share": 0.56,
+  "cap_share": 0.57
+ },
+ "fy2027:Aging": {
+  "req_share": 3.7,
+  "exp_share": 0.5,
+  "exp_req_share": 6.1,
+  "cap_req_share": 1.4,
+  "cap_share": 0.08
+ },
+ "fy2027:Housing Preservation (HPD)": {
+  "req_share": 3.6,
+  "exp_share": 1.1,
+  "exp_req_share": 3.8,
+  "cap_req_share": 3.5,
+  "cap_share": 15.5
+ },
+ "fy2027:Small Business + EDC": {
+  "req_share": 3.6,
+  "exp_share": 0.22,
+  "exp_req_share": 4.7,
+  "cap_req_share": 2.6,
+  "cap_share": 4.2
+ },
+ "fy2027:Public libraries": {
+  "req_share": 3.0,
+  "exp_share": 0.43,
+  "exp_req_share": 2.4,
+  "cap_req_share": 3.6,
+  "cap_share": 1.1
+ },
+ "fy2027:Youth & Community Development": {
+  "req_share": 2.9,
+  "exp_share": 1.4,
+  "exp_req_share": 5.7,
+  "cap_req_share": 0.2,
+  "cap_share": 0.0
+ },
+ "fy2027:Fire": {
+  "req_share": 2.0,
+  "exp_share": 2.2,
+  "exp_req_share": 1.6,
+  "cap_req_share": 2.4,
+  "cap_share": 0.87
+ },
+ "fy2027:Social Services (HRA)": {
+  "req_share": 1.8,
+  "exp_share": 11.9,
+  "exp_req_share": 3.2,
+  "cap_req_share": 0.56,
+  "cap_share": 0.81
+ },
+ "fy2027:Homeless Services": {
+  "req_share": 1.1,
+  "exp_share": 3.4,
+  "exp_req_share": 1.5,
+  "cap_req_share": 0.66,
+  "cap_share": 0.37
+ },
+ "fy2027:Cultural Affairs": {
+  "req_share": 1.1,
+  "exp_share": 0.26,
+  "exp_req_share": 1.1,
+  "cap_req_share": 1.1,
+  "cap_share": 1.2
+ },
+ "fy2027:City Planning": {
+  "req_share": 1.1,
+  "exp_share": 0.05,
+  "exp_req_share": 2.1,
+  "cap_req_share": 0.1,
+  "cap_share": 0.0
+ },
+ "fy2027:Health + Hospitals": {
+  "req_share": 0.97,
+  "exp_share": 1.3,
+  "exp_req_share": 0.92,
+  "cap_req_share": 1.0,
+  "cap_share": 4.6
+ },
+ "fy2027:Children's Services": {
+  "req_share": 0.55,
+  "exp_share": 2.8,
+  "exp_req_share": 1.1,
+  "cap_req_share": 0.0,
+  "cap_share": 1.3
+ },
+ "fy2027:Citywide Admin. Services": {
+  "req_share": 0.63,
+  "exp_share": 0.56,
+  "exp_req_share": 0.43,
+  "cap_req_share": 0.82,
+  "cap_share": 5.0
+ },
+ "fy2027:Buildings": {
+  "req_share": 1.0,
+  "exp_share": 0.18,
+  "exp_req_share": 2.1,
+  "cap_req_share": 0.05,
+  "cap_share": 0.0
+ },
+ "fy2027:MTA / NYC Transit": {
+  "req_share": 2.9,
+  "exp_share": null,
+  "exp_req_share": 1.8,
+  "cap_req_share": 3.9,
+  "cap_share": 2.5
+ },
+ "fy2027:NYCHA": {
+  "req_share": 1.9,
+  "exp_share": 0.32,
+  "exp_req_share": 1.2,
+  "cap_req_share": 2.5,
+  "cap_share": 2.9
+ },
+ "fy2027:Pensions, debt service and central costs": {
+  "req_share": 0.0,
+  "exp_share": 24.7,
+  "exp_req_share": 0.0,
+  "cap_req_share": 0.0,
+  "cap_share": 0.0
+ },
+ "fy2027:Social services (HRA + DHS)": {
+  "req_share": 2.9,
+  "exp_share": 15.2,
+  "exp_req_share": 4.6
+ },
+ "parks_dot_req_share": 38.1,
+ "parks_dot_cap_req_share": 52.0,
+ "parks_dot_exp_share": 1.9,
+ "parks_dot_cap_share": 9.9,
+ "edu_social_central_exp_share": 70.5,
+ "edu_social_central_req_share": 10.2,
+ "groups_req_share_spread_over_2_points": [
+  "NYCHA",
+  "Parks",
+  "Transportation"
+ ],
+ "budget_total_bn": {
+  "2020": 92.8,
+  "2021": 88.2,
+  "2022": 98.7,
+  "2023": 101.1,
+  "2024": 107.1,
+  "2025": 112.4,
+  "2026": 115.9,
+  "2027": 126.2
+ },
+ "parks_expense_m": {
+  "2020": 526,
+  "2027": 708
+ },
+ "parks_expense_growth_pct": 35,
+ "budget_growth_pct": 36,
+ "capital_plan_bn": {
+  "2020": 19.4,
+  "2027": 33.8
+ },
+ "correction_cap_share_fy2027": 12.2,
+ "correction_capital_bn": {
+  "2020": 0.8,
+  "2027": 4.1
+ },
+ "trend:Parks": {
+  "req_share": {
+   "2020": 22.6,
+   "2027": 21.9,
+   "min": 21.1,
+   "max": 23.1
+  },
+  "exp_share": {
+   "2020": 0.6,
+   "2027": 0.6,
+   "min": 0.5,
+   "max": 0.6
+  },
+  "cap_req_share": {
+   "2020": 30.3,
+   "2027": 30.6,
+   "min": 28.3,
+   "max": 30.9
+  },
+  "cap_share": {
+   "2020": 4.4,
+   "2027": 3.0,
+   "min": 2.6,
+   "max": 4.6
+  }
+ },
+ "trend:Housing Preservation (HPD)": {
+  "req_share": {
+   "2020": 3.2,
+   "2027": 3.6,
+   "min": 3.2,
+   "max": 4.3
+  },
+  "exp_share": {
+   "2020": 0.9,
+   "2027": 1.1,
+   "min": 0.9,
+   "max": 1.4
+  },
+  "cap_req_share": {
+   "2020": 3.3,
+   "2027": 3.5,
+   "min": 3.3,
+   "max": 4.3
+  },
+  "cap_share": {
+   "2020": 7.3,
+   "2027": 15.5,
+   "min": 5.1,
+   "max": 18.9
+  }
+ },
+ "trend:Environmental Protection": {
+  "req_share": {
+   "2020": 5.2,
+   "2027": 5.0,
+   "min": 4.2,
+   "max": 5.3
+  },
+  "exp_share": {
+   "2020": 1.5,
+   "2027": 1.5,
+   "min": 1.5,
+   "max": 1.6
+  },
+  "cap_req_share": {
+   "2020": 7.2,
+   "2027": 6.4,
+   "min": 5.1,
+   "max": 7.2
+  },
+  "cap_share": {
+   "2020": 13.0,
+   "2027": 17.1,
+   "min": 9.7,
+   "max": 17.1
+  }
+ },
+ "trend:Education (DOE + SCA)": {
+  "req_share": {
+   "2020": 6.5,
+   "2027": 7.4,
+   "min": 6.5,
+   "max": 7.6
+  },
+  "exp_share": {
+   "2020": 29.3,
+   "2027": 30.6,
+   "min": 29.1,
+   "max": 31.9
+  },
+  "cap_req_share": {
+   "2020": 8.2,
+   "2027": 8.7,
+   "min": 8.2,
+   "max": 9.5
+  },
+  "cap_share": {
+   "2020": 22.5,
+   "2027": 16.6,
+   "min": 15.9,
+   "max": 25.6
+  }
+ },
+ "trend:Police": {
+  "req_share": {
+   "2020": 6.0,
+   "2027": 6.1,
+   "min": 4.7,
+   "max": 6.1
+  },
+  "exp_share": {
+   "2020": 5.7,
+   "2027": 5.0,
+   "min": 5.0,
+   "max": 5.7
+  },
+  "cap_req_share": {
+   "2020": 4.0,
+   "2027": 5.0,
+   "min": 3.3,
+   "max": 5.0
+  },
+  "cap_share": {
+   "2020": 2.8,
+   "2027": 1.0,
+   "min": 1.0,
+   "max": 2.8
+  }
+ },
+ "trend:Transportation": {
+  "req_share": {
+   "2020": 15.6,
+   "2027": 16.2,
+   "min": 15.6,
+   "max": 17.6
+  },
+  "exp_share": {
+   "2020": 1.2,
+   "2027": 1.3,
+   "min": 1.2,
+   "max": 1.4
+  },
+  "cap_req_share": {
+   "2020": 22.0,
+   "2027": 21.4,
+   "min": 21.4,
+   "max": 25.1
+  },
+  "cap_share": {
+   "2020": 7.6,
+   "2027": 6.9,
+   "min": 4.7,
+   "max": 8.7
+  }
+ },
+ "parks_capital_m": {
+  "2020": 858,
+  "2027": 1002
+ },
+ "hpd_capital_m": {
+  "2020": 1414,
+  "2027": 5243
+ },
+ "hpd_dep_share_of_capital_growth_pct": 49,
+ "expense_requests_fy2027": 1853,
+ "capital_requests_fy2027": 1956
+}
