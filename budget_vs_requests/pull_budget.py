@@ -10,6 +10,12 @@ Comptroller's report on that adopted budget, or nothing is written.
 NYCHA: HPD pays the Housing Authority through object 770 "Pay to NYC Housing Authority" in OMB's
 "Expense Budget" (mwzb-yiwb), same publications.
 
+Central costs: the City budgets pensions (agency 095), fringe benefits (the FRINGE BENEFITS unit of
+the Miscellaneous budget, 098) and debt service (099) centrally. OMB's "Additional Costs Allocation"
+(u42g-qjaj) splits each of them among the agencies they serve. It has no adopted version, so each
+year uses its Executive budget allocation, or the forecast (FY2021) or actuals (FY2020) where the
+dataset starts later. analysis.py applies those shares to the adopted totals.
+
 Capital: OMB's "Capital Commitment Plan" (2cmn-uidm), the September plan of each fiscal year.
 year1_amt (thousands of dollars) is the commitments planned for that year, before the citywide
 reserve for unattained commitments. Project types map to agencies by the Agency Index in OMB's
@@ -115,6 +121,28 @@ def nycha():
     write("nycha_payments.csv", ["fy", "hpd_payments_to_nycha", "source"], rows)
 
 
+def central_costs():
+    """OMB's allocation of pensions, fringe benefits and debt service to agencies, and the adopted fringe total."""
+    data = get("u42g-qjaj", {"$select": "pub_dt,act_pln,fisc_yr,agy_cd,agy_nm,cst_cat,sum(ttl_amt) as thousands",
+                             "$group": "pub_dt,act_pln,fisc_yr,agy_cd,agy_nm,cst_cat", "$limit": 50000})
+    rows = []
+    for fy in ADOPTION_PUB:
+        mine = [r for r in data if int(r["fisc_yr"]) == fy]
+        version = next(v for v in ("Executive", "Forecast", "Actual") if any(r["act_pln"] == v for r in mine))
+        pub = max(r["pub_dt"] for r in mine if r["act_pln"] == version)
+        for r in sorted((r for r in mine if r["act_pln"] == version and r["pub_dt"] == pub), key=lambda r: (r["cst_cat"], r["agy_cd"])):
+            rows.append([fy, version, pub, r["agy_cd"].zfill(3), r["agy_nm"], r["cst_cat"], round(float(r["thousands"]) * 1000)])
+        print(f"FY{fy} central-cost allocation: {version} {pub}", file=sys.stderr)
+    write("central_cost_allocation.csv", ["fy", "version", "pub_dt", "agency_number", "agency_name", "category", "amount"], rows)
+    rows = []
+    for fy, pub in ADOPTION_PUB.items():
+        r = get("39g5-gbp3", {"$select": "sum(total_financial_plan_amount) as all_funds,sum(intra_city_sales_funds_financial_plan_amount) as intra_city",
+                              "$where": f"publication_date='{pub}' AND fiscal_year={fy} AND agency_number='098' AND unit_appropriation_name='FRINGE BENEFITS'"})[0]
+        a, ic = float(r["all_funds"]), float(r.get("intra_city") or 0)
+        rows.append([fy, round(a), round(ic), round(a - ic), f"39g5-gbp3 publication_date={pub}, agency 098 unit FRINGE BENEFITS"])
+    write("fringe_benefits_adopted.csv", ["fy", "all_funds", "intra_city_funds", "all_funds_net_intra_city", "source"], rows)
+
+
 def capital():
     rows = []
     for fy, pub in CCP_PUB.items():
@@ -140,4 +168,5 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     expense()
     nycha()
+    central_costs()
     capital()

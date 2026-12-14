@@ -50,7 +50,7 @@ AGENCY_COLOR = {"Parks": "#257de0", "Transportation": "#f47230", "Sanitation": "
 OTHER = "#b3b3b3"
 SHORT = {"Environmental Protection": "Environmental Protection", "Housing Preservation (HPD)": "Housing (HPD)", "Education (DOE + SCA)": "Education (DOE + SCA)",
          "Small Business + EDC": "Small Business + EDC", "Health & Mental Hygiene": "Health (DOHMH)", "Social services (HRA + DHS)": "Social services (HRA + DHS)",
-         "Pensions, debt service and central costs": "Pensions, debt service, central costs", "MTA / NYC Transit": "MTA (City capital)", "NYCHA": "NYCHA (City capital)",
+         "Pensions, debt service and central costs": "Pensions, debt service, central costs", "Unallocated citywide costs": "Reserves, MTA subsidies, other", "MTA / NYC Transit": "MTA (City capital)", "NYCHA": "NYCHA (City capital)",
          "Correction": "Correction", "Health + Hospitals": "Health + Hospitals", "Citywide Admin. Services": "Citywide Admin. Services"}
 def butterfly(rows, left_title, right_title, title, sub, source, path, xmax=34):
     """rows: list of (group, left value, right value), top to bottom. Left bars grow leftward from the center labels."""
@@ -145,13 +145,13 @@ c = CAP[CAP.fy == 2027]
 exp_bn = EXP_TOT[2027] / 1e9; cap_bn = c.amount.sum() / 1e9
 k.loc["Correction", ["cap_req_share", "cap_share"]] = [0.0, 100 * c[c.agency_number == "072"].amount.sum() / c.amount.sum()]
 EXP = ["Parks", "Aging", "Transportation", "Public libraries", "Sanitation", "Housing Preservation (HPD)", "Health & Mental Hygiene",
-       "Environmental Protection", "Police", "Fire", "Social services (HRA + DHS)", "Education (DOE + SCA)", "Pensions, debt service and central costs"]
-rows = sorted([(gr, float(k.loc[gr, "exp_req_share"]), float(k.loc[gr, "exp_share"])) for gr in EXP], key=lambda r: -(r[1] / r[2]) if r[1] else 0)
+       "Environmental Protection", "Police", "Fire", "Social services (HRA + DHS)", "Education (DOE + SCA)", "Unallocated citywide costs"]
+rows = sorted([(gr, float(k.loc[gr, "exp_req_share"]), float(k.loc[gr, "exp_full_share"])) for gr in EXP], key=lambda r: -(r[1] / r[2]) if r[1] else 0)
 butterfly(rows, "Share of expense requests", "Share of the expense budget",
           "Parks and streets draw a far bigger share of requests than of the expense budget",
-          f"FY2027. Left, each agency's share of the {n_exp:,} expense requests. Right, its share of the ${exp_bn:.0f} billion adopted expense budget\n(all funds, net of intra-city transfers). Agencies run from most to least requested relative to their budget share.",
-          "Sources: community board budget requests (NYC DCP and OMB); OMB adopted expense budget (NYC Open Data). Social services combines HRA and DHS.",
-          os.path.join(OUT, "2_expense_fy2027.png"))
+          f"FY2027. Left, each agency's share of the {n_exp:,} expense requests. Right, its share of the ${exp_bn:.0f} billion adopted expense budget,\ncounting the pensions, fringe benefits, and debt service the City budgets centrally for it, as OMB allocates them.\nAgencies run from most to least requested relative to their budget share.",
+          "Sources: community board budget requests (NYC DCP and OMB); OMB adopted expense budget and Additional Costs Allocation (NYC Open Data).",
+          os.path.join(OUT, "2_expense_fy2027.png"), xmax=40)
 CAP = ["Parks", "Police", "Public libraries", "Transportation", "Sanitation", "Fire", "MTA / NYC Transit", "NYCHA", "Small Business + EDC",
        "Education (DOE + SCA)", "Environmental Protection", "Housing Preservation (HPD)", "Health + Hospitals", "Correction"]
 rows = sorted([(gr, float(k.loc[gr, "cap_req_share"]), float(k.loc[gr, "cap_share"])) for gr in CAP], key=lambda r: -(r[1] / r[2]) if r[1] else 0)

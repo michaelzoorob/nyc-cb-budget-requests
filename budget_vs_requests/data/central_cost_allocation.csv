@@ -1,0 +1,2023 @@
+fy,version,pub_dt,agency_number,agency_name,category,amount
+2020,Actual,20210622,002,Mayoralty,Debt Service,0
+2020,Actual,20210622,003,Board of Elections,Debt Service,0
+2020,Actual,20210622,004,Campaign Finance Board,Debt Service,0
+2020,Actual,20210622,008,Office of the Actuary,Debt Service,0
+2020,Actual,20210622,010,BP - Manhattan,Debt Service,0
+2020,Actual,20210622,011,BP - Bronx,Debt Service,0
+2020,Actual,20210622,012,BP - Brooklyn,Debt Service,0
+2020,Actual,20210622,013,BP - Queens,Debt Service,0
+2020,Actual,20210622,014,BP - Staten Island,Debt Service,0
+2020,Actual,20210622,015,Comptroller,Debt Service,0
+2020,Actual,20210622,017,Dept. of Emergency Management,Debt Service,0
+2020,Actual,20210622,021,Tax Commission,Debt Service,0
+2020,Actual,20210622,025,Law Department,Debt Service,0
+2020,Actual,20210622,030,City Planning,Debt Service,0
+2020,Actual,20210622,032,Dept.  of Investigation,Debt Service,0
+2020,Actual,20210622,035,Research Libraries,Debt Service,15622000
+2020,Actual,20210622,037,New York Public Library,Debt Service,26982000
+2020,Actual,20210622,038,Brooklyn Public Library,Debt Service,16857000
+2020,Actual,20210622,039,Queens Borough Public Library,Debt Service,12762000
+2020,Actual,20210622,040,Dept. of Education,Debt Service,2731770000
+2020,Actual,20210622,042,C.U.N.Y.,Debt Service,83998000
+2020,Actual,20210622,054,Civilian Complaint Review Board,Debt Service,0
+2020,Actual,20210622,056,Police Dept.,Debt Service,195166000
+2020,Actual,20210622,057,Fire Dept.,Debt Service,188240000
+2020,Actual,20210622,063,Department of Veterans' Services,Debt Service,0
+2020,Actual,20210622,068,Admin. For Children Services,Debt Service,0
+2020,Actual,20210622,069,Dept.  of Social Services,Debt Service,81467000
+2020,Actual,20210622,071,Dept.  of Homeless Services,Debt Service,0
+2020,Actual,20210622,072,Dept.  of Correction,Debt Service,156142000
+2020,Actual,20210622,073,Board of Correction,Debt Service,0
+2020,Actual,20210622,094,Dept.  of Employment,Debt Service,0
+2020,Actual,20210622,095,Pensions,Debt Service,0
+2020,Actual,20210622,098,Miscellaneous,Debt Service,379700000
+2020,Actual,20210622,099,Debt Services,Debt Service,117111000
+2020,Actual,20210622,100,MAC Debt,Debt Service,0
+2020,Actual,20210622,101,Public Advocate,Debt Service,0
+2020,Actual,20210622,102,City Council,Debt Service,0
+2020,Actual,20210622,103,City Clerk,Debt Service,0
+2020,Actual,20210622,125,Dept.  for the Aging,Debt Service,0
+2020,Actual,20210622,126,Dept.  of Cultural Affairs,Debt Service,215910000
+2020,Actual,20210622,127,FISA,Debt Service,0
+2020,Actual,20210622,130,Department of Juvenile Justice,Debt Service,0
+2020,Actual,20210622,131,Payroll Administration,Debt Service,0
+2020,Actual,20210622,132,Independent Budget Office - IBO,Debt Service,0
+2020,Actual,20210622,133,Equal Employment Practices,Debt Service,0
+2020,Actual,20210622,134,Civil Service Commission,Debt Service,0
+2020,Actual,20210622,136,Landmarks Preservation,Debt Service,0
+2020,Actual,20210622,138,Districting Commission,Debt Service,0
+2020,Actual,20210622,156,Taxi & Limousine Commission,Debt Service,0
+2020,Actual,20210622,226,Human Rights Commission,Debt Service,0
+2020,Actual,20210622,260,Youth and Community Dvlpmt,Debt Service,0
+2020,Actual,20210622,312,Conflicts of Interest Board,Debt Service,0
+2020,Actual,20210622,313,Collective Bargaining,Debt Service,0
+2020,Actual,20210622,499,Community Boards,Debt Service,0
+2020,Actual,20210622,781,Dept.  of Probation,Debt Service,0
+2020,Actual,20210622,801,Dept. of Small Business Services,Debt Service,121037000
+2020,Actual,20210622,806,HPD,Debt Service,617900000
+2020,Actual,20210622,810,Dept. of Buildings,Debt Service,0
+2020,Actual,20210622,816,Dept.  of Health & Mental Hygiene,Debt Service,64725000
+2020,Actual,20210622,819,Health and Hospitals Corporation,Debt Service,215559000
+2020,Actual,20210622,820,Office of Administrative Trials & Hearing,Debt Service,0
+2020,Actual,20210622,826,Environmental Protection,Debt Service,47527000
+2020,Actual,20210622,827,Dept. of Sanitation,Debt Service,282298000
+2020,Actual,20210622,829,Business Integrity Commission,Debt Service,0
+2020,Actual,20210622,836,Department of Finance,Debt Service,0
+2020,Actual,20210622,841,Dept.  of Transportation,Debt Service,862679000
+2020,Actual,20210622,846,Dept. of Parks & Recreation,Debt Service,446543000
+2020,Actual,20210622,850,Dept. of Design & Construction,Debt Service,0
+2020,Actual,20210622,856,Citywide Administrative Svcs,Debt Service,672944000
+2020,Actual,20210622,858,DoITT,Debt Service,0
+2020,Actual,20210622,860,DORIS,Debt Service,0
+2020,Actual,20210622,866,Dept.  of Consumer Affairs,Debt Service,0
+2020,Actual,20210622,901,DA - New York,Debt Service,0
+2020,Actual,20210622,902,DA - Bronx,Debt Service,0
+2020,Actual,20210622,903,DA - Kings,Debt Service,0
+2020,Actual,20210622,904,DA - Queens,Debt Service,0
+2020,Actual,20210622,905,DA - Richmond,Debt Service,0
+2020,Actual,20210622,906,Special Narcotics,Debt Service,0
+2020,Actual,20210622,941,PA - New York,Debt Service,0
+2020,Actual,20210622,942,PA - Bronx,Debt Service,0
+2020,Actual,20210622,943,PA - Kings,Debt Service,0
+2020,Actual,20210622,944,PA - Queens,Debt Service,0
+2020,Actual,20210622,945,PA - Richmond,Debt Service,0
+2020,Actual,20210622,002,Mayoralty,Fringe Benefits,28661000
+2020,Actual,20210622,003,Board of Elections,Fringe Benefits,16592000
+2020,Actual,20210622,004,Campaign Finance Board,Fringe Benefits,2509000
+2020,Actual,20210622,008,Office of the Actuary,Fringe Benefits,1066000
+2020,Actual,20210622,010,BP - Manhattan,Fringe Benefits,1191000
+2020,Actual,20210622,011,BP - Bronx,Fringe Benefits,1275000
+2020,Actual,20210622,012,BP - Brooklyn,Fringe Benefits,1479000
+2020,Actual,20210622,013,BP - Queens,Fringe Benefits,1307000
+2020,Actual,20210622,014,BP - Staten Island,Fringe Benefits,941000
+2020,Actual,20210622,015,Comptroller,Fringe Benefits,18699000
+2020,Actual,20210622,017,Dept. of Emergency Management,Fringe Benefits,4398000
+2020,Actual,20210622,021,Tax Commission,Fringe Benefits,1177000
+2020,Actual,20210622,025,Law Department,Fringe Benefits,40698000
+2020,Actual,20210622,030,City Planning,Fringe Benefits,7881000
+2020,Actual,20210622,032,Dept.  of Investigation,Fringe Benefits,7807000
+2020,Actual,20210622,035,Research Libraries,Fringe Benefits,0
+2020,Actual,20210622,037,New York Public Library,Fringe Benefits,75000
+2020,Actual,20210622,038,Brooklyn Public Library,Fringe Benefits,993000
+2020,Actual,20210622,039,Queens Borough Public Library,Fringe Benefits,989000
+2020,Actual,20210622,040,Dept. of Education,Fringe Benefits,274709000
+2020,Actual,20210622,042,C.U.N.Y.,Fringe Benefits,3112000
+2020,Actual,20210622,054,Civilian Complaint Review Board,Fringe Benefits,3770000
+2020,Actual,20210622,056,Police Dept.,Fringe Benefits,1790686000
+2020,Actual,20210622,057,Fire Dept.,Fringe Benefits,739923000
+2020,Actual,20210622,063,Department of Veterans' Services,Fringe Benefits,862000
+2020,Actual,20210622,068,Admin. For Children Services,Fringe Benefits,162860000
+2020,Actual,20210622,069,Dept.  of Social Services,Fringe Benefits,299549000
+2020,Actual,20210622,071,Dept.  of Homeless Services,Fringe Benefits,49842000
+2020,Actual,20210622,072,Dept.  of Correction,Fringe Benefits,596122000
+2020,Actual,20210622,073,Board of Correction,Fringe Benefits,601000
+2020,Actual,20210622,094,Dept.  of Employment,Fringe Benefits,0
+2020,Actual,20210622,095,Pensions,Fringe Benefits,0
+2020,Actual,20210622,098,Miscellaneous,Fringe Benefits,16338000
+2020,Actual,20210622,099,Debt Services,Fringe Benefits,0
+2020,Actual,20210622,100,MAC Debt,Fringe Benefits,0
+2020,Actual,20210622,101,Public Advocate,Fringe Benefits,872000
+2020,Actual,20210622,102,City Council,Fringe Benefits,14089000
+2020,Actual,20210622,103,City Clerk,Fringe Benefits,1431000
+2020,Actual,20210622,125,Dept.  for the Aging,Fringe Benefits,8008000
+2020,Actual,20210622,126,Dept.  of Cultural Affairs,Fringe Benefits,1337000
+2020,Actual,20210622,127,FISA,Fringe Benefits,12124000
+2020,Actual,20210622,130,Department of Juvenile Justice,Fringe Benefits,0
+2020,Actual,20210622,131,Payroll Administration,Fringe Benefits,3865000
+2020,Actual,20210622,132,Independent Budget Office - IBO,Fringe Benefits,807000
+2020,Actual,20210622,133,Equal Employment Practices,Fringe Benefits,264000
+2020,Actual,20210622,134,Civil Service Commission,Fringe Benefits,170000
+2020,Actual,20210622,136,Landmarks Preservation,Fringe Benefits,1544000
+2020,Actual,20210622,138,Districting Commission,Fringe Benefits,0
+2020,Actual,20210622,156,Taxi & Limousine Commission,Fringe Benefits,13134000
+2020,Actual,20210622,226,Human Rights Commission,Fringe Benefits,2701000
+2020,Actual,20210622,260,Youth and Community Dvlpmt,Fringe Benefits,12311000
+2020,Actual,20210622,312,Conflicts of Interest Board,Fringe Benefits,556000
+2020,Actual,20210622,313,Collective Bargaining,Fringe Benefits,405000
+2020,Actual,20210622,499,Community Boards,Fringe Benefits,2738000
+2020,Actual,20210622,781,Dept.  of Probation,Fringe Benefits,26107000
+2020,Actual,20210622,801,Dept. of Small Business Services,Fringe Benefits,7069000
+2020,Actual,20210622,806,HPD,Fringe Benefits,58743000
+2020,Actual,20210622,810,Dept. of Buildings,Fringe Benefits,39150000
+2020,Actual,20210622,816,Dept.  of Health & Mental Hygiene,Fringe Benefits,158250000
+2020,Actual,20210622,819,Health and Hospitals Corporation,Fringe Benefits,36368000
+2020,Actual,20210622,820,Office of Administrative Trials & Hearing,Fringe Benefits,7922000
+2020,Actual,20210622,826,Environmental Protection,Fringe Benefits,175303000
+2020,Actual,20210622,827,Dept. of Sanitation,Fringe Benefits,333170000
+2020,Actual,20210622,829,Business Integrity Commission,Fringe Benefits,1704000
+2020,Actual,20210622,836,Department of Finance,Fringe Benefits,50127000
+2020,Actual,20210622,841,Dept.  of Transportation,Fringe Benefits,172359000
+2020,Actual,20210622,846,Dept. of Parks & Recreation,Fringe Benefits,128926000
+2020,Actual,20210622,850,Dept. of Design & Construction,Fringe Benefits,34493000
+2020,Actual,20210622,856,Citywide Administrative Svcs,Fringe Benefits,59060000
+2020,Actual,20210622,858,DoITT,Fringe Benefits,39487000
+2020,Actual,20210622,860,DORIS,Fringe Benefits,1370000
+2020,Actual,20210622,866,Dept.  of Consumer Affairs,Fringe Benefits,8695000
+2020,Actual,20210622,901,DA - New York,Fringe Benefits,30083000
+2020,Actual,20210622,902,DA - Bronx,Fringe Benefits,21055000
+2020,Actual,20210622,903,DA - Kings,Fringe Benefits,23623000
+2020,Actual,20210622,904,DA - Queens,Fringe Benefits,15062000
+2020,Actual,20210622,905,DA - Richmond,Fringe Benefits,3812000
+2020,Actual,20210622,906,Special Narcotics,Fringe Benefits,5103000
+2020,Actual,20210622,941,PA - New York,Fringe Benefits,232000
+2020,Actual,20210622,942,PA - Bronx,Fringe Benefits,119000
+2020,Actual,20210622,943,PA - Kings,Fringe Benefits,264000
+2020,Actual,20210622,944,PA - Queens,Fringe Benefits,171000
+2020,Actual,20210622,945,PA - Richmond,Fringe Benefits,139000
+2020,Actual,20210622,002,Mayoralty,Pensions,17985000
+2020,Actual,20210622,003,Board of Elections,Pensions,11173000
+2020,Actual,20210622,004,Campaign Finance Board,Pensions,1692000
+2020,Actual,20210622,008,Office of the Actuary,Pensions,742000
+2020,Actual,20210622,010,BP - Manhattan,Pensions,700000
+2020,Actual,20210622,011,BP - Bronx,Pensions,728000
+2020,Actual,20210622,012,BP - Brooklyn,Pensions,869000
+2020,Actual,20210622,013,BP - Queens,Pensions,708000
+2020,Actual,20210622,014,BP - Staten Island,Pensions,583000
+2020,Actual,20210622,015,Comptroller,Pensions,11664000
+2020,Actual,20210622,017,Dept. of Emergency Management,Pensions,2781000
+2020,Actual,20210622,021,Tax Commission,Pensions,796000
+2020,Actual,20210622,025,Law Department,Pensions,23542000
+2020,Actual,20210622,030,City Planning,Pensions,4407000
+2020,Actual,20210622,032,Dept.  of Investigation,Pensions,5108000
+2020,Actual,20210622,035,Research Libraries,Pensions,2484000
+2020,Actual,20210622,037,New York Public Library,Pensions,11550000
+2020,Actual,20210622,038,Brooklyn Public Library,Pensions,9394000
+2020,Actual,20210622,039,Queens Borough Public Library,Pensions,10586000
+2020,Actual,20210622,040,Dept. of Education,Pensions,3686886000
+2020,Actual,20210622,042,C.U.N.Y.,Pensions,82590000
+2020,Actual,20210622,054,Civilian Complaint Review Board,Pensions,2254000
+2020,Actual,20210622,056,Police Dept.,Pensions,2699370000
+2020,Actual,20210622,057,Fire Dept.,Pensions,1502533000
+2020,Actual,20210622,063,Department of Veterans' Services,Pensions,506000
+2020,Actual,20210622,068,Admin. For Children Services,Pensions,86247000
+2020,Actual,20210622,069,Dept.  of Social Services,Pensions,155326000
+2020,Actual,20210622,071,Dept.  of Homeless Services,Pensions,26500000
+2020,Actual,20210622,072,Dept.  of Correction,Pensions,500684000
+2020,Actual,20210622,073,Board of Correction,Pensions,363000
+2020,Actual,20210622,094,Dept.  of Employment,Pensions,0
+2020,Actual,20210622,095,Pensions,Pensions,0
+2020,Actual,20210622,098,Miscellaneous,Pensions,0
+2020,Actual,20210622,099,Debt Services,Pensions,0
+2020,Actual,20210622,100,MAC Debt,Pensions,0
+2020,Actual,20210622,101,Public Advocate,Pensions,577000
+2020,Actual,20210622,102,City Council,Pensions,8526000
+2020,Actual,20210622,103,City Clerk,Pensions,699000
+2020,Actual,20210622,125,Dept.  for the Aging,Pensions,4882000
+2020,Actual,20210622,126,Dept.  of Cultural Affairs,Pensions,9158000
+2020,Actual,20210622,127,FISA,Pensions,8268000
+2020,Actual,20210622,130,Department of Juvenile Justice,Pensions,0
+2020,Actual,20210622,131,Payroll Administration,Pensions,2598000
+2020,Actual,20210622,132,Independent Budget Office - IBO,Pensions,595000
+2020,Actual,20210622,133,Equal Employment Practices,Pensions,141000
+2020,Actual,20210622,134,Civil Service Commission,Pensions,174000
+2020,Actual,20210622,136,Landmarks Preservation,Pensions,901000
+2020,Actual,20210622,138,Districting Commission,Pensions,0
+2020,Actual,20210622,156,Taxi & Limousine Commission,Pensions,6030000
+2020,Actual,20210622,226,Human Rights Commission,Pensions,1631000
+2020,Actual,20210622,260,Youth and Community Dvlpmt,Pensions,7083000
+2020,Actual,20210622,312,Conflicts of Interest Board,Pensions,431000
+2020,Actual,20210622,313,Collective Bargaining,Pensions,339000
+2020,Actual,20210622,499,Community Boards,Pensions,0
+2020,Actual,20210622,781,Dept.  of Probation,Pensions,11943000
+2020,Actual,20210622,801,Dept. of Small Business Services,Pensions,4075000
+2020,Actual,20210622,806,HPD,Pensions,28330000
+2020,Actual,20210622,810,Dept. of Buildings,Pensions,21327000
+2020,Actual,20210622,816,Dept.  of Health & Mental Hygiene,Pensions,85269000
+2020,Actual,20210622,819,Health and Hospitals Corporation,Pensions,0
+2020,Actual,20210622,820,Office of Administrative Trials & Hearing,Pensions,5710000
+2020,Actual,20210622,826,Environmental Protection,Pensions,95075000
+2020,Actual,20210622,827,Dept. of Sanitation,Pensions,293882000
+2020,Actual,20210622,829,Business Integrity Commission,Pensions,1025000
+2020,Actual,20210622,836,Department of Finance,Pensions,27226000
+2020,Actual,20210622,841,Dept.  of Transportation,Pensions,83869000
+2020,Actual,20210622,846,Dept. of Parks & Recreation,Pensions,70812000
+2020,Actual,20210622,850,Dept. of Design & Construction,Pensions,20130000
+2020,Actual,20210622,856,Citywide Administrative Svcs,Pensions,33743000
+2020,Actual,20210622,858,DoITT,Pensions,23344000
+2020,Actual,20210622,860,DORIS,Pensions,683000
+2020,Actual,20210622,866,Dept.  of Consumer Affairs,Pensions,4392000
+2020,Actual,20210622,901,DA - New York,Pensions,18019000
+2020,Actual,20210622,902,DA - Bronx,Pensions,12378000
+2020,Actual,20210622,903,DA - Kings,Pensions,14027000
+2020,Actual,20210622,904,DA - Queens,Pensions,9736000
+2020,Actual,20210622,905,DA - Richmond,Pensions,2197000
+2020,Actual,20210622,906,Special Narcotics,Pensions,3558000
+2020,Actual,20210622,941,PA - New York,Pensions,122000
+2020,Actual,20210622,942,PA - Bronx,Pensions,75000
+2020,Actual,20210622,943,PA - Kings,Pensions,136000
+2020,Actual,20210622,944,PA - Queens,Pensions,91000
+2020,Actual,20210622,945,PA - Richmond,Pensions,84000
+2021,Forecast,20210622,002,Mayoralty,Debt Service,0
+2021,Forecast,20210622,003,Board of Elections,Debt Service,0
+2021,Forecast,20210622,004,Campaign Finance Board,Debt Service,0
+2021,Forecast,20210622,008,Office of the Actuary,Debt Service,0
+2021,Forecast,20210622,010,BP - Manhattan,Debt Service,0
+2021,Forecast,20210622,011,BP - Bronx,Debt Service,0
+2021,Forecast,20210622,012,BP - Brooklyn,Debt Service,0
+2021,Forecast,20210622,013,BP - Queens,Debt Service,0
+2021,Forecast,20210622,014,BP - Staten Island,Debt Service,0
+2021,Forecast,20210622,015,Comptroller,Debt Service,0
+2021,Forecast,20210622,017,Dept. of Emergency Management,Debt Service,0
+2021,Forecast,20210622,021,Tax Commission,Debt Service,0
+2021,Forecast,20210622,025,Law Department,Debt Service,0
+2021,Forecast,20210622,030,City Planning,Debt Service,0
+2021,Forecast,20210622,032,Dept.  of Investigation,Debt Service,0
+2021,Forecast,20210622,035,Research Libraries,Debt Service,16174000
+2021,Forecast,20210622,037,New York Public Library,Debt Service,27936000
+2021,Forecast,20210622,038,Brooklyn Public Library,Debt Service,17453000
+2021,Forecast,20210622,039,Queens Borough Public Library,Debt Service,13213000
+2021,Forecast,20210622,040,Dept. of Education,Debt Service,2674278000
+2021,Forecast,20210622,042,C.U.N.Y.,Debt Service,63151000
+2021,Forecast,20210622,054,Civilian Complaint Review Board,Debt Service,0
+2021,Forecast,20210622,056,Police Dept.,Debt Service,196300000
+2021,Forecast,20210622,057,Fire Dept.,Debt Service,177567000
+2021,Forecast,20210622,063,Dept. of Veterans' Services,Debt Service,0
+2021,Forecast,20210622,068,Admin. For Children Services,Debt Service,0
+2021,Forecast,20210622,069,Dept.  of Social Services,Debt Service,72534000
+2021,Forecast,20210622,071,Dept.  of Homeless Services,Debt Service,0
+2021,Forecast,20210622,072,Dept.  of Correction,Debt Service,121928000
+2021,Forecast,20210622,073,Board of Correction,Debt Service,0
+2021,Forecast,20210622,094,Dept.  of Employment,Debt Service,0
+2021,Forecast,20210622,095,Pensions,Debt Service,0
+2021,Forecast,20210622,098,Miscellaneous,Debt Service,322110000
+2021,Forecast,20210622,099,Debt Services,Debt Service,133663000
+2021,Forecast,20210622,100,MAC Debt,Debt Service,0
+2021,Forecast,20210622,101,Public Advocate,Debt Service,0
+2021,Forecast,20210622,102,City Council,Debt Service,0
+2021,Forecast,20210622,103,City Clerk,Debt Service,0
+2021,Forecast,20210622,125,Dept.  for the Aging,Debt Service,0
+2021,Forecast,20210622,126,Dept.  of Cultural Affairs,Debt Service,174046000
+2021,Forecast,20210622,127,FISA,Debt Service,0
+2021,Forecast,20210622,130,Department of Juvenile Justice,Debt Service,0
+2021,Forecast,20210622,131,Payroll Administration,Debt Service,0
+2021,Forecast,20210622,132,Independent Budget Office - IBO,Debt Service,0
+2021,Forecast,20210622,133,Equal Employment Practices,Debt Service,0
+2021,Forecast,20210622,134,Civil Service Commission,Debt Service,0
+2021,Forecast,20210622,136,Landmarks Preservation,Debt Service,0
+2021,Forecast,20210622,138,Districting Commission,Debt Service,0
+2021,Forecast,20210622,156,Taxi & Limousine Commission,Debt Service,0
+2021,Forecast,20210622,226,Human Rights Commission,Debt Service,0
+2021,Forecast,20210622,260,Youth and Community Dvlpmt,Debt Service,0
+2021,Forecast,20210622,312,Conflicts of Interest Board,Debt Service,0
+2021,Forecast,20210622,313,Collective Bargaining,Debt Service,0
+2021,Forecast,20210622,499,Community Boards,Debt Service,0
+2021,Forecast,20210622,781,Dept.  of Probation,Debt Service,0
+2021,Forecast,20210622,801,Dept. of Small Business Services,Debt Service,91336000
+2021,Forecast,20210622,806,HPD,Debt Service,530781000
+2021,Forecast,20210622,810,Dept. of Buildings,Debt Service,0
+2021,Forecast,20210622,816,Dept.  of Health & Mental Hygiene,Debt Service,63592000
+2021,Forecast,20210622,819,Health and Hospitals Corporation,Debt Service,237007000
+2021,Forecast,20210622,820,Office of Administrative Trials & Hearing,Debt Service,0
+2021,Forecast,20210622,826,Environmental Protection,Debt Service,65366000
+2021,Forecast,20210622,827,Dept. of Sanitation,Debt Service,270610000
+2021,Forecast,20210622,829,Business Integrity Commission,Debt Service,0
+2021,Forecast,20210622,836,Department of Finance,Debt Service,0
+2021,Forecast,20210622,841,Dept.  of Transportation,Debt Service,831008000
+2021,Forecast,20210622,846,Dept. of Parks & Recreation,Debt Service,396877000
+2021,Forecast,20210622,850,Dept. of Design & Construction,Debt Service,0
+2021,Forecast,20210622,856,Citywide Administrative Svcs,Debt Service,649518000
+2021,Forecast,20210622,858,DoITT,Debt Service,0
+2021,Forecast,20210622,860,DORIS,Debt Service,0
+2021,Forecast,20210622,866,Dept.  of Consumer Affairs,Debt Service,0
+2021,Forecast,20210622,901,DA - New York,Debt Service,0
+2021,Forecast,20210622,902,DA - Bronx,Debt Service,0
+2021,Forecast,20210622,903,DA - Kings,Debt Service,0
+2021,Forecast,20210622,904,DA - Queens,Debt Service,0
+2021,Forecast,20210622,905,DA - Richmond,Debt Service,0
+2021,Forecast,20210622,906,Special Narcotics,Debt Service,0
+2021,Forecast,20210622,941,PA - New York,Debt Service,0
+2021,Forecast,20210622,942,PA - Bronx,Debt Service,0
+2021,Forecast,20210622,943,PA - Kings,Debt Service,0
+2021,Forecast,20210622,944,PA - Queens,Debt Service,0
+2021,Forecast,20210622,945,PA - Richmond,Debt Service,0
+2021,Forecast,20210622,002,Mayoralty,Fringe Benefits,30021000
+2021,Forecast,20210622,003,Board of Elections,Fringe Benefits,17698000
+2021,Forecast,20210622,004,Campaign Finance Board,Fringe Benefits,3210000
+2021,Forecast,20210622,008,Office of the Actuary,Fringe Benefits,1310000
+2021,Forecast,20210622,010,BP - Manhattan,Fringe Benefits,1440000
+2021,Forecast,20210622,011,BP - Bronx,Fringe Benefits,1618000
+2021,Forecast,20210622,012,BP - Brooklyn,Fringe Benefits,1883000
+2021,Forecast,20210622,013,BP - Queens,Fringe Benefits,1637000
+2021,Forecast,20210622,014,BP - Staten Island,Fringe Benefits,1228000
+2021,Forecast,20210622,015,Comptroller,Fringe Benefits,23470000
+2021,Forecast,20210622,017,Dept. of Emergency Management,Fringe Benefits,5428000
+2021,Forecast,20210622,021,Tax Commission,Fringe Benefits,1437000
+2021,Forecast,20210622,025,Law Department,Fringe Benefits,47139000
+2021,Forecast,20210622,030,City Planning,Fringe Benefits,8959000
+2021,Forecast,20210622,032,Dept.  of Investigation,Fringe Benefits,8875000
+2021,Forecast,20210622,035,Research Libraries,Fringe Benefits,0
+2021,Forecast,20210622,037,New York Public Library,Fringe Benefits,75000
+2021,Forecast,20210622,038,Brooklyn Public Library,Fringe Benefits,1136000
+2021,Forecast,20210622,039,Queens Borough Public Library,Fringe Benefits,1117000
+2021,Forecast,20210622,040,Dept. of Education,Fringe Benefits,308595000
+2021,Forecast,20210622,042,C.U.N.Y.,Fringe Benefits,3514000
+2021,Forecast,20210622,054,Civilian Complaint Review Board,Fringe Benefits,4432000
+2021,Forecast,20210622,056,Police Dept.,Fringe Benefits,2201762000
+2021,Forecast,20210622,057,Fire Dept.,Fringe Benefits,774764000
+2021,Forecast,20210622,063,Dept. of Veterans' Services,Fringe Benefits,985000
+2021,Forecast,20210622,068,Admin. For Children Services,Fringe Benefits,183823000
+2021,Forecast,20210622,069,Dept.  of Social Services,Fringe Benefits,362038000
+2021,Forecast,20210622,071,Dept.  of Homeless Services,Fringe Benefits,57753000
+2021,Forecast,20210622,072,Dept.  of Correction,Fringe Benefits,687397000
+2021,Forecast,20210622,073,Board of Correction,Fringe Benefits,751000
+2021,Forecast,20210622,094,Dept.  of Employment,Fringe Benefits,0
+2021,Forecast,20210622,095,Pensions,Fringe Benefits,0
+2021,Forecast,20210622,098,Miscellaneous,Fringe Benefits,18441000
+2021,Forecast,20210622,099,Debt Services,Fringe Benefits,0
+2021,Forecast,20210622,100,MAC Debt,Fringe Benefits,0
+2021,Forecast,20210622,101,Public Advocate,Fringe Benefits,1200000
+2021,Forecast,20210622,102,City Council,Fringe Benefits,16627000
+2021,Forecast,20210622,103,City Clerk,Fringe Benefits,1670000
+2021,Forecast,20210622,125,Dept.  for the Aging,Fringe Benefits,10081000
+2021,Forecast,20210622,126,Dept.  of Cultural Affairs,Fringe Benefits,1609000
+2021,Forecast,20210622,127,FISA,Fringe Benefits,14264000
+2021,Forecast,20210622,130,Department of Juvenile Justice,Fringe Benefits,0
+2021,Forecast,20210622,131,Payroll Administration,Fringe Benefits,4576000
+2021,Forecast,20210622,132,Independent Budget Office - IBO,Fringe Benefits,1022000
+2021,Forecast,20210622,133,Equal Employment Practices,Fringe Benefits,307000
+2021,Forecast,20210622,134,Civil Service Commission,Fringe Benefits,211000
+2021,Forecast,20210622,136,Landmarks Preservation,Fringe Benefits,1808000
+2021,Forecast,20210622,138,Districting Commission,Fringe Benefits,0
+2021,Forecast,20210622,156,Taxi & Limousine Commission,Fringe Benefits,15758000
+2021,Forecast,20210622,226,Human Rights Commission,Fringe Benefits,3215000
+2021,Forecast,20210622,260,Youth and Community Dvlpmt,Fringe Benefits,14594000
+2021,Forecast,20210622,312,Conflicts of Interest Board,Fringe Benefits,648000
+2021,Forecast,20210622,313,Collective Bargaining,Fringe Benefits,499000
+2021,Forecast,20210622,499,Community Boards,Fringe Benefits,4440000
+2021,Forecast,20210622,781,Dept.  of Probation,Fringe Benefits,31207000
+2021,Forecast,20210622,801,Dept. of Small Business Services,Fringe Benefits,8712000
+2021,Forecast,20210622,806,HPD,Fringe Benefits,72683000
+2021,Forecast,20210622,810,Dept. of Buildings,Fringe Benefits,47741000
+2021,Forecast,20210622,816,Dept.  of Health & Mental Hygiene,Fringe Benefits,178993000
+2021,Forecast,20210622,819,Health and Hospitals Corporation,Fringe Benefits,41771000
+2021,Forecast,20210622,820,Office of Administrative Trials & Hearing,Fringe Benefits,9074000
+2021,Forecast,20210622,826,Environmental Protection,Fringe Benefits,208263000
+2021,Forecast,20210622,827,Dept. of Sanitation,Fringe Benefits,433231000
+2021,Forecast,20210622,829,Business Integrity Commission,Fringe Benefits,2053000
+2021,Forecast,20210622,836,Department of Finance,Fringe Benefits,62017000
+2021,Forecast,20210622,841,Dept.  of Transportation,Fringe Benefits,197476000
+2021,Forecast,20210622,846,Dept. of Parks & Recreation,Fringe Benefits,141810000
+2021,Forecast,20210622,850,Dept. of Design & Construction,Fringe Benefits,39966000
+2021,Forecast,20210622,856,Citywide Administrative Svcs,Fringe Benefits,70689000
+2021,Forecast,20210622,858,DoITT,Fringe Benefits,46374000
+2021,Forecast,20210622,860,DORIS,Fringe Benefits,1596000
+2021,Forecast,20210622,866,Dept.  of Consumer Affairs,Fringe Benefits,10015000
+2021,Forecast,20210622,901,DA - New York,Fringe Benefits,33657000
+2021,Forecast,20210622,902,DA - Bronx,Fringe Benefits,24932000
+2021,Forecast,20210622,903,DA - Kings,Fringe Benefits,28450000
+2021,Forecast,20210622,904,DA - Queens,Fringe Benefits,18320000
+2021,Forecast,20210622,905,DA - Richmond,Fringe Benefits,5030000
+2021,Forecast,20210622,906,Special Narcotics,Fringe Benefits,6194000
+2021,Forecast,20210622,941,PA - New York,Fringe Benefits,282000
+2021,Forecast,20210622,942,PA - Bronx,Fringe Benefits,153000
+2021,Forecast,20210622,943,PA - Kings,Fringe Benefits,319000
+2021,Forecast,20210622,944,PA - Queens,Fringe Benefits,225000
+2021,Forecast,20210622,945,PA - Richmond,Fringe Benefits,173000
+2021,Forecast,20210622,002,Mayoralty,Pensions,20609000
+2021,Forecast,20210622,003,Board of Elections,Pensions,14784000
+2021,Forecast,20210622,004,Campaign Finance Board,Pensions,1806000
+2021,Forecast,20210622,008,Office of the Actuary,Pensions,838000
+2021,Forecast,20210622,010,BP - Manhattan,Pensions,771000
+2021,Forecast,20210622,011,BP - Bronx,Pensions,765000
+2021,Forecast,20210622,012,BP - Brooklyn,Pensions,915000
+2021,Forecast,20210622,013,BP - Queens,Pensions,765000
+2021,Forecast,20210622,014,BP - Staten Island,Pensions,597000
+2021,Forecast,20210622,015,Comptroller,Pensions,12567000
+2021,Forecast,20210622,017,Dept. of Emergency Management,Pensions,3127000
+2021,Forecast,20210622,021,Tax Commission,Pensions,876000
+2021,Forecast,20210622,025,Law Department,Pensions,27220000
+2021,Forecast,20210622,030,City Planning,Pensions,4665000
+2021,Forecast,20210622,032,Dept.  of Investigation,Pensions,5448000
+2021,Forecast,20210622,035,Research Libraries,Pensions,2799000
+2021,Forecast,20210622,037,New York Public Library,Pensions,12334000
+2021,Forecast,20210622,038,Brooklyn Public Library,Pensions,10243000
+2021,Forecast,20210622,039,Queens Borough Public Library,Pensions,11345000
+2021,Forecast,20210622,040,Dept. of Education,Pensions,3200255000
+2021,Forecast,20210622,042,C.U.N.Y.,Pensions,82942000
+2021,Forecast,20210622,054,Civilian Complaint Review Board,Pensions,2666000
+2021,Forecast,20210622,056,Police Dept.,Pensions,2728803000
+2021,Forecast,20210622,057,Fire Dept.,Pensions,1546205000
+2021,Forecast,20210622,063,Dept. of Veterans' Services,Pensions,624000
+2021,Forecast,20210622,068,Admin. For Children Services,Pensions,97337000
+2021,Forecast,20210622,069,Dept.  of Social Services,Pensions,164078000
+2021,Forecast,20210622,071,Dept.  of Homeless Services,Pensions,28983000
+2021,Forecast,20210622,072,Dept.  of Correction,Pensions,520543000
+2021,Forecast,20210622,073,Board of Correction,Pensions,412000
+2021,Forecast,20210622,094,Dept.  of Employment,Pensions,0
+2021,Forecast,20210622,095,Pensions,Pensions,0
+2021,Forecast,20210622,098,Miscellaneous,Pensions,0
+2021,Forecast,20210622,099,Debt Services,Pensions,0
+2021,Forecast,20210622,100,MAC Debt,Pensions,0
+2021,Forecast,20210622,101,Public Advocate,Pensions,500000
+2021,Forecast,20210622,102,City Council,Pensions,11069000
+2021,Forecast,20210622,103,City Clerk,Pensions,770000
+2021,Forecast,20210622,125,Dept.  for the Aging,Pensions,5296000
+2021,Forecast,20210622,126,Dept.  of Cultural Affairs,Pensions,11793000
+2021,Forecast,20210622,127,FISA,Pensions,8979000
+2021,Forecast,20210622,130,Department of Juvenile Justice,Pensions,0
+2021,Forecast,20210622,131,Payroll Administration,Pensions,2673000
+2021,Forecast,20210622,132,Independent Budget Office - IBO,Pensions,667000
+2021,Forecast,20210622,133,Equal Employment Practices,Pensions,185000
+2021,Forecast,20210622,134,Civil Service Commission,Pensions,172000
+2021,Forecast,20210622,136,Landmarks Preservation,Pensions,1013000
+2021,Forecast,20210622,138,Districting Commission,Pensions,0
+2021,Forecast,20210622,156,Taxi & Limousine Commission,Pensions,6721000
+2021,Forecast,20210622,226,Human Rights Commission,Pensions,1953000
+2021,Forecast,20210622,260,Youth and Community Dvlpmt,Pensions,7698000
+2021,Forecast,20210622,312,Conflicts of Interest Board,Pensions,442000
+2021,Forecast,20210622,313,Collective Bargaining,Pensions,352000
+2021,Forecast,20210622,499,Community Boards,Pensions,0
+2021,Forecast,20210622,781,Dept.  of Probation,Pensions,14401000
+2021,Forecast,20210622,801,Dept. of Small Business Services,Pensions,4293000
+2021,Forecast,20210622,806,HPD,Pensions,31542000
+2021,Forecast,20210622,810,Dept. of Buildings,Pensions,23798000
+2021,Forecast,20210622,816,Dept.  of Health & Mental Hygiene,Pensions,95372000
+2021,Forecast,20210622,819,Health and Hospitals Corporation,Pensions,0
+2021,Forecast,20210622,820,Office of Administrative Trials & Hearing,Pensions,6382000
+2021,Forecast,20210622,826,Environmental Protection,Pensions,104763000
+2021,Forecast,20210622,827,Dept. of Sanitation,Pensions,299483000
+2021,Forecast,20210622,829,Business Integrity Commission,Pensions,1066000
+2021,Forecast,20210622,836,Department of Finance,Pensions,29338000
+2021,Forecast,20210622,841,Dept.  of Transportation,Pensions,91593000
+2021,Forecast,20210622,846,Dept. of Parks & Recreation,Pensions,76827000
+2021,Forecast,20210622,850,Dept. of Design & Construction,Pensions,21322000
+2021,Forecast,20210622,856,Citywide Administrative Svcs,Pensions,37205000
+2021,Forecast,20210622,858,DoITT,Pensions,25907000
+2021,Forecast,20210622,860,DORIS,Pensions,834000
+2021,Forecast,20210622,866,Dept.  of Consumer Affairs,Pensions,4943000
+2021,Forecast,20210622,901,DA - New York,Pensions,19734000
+2021,Forecast,20210622,902,DA - Bronx,Pensions,14275000
+2021,Forecast,20210622,903,DA - Kings,Pensions,15782000
+2021,Forecast,20210622,904,DA - Queens,Pensions,10993000
+2021,Forecast,20210622,905,DA - Richmond,Pensions,2588000
+2021,Forecast,20210622,906,Special Narcotics,Pensions,3900000
+2021,Forecast,20210622,941,PA - New York,Pensions,140000
+2021,Forecast,20210622,942,PA - Bronx,Pensions,114000
+2021,Forecast,20210622,943,PA - Kings,Pensions,149000
+2021,Forecast,20210622,944,PA - Queens,Pensions,101000
+2021,Forecast,20210622,945,PA - Richmond,Pensions,105000
+2022,Executive,20210622,002,Mayoralty,Debt Service,0
+2022,Executive,20210622,003,Board of Elections,Debt Service,0
+2022,Executive,20210622,004,Campaign Finance Board,Debt Service,0
+2022,Executive,20210622,008,Office of the Actuary,Debt Service,0
+2022,Executive,20210622,010,BP - Manhattan,Debt Service,0
+2022,Executive,20210622,011,BP - Bronx,Debt Service,0
+2022,Executive,20210622,012,BP - Brooklyn,Debt Service,0
+2022,Executive,20210622,013,BP - Queens,Debt Service,0
+2022,Executive,20210622,014,BP - Staten Island,Debt Service,0
+2022,Executive,20210622,015,Comptroller,Debt Service,0
+2022,Executive,20210622,017,Dept. of Emergency Management,Debt Service,0
+2022,Executive,20210622,021,Tax Commission,Debt Service,0
+2022,Executive,20210622,025,Law Department,Debt Service,0
+2022,Executive,20210622,030,City Planning,Debt Service,0
+2022,Executive,20210622,032,Dept.  of Investigation,Debt Service,0
+2022,Executive,20210622,035,Research Libraries,Debt Service,18362000
+2022,Executive,20210622,037,New York Public Library,Debt Service,31716000
+2022,Executive,20210622,038,Brooklyn Public Library,Debt Service,19814000
+2022,Executive,20210622,039,Queens Borough Public Library,Debt Service,15000000
+2022,Executive,20210622,040,Dept. of Education,Debt Service,2698140000
+2022,Executive,20210622,042,C.U.N.Y.,Debt Service,72133000
+2022,Executive,20210622,054,Civilian Complaint Review Board,Debt Service,0
+2022,Executive,20210622,056,Police Dept.,Debt Service,242548000
+2022,Executive,20210622,057,Fire Dept.,Debt Service,247900000
+2022,Executive,20210622,063,Dept. of Veterans' Services,Debt Service,0
+2022,Executive,20210622,068,Admin. For Children Services,Debt Service,0
+2022,Executive,20210622,069,Dept.  of Social Services,Debt Service,84000000
+2022,Executive,20210622,071,Dept.  of Homeless Services,Debt Service,0
+2022,Executive,20210622,072,Dept.  of Correction,Debt Service,124538000
+2022,Executive,20210622,073,Board of Correction,Debt Service,0
+2022,Executive,20210622,094,Dept.  of Employment,Debt Service,0
+2022,Executive,20210622,095,Pensions,Debt Service,0
+2022,Executive,20210622,098,Miscellaneous,Debt Service,291442000
+2022,Executive,20210622,099,Debt Services,Debt Service,124192000
+2022,Executive,20210622,100,MAC Debt,Debt Service,0
+2022,Executive,20210622,101,Public Advocate,Debt Service,0
+2022,Executive,20210622,102,City Council,Debt Service,0
+2022,Executive,20210622,103,City Clerk,Debt Service,0
+2022,Executive,20210622,125,Dept.  for the Aging,Debt Service,0
+2022,Executive,20210622,126,Dept.  of Cultural Affairs,Debt Service,261629000
+2022,Executive,20210622,127,FISA,Debt Service,0
+2022,Executive,20210622,130,Department of Juvenile Justice,Debt Service,0
+2022,Executive,20210622,131,Payroll Administration,Debt Service,0
+2022,Executive,20210622,132,Independent Budget Office - IBO,Debt Service,0
+2022,Executive,20210622,133,Equal Employment Practices,Debt Service,0
+2022,Executive,20210622,134,Civil Service Commission,Debt Service,0
+2022,Executive,20210622,136,Landmarks Preservation,Debt Service,0
+2022,Executive,20210622,138,Districting Commission,Debt Service,0
+2022,Executive,20210622,156,Taxi & Limousine Commission,Debt Service,0
+2022,Executive,20210622,226,Human Rights Commission,Debt Service,0
+2022,Executive,20210622,260,Youth and Community Dvlpmt,Debt Service,0
+2022,Executive,20210622,312,Conflicts of Interest Board,Debt Service,0
+2022,Executive,20210622,313,Collective Bargaining,Debt Service,0
+2022,Executive,20210622,499,Community Boards,Debt Service,0
+2022,Executive,20210622,781,Dept.  of Probation,Debt Service,0
+2022,Executive,20210622,801,Dept. of Small Business Services,Debt Service,72309000
+2022,Executive,20210622,806,HPD,Debt Service,599302000
+2022,Executive,20210622,810,Dept. of Buildings,Debt Service,0
+2022,Executive,20210622,816,Dept.  of Health & Mental Hygiene,Debt Service,73645000
+2022,Executive,20210622,819,Health and Hospitals Corporation,Debt Service,268733000
+2022,Executive,20210622,820,Office of Administrative Trials & Hearing,Debt Service,0
+2022,Executive,20210622,826,Environmental Protection,Debt Service,55564000
+2022,Executive,20210622,827,Dept. of Sanitation,Debt Service,341010000
+2022,Executive,20210622,829,Business Integrity Commission,Debt Service,0
+2022,Executive,20210622,836,Department of Finance,Debt Service,0
+2022,Executive,20210622,841,Dept.  of Transportation,Debt Service,1008107000
+2022,Executive,20210622,846,Dept. of Parks & Recreation,Debt Service,453799000
+2022,Executive,20210622,850,Dept. of Design & Construction,Debt Service,0
+2022,Executive,20210622,856,Citywide Administrative Svcs,Debt Service,820509000
+2022,Executive,20210622,858,DoITT,Debt Service,0
+2022,Executive,20210622,860,DORIS,Debt Service,0
+2022,Executive,20210622,866,Dept.  of Consumer Affairs,Debt Service,0
+2022,Executive,20210622,901,DA - New York,Debt Service,0
+2022,Executive,20210622,902,DA - Bronx,Debt Service,0
+2022,Executive,20210622,903,DA - Kings,Debt Service,0
+2022,Executive,20210622,904,DA - Queens,Debt Service,0
+2022,Executive,20210622,905,DA - Richmond,Debt Service,0
+2022,Executive,20210622,906,Special Narcotics,Debt Service,0
+2022,Executive,20210622,941,PA - New York,Debt Service,0
+2022,Executive,20210622,942,PA - Bronx,Debt Service,0
+2022,Executive,20210622,943,PA - Kings,Debt Service,0
+2022,Executive,20210622,944,PA - Queens,Debt Service,0
+2022,Executive,20210622,945,PA - Richmond,Debt Service,0
+2022,Executive,20210622,002,Mayoralty,Fringe Benefits,36327000
+2022,Executive,20210622,003,Board of Elections,Fringe Benefits,20124000
+2022,Executive,20210622,004,Campaign Finance Board,Fringe Benefits,3328000
+2022,Executive,20210622,008,Office of the Actuary,Fringe Benefits,1536000
+2022,Executive,20210622,010,BP - Manhattan,Fringe Benefits,1696000
+2022,Executive,20210622,011,BP - Bronx,Fringe Benefits,1952000
+2022,Executive,20210622,012,BP - Brooklyn,Fringe Benefits,2205000
+2022,Executive,20210622,013,BP - Queens,Fringe Benefits,1906000
+2022,Executive,20210622,014,BP - Staten Island,Fringe Benefits,1454000
+2022,Executive,20210622,015,Comptroller,Fringe Benefits,27405000
+2022,Executive,20210622,017,Dept. of Emergency Management,Fringe Benefits,4313000
+2022,Executive,20210622,021,Tax Commission,Fringe Benefits,1694000
+2022,Executive,20210622,025,Law Department,Fringe Benefits,56212000
+2022,Executive,20210622,030,City Planning,Fringe Benefits,10652000
+2022,Executive,20210622,032,Dept.  of Investigation,Fringe Benefits,10450000
+2022,Executive,20210622,035,Research Libraries,Fringe Benefits,0
+2022,Executive,20210622,037,New York Public Library,Fringe Benefits,75000
+2022,Executive,20210622,038,Brooklyn Public Library,Fringe Benefits,1199000
+2022,Executive,20210622,039,Queens Borough Public Library,Fringe Benefits,1179000
+2022,Executive,20210622,040,Dept. of Education,Fringe Benefits,320760000
+2022,Executive,20210622,042,C.U.N.Y.,Fringe Benefits,3691000
+2022,Executive,20210622,054,Civilian Complaint Review Board,Fringe Benefits,5462000
+2022,Executive,20210622,056,Police Dept.,Fringe Benefits,2529920000
+2022,Executive,20210622,057,Fire Dept.,Fringe Benefits,898131000
+2022,Executive,20210622,063,Dept. of Veterans' Services,Fringe Benefits,1195000
+2022,Executive,20210622,068,Admin. For Children Services,Fringe Benefits,218235000
+2022,Executive,20210622,069,Dept.  of Social Services,Fringe Benefits,427886000
+2022,Executive,20210622,071,Dept.  of Homeless Services,Fringe Benefits,67763000
+2022,Executive,20210622,072,Dept.  of Correction,Fringe Benefits,775962000
+2022,Executive,20210622,073,Board of Correction,Fringe Benefits,913000
+2022,Executive,20210622,094,Dept.  of Employment,Fringe Benefits,0
+2022,Executive,20210622,095,Pensions,Fringe Benefits,0
+2022,Executive,20210622,098,Miscellaneous,Fringe Benefits,19400000
+2022,Executive,20210622,099,Debt Services,Fringe Benefits,0
+2022,Executive,20210622,100,MAC Debt,Fringe Benefits,0
+2022,Executive,20210622,101,Public Advocate,Fringe Benefits,1419000
+2022,Executive,20210622,102,City Council,Fringe Benefits,16900000
+2022,Executive,20210622,103,City Clerk,Fringe Benefits,2032000
+2022,Executive,20210622,125,Dept.  for the Aging,Fringe Benefits,11777000
+2022,Executive,20210622,126,Dept.  of Cultural Affairs,Fringe Benefits,1857000
+2022,Executive,20210622,127,FISA,Fringe Benefits,16597000
+2022,Executive,20210622,130,Department of Juvenile Justice,Fringe Benefits,0
+2022,Executive,20210622,131,Payroll Administration,Fringe Benefits,5339000
+2022,Executive,20210622,132,Independent Budget Office - IBO,Fringe Benefits,1226000
+2022,Executive,20210622,133,Equal Employment Practices,Fringe Benefits,376000
+2022,Executive,20210622,134,Civil Service Commission,Fringe Benefits,256000
+2022,Executive,20210622,136,Landmarks Preservation,Fringe Benefits,2164000
+2022,Executive,20210622,138,Districting Commission,Fringe Benefits,0
+2022,Executive,20210622,156,Taxi & Limousine Commission,Fringe Benefits,18534000
+2022,Executive,20210622,226,Human Rights Commission,Fringe Benefits,3803000
+2022,Executive,20210622,260,Youth and Community Dvlpmt,Fringe Benefits,16815000
+2022,Executive,20210622,312,Conflicts of Interest Board,Fringe Benefits,783000
+2022,Executive,20210622,313,Collective Bargaining,Fringe Benefits,589000
+2022,Executive,20210622,499,Community Boards,Fringe Benefits,5237000
+2022,Executive,20210622,781,Dept.  of Probation,Fringe Benefits,36720000
+2022,Executive,20210622,801,Dept. of Small Business Services,Fringe Benefits,10195000
+2022,Executive,20210622,806,HPD,Fringe Benefits,85025000
+2022,Executive,20210622,810,Dept. of Buildings,Fringe Benefits,56818000
+2022,Executive,20210622,816,Dept.  of Health & Mental Hygiene,Fringe Benefits,206092000
+2022,Executive,20210622,819,Health and Hospitals Corporation,Fringe Benefits,44064000
+2022,Executive,20210622,820,Office of Administrative Trials & Hearing,Fringe Benefits,10991000
+2022,Executive,20210622,826,Environmental Protection,Fringe Benefits,241540000
+2022,Executive,20210622,827,Dept. of Sanitation,Fringe Benefits,479945000
+2022,Executive,20210622,829,Business Integrity Commission,Fringe Benefits,2435000
+2022,Executive,20210622,836,Department of Finance,Fringe Benefits,72756000
+2022,Executive,20210622,841,Dept.  of Transportation,Fringe Benefits,229995000
+2022,Executive,20210622,846,Dept. of Parks & Recreation,Fringe Benefits,165826000
+2022,Executive,20210622,850,Dept. of Design & Construction,Fringe Benefits,46794000
+2022,Executive,20210622,856,Citywide Administrative Svcs,Fringe Benefits,83594000
+2022,Executive,20210622,858,DoITT,Fringe Benefits,55783000
+2022,Executive,20210622,860,DORIS,Fringe Benefits,1888000
+2022,Executive,20210622,866,Dept.  of Consumer Affairs,Fringe Benefits,11906000
+2022,Executive,20210622,901,DA - New York,Fringe Benefits,38302000
+2022,Executive,20210622,902,DA - Bronx,Fringe Benefits,29627000
+2022,Executive,20210622,903,DA - Kings,Fringe Benefits,33054000
+2022,Executive,20210622,904,DA - Queens,Fringe Benefits,21527000
+2022,Executive,20210622,905,DA - Richmond,Fringe Benefits,5817000
+2022,Executive,20210622,906,Special Narcotics,Fringe Benefits,7319000
+2022,Executive,20210622,941,PA - New York,Fringe Benefits,344000
+2022,Executive,20210622,942,PA - Bronx,Fringe Benefits,183000
+2022,Executive,20210622,943,PA - Kings,Fringe Benefits,376000
+2022,Executive,20210622,944,PA - Queens,Fringe Benefits,266000
+2022,Executive,20210622,945,PA - Richmond,Fringe Benefits,200000
+2022,Executive,20210622,002,Mayoralty,Pensions,23064000
+2022,Executive,20210622,003,Board of Elections,Pensions,16517000
+2022,Executive,20210622,004,Campaign Finance Board,Pensions,2047000
+2022,Executive,20210622,008,Office of the Actuary,Pensions,919000
+2022,Executive,20210622,010,BP - Manhattan,Pensions,769000
+2022,Executive,20210622,011,BP - Bronx,Pensions,845000
+2022,Executive,20210622,012,BP - Brooklyn,Pensions,1001000
+2022,Executive,20210622,013,BP - Queens,Pensions,801000
+2022,Executive,20210622,014,BP - Staten Island,Pensions,617000
+2022,Executive,20210622,015,Comptroller,Pensions,13298000
+2022,Executive,20210622,017,Dept. of Emergency Management,Pensions,3682000
+2022,Executive,20210622,021,Tax Commission,Pensions,1000000
+2022,Executive,20210622,025,Law Department,Pensions,30317000
+2022,Executive,20210622,030,City Planning,Pensions,5310000
+2022,Executive,20210622,032,Dept.  of Investigation,Pensions,5772000
+2022,Executive,20210622,035,Research Libraries,Pensions,2984000
+2022,Executive,20210622,037,New York Public Library,Pensions,12741000
+2022,Executive,20210622,038,Brooklyn Public Library,Pensions,10950000
+2022,Executive,20210622,039,Queens Borough Public Library,Pensions,11576000
+2022,Executive,20210622,040,Dept. of Education,Pensions,3477070000
+2022,Executive,20210622,042,C.U.N.Y.,Pensions,90139000
+2022,Executive,20210622,054,Civilian Complaint Review Board,Pensions,3021000
+2022,Executive,20210622,056,Police Dept.,Pensions,2955449000
+2022,Executive,20210622,057,Fire Dept.,Pensions,1648674000
+2022,Executive,20210622,063,Dept. of Veterans' Services,Pensions,739000
+2022,Executive,20210622,068,Admin. For Children Services,Pensions,104094000
+2022,Executive,20210622,069,Dept.  of Social Services,Pensions,173645000
+2022,Executive,20210622,071,Dept.  of Homeless Services,Pensions,30800000
+2022,Executive,20210622,072,Dept.  of Correction,Pensions,552849000
+2022,Executive,20210622,073,Board of Correction,Pensions,441000
+2022,Executive,20210622,094,Dept.  of Employment,Pensions,0
+2022,Executive,20210622,095,Pensions,Pensions,0
+2022,Executive,20210622,098,Miscellaneous,Pensions,0
+2022,Executive,20210622,099,Debt Services,Pensions,0
+2022,Executive,20210622,100,MAC Debt,Pensions,0
+2022,Executive,20210622,101,Public Advocate,Pensions,748000
+2022,Executive,20210622,102,City Council,Pensions,12078000
+2022,Executive,20210622,103,City Clerk,Pensions,792000
+2022,Executive,20210622,125,Dept.  for the Aging,Pensions,5822000
+2022,Executive,20210622,126,Dept.  of Cultural Affairs,Pensions,11815000
+2022,Executive,20210622,127,FISA,Pensions,9625000
+2022,Executive,20210622,130,Department of Juvenile Justice,Pensions,0
+2022,Executive,20210622,131,Payroll Administration,Pensions,2718000
+2022,Executive,20210622,132,Independent Budget Office - IBO,Pensions,712000
+2022,Executive,20210622,133,Equal Employment Practices,Pensions,201000
+2022,Executive,20210622,134,Civil Service Commission,Pensions,177000
+2022,Executive,20210622,136,Landmarks Preservation,Pensions,1111000
+2022,Executive,20210622,138,Districting Commission,Pensions,0
+2022,Executive,20210622,156,Taxi & Limousine Commission,Pensions,7848000
+2022,Executive,20210622,226,Human Rights Commission,Pensions,1943000
+2022,Executive,20210622,260,Youth and Community Dvlpmt,Pensions,8878000
+2022,Executive,20210622,312,Conflicts of Interest Board,Pensions,458000
+2022,Executive,20210622,313,Collective Bargaining,Pensions,384000
+2022,Executive,20210622,499,Community Boards,Pensions,0
+2022,Executive,20210622,781,Dept.  of Probation,Pensions,15095000
+2022,Executive,20210622,801,Dept. of Small Business Services,Pensions,4936000
+2022,Executive,20210622,806,HPD,Pensions,34817000
+2022,Executive,20210622,810,Dept. of Buildings,Pensions,26398000
+2022,Executive,20210622,816,Dept.  of Health & Mental Hygiene,Pensions,105365000
+2022,Executive,20210622,819,Health and Hospitals Corporation,Pensions,0
+2022,Executive,20210622,820,Office of Administrative Trials & Hearing,Pensions,6471000
+2022,Executive,20210622,826,Environmental Protection,Pensions,114586000
+2022,Executive,20210622,827,Dept. of Sanitation,Pensions,312946000
+2022,Executive,20210622,829,Business Integrity Commission,Pensions,1210000
+2022,Executive,20210622,836,Department of Finance,Pensions,33236000
+2022,Executive,20210622,841,Dept.  of Transportation,Pensions,101737000
+2022,Executive,20210622,846,Dept. of Parks & Recreation,Pensions,82285000
+2022,Executive,20210622,850,Dept. of Design & Construction,Pensions,22926000
+2022,Executive,20210622,856,Citywide Administrative Svcs,Pensions,42070000
+2022,Executive,20210622,858,DoITT,Pensions,29955000
+2022,Executive,20210622,860,DORIS,Pensions,924000
+2022,Executive,20210622,866,Dept.  of Consumer Affairs,Pensions,5292000
+2022,Executive,20210622,901,DA - New York,Pensions,23633000
+2022,Executive,20210622,902,DA - Bronx,Pensions,15241000
+2022,Executive,20210622,903,DA - Kings,Pensions,17549000
+2022,Executive,20210622,904,DA - Queens,Pensions,12022000
+2022,Executive,20210622,905,DA - Richmond,Pensions,2954000
+2022,Executive,20210622,906,Special Narcotics,Pensions,4090000
+2022,Executive,20210622,941,PA - New York,Pensions,140000
+2022,Executive,20210622,942,PA - Bronx,Pensions,122000
+2022,Executive,20210622,943,PA - Kings,Pensions,150000
+2022,Executive,20210622,944,PA - Queens,Pensions,108000
+2022,Executive,20210622,945,PA - Richmond,Pensions,101000
+2023,Executive,20220426,002,Mayoralty,Debt Service,0
+2023,Executive,20220426,003,Board of Elections,Debt Service,0
+2023,Executive,20220426,004,Campaign Finance Board,Debt Service,0
+2023,Executive,20220426,008,Office of the Actuary,Debt Service,0
+2023,Executive,20220426,010,BP - Manhattan,Debt Service,0
+2023,Executive,20220426,011,BP - Bronx,Debt Service,0
+2023,Executive,20220426,012,BP - Brooklyn,Debt Service,0
+2023,Executive,20220426,013,BP - Queens,Debt Service,0
+2023,Executive,20220426,014,BP - Staten Island,Debt Service,0
+2023,Executive,20220426,015,Comptroller,Debt Service,0
+2023,Executive,20220426,017,Dept. of Emergency Management,Debt Service,0
+2023,Executive,20220426,021,Tax Commission,Debt Service,0
+2023,Executive,20220426,025,Law Department,Debt Service,0
+2023,Executive,20220426,030,City Planning,Debt Service,0
+2023,Executive,20220426,032,Dept.  of Investigation,Debt Service,0
+2023,Executive,20220426,035,Research Libraries,Debt Service,22182000
+2023,Executive,20220426,037,New York Public Library,Debt Service,38314000
+2023,Executive,20220426,038,Brooklyn Public Library,Debt Service,23936000
+2023,Executive,20220426,039,Queens Borough Public Library,Debt Service,18121000
+2023,Executive,20220426,040,Dept. of Education,Debt Service,3255500000
+2023,Executive,20220426,042,C.U.N.Y.,Debt Service,65245000
+2023,Executive,20220426,054,Civilian Complaint Review Board,Debt Service,0
+2023,Executive,20220426,056,Police Dept.,Debt Service,214080000
+2023,Executive,20220426,057,Fire Dept.,Debt Service,242867000
+2023,Executive,20220426,063,Dept. of Veterans' Services,Debt Service,0
+2023,Executive,20220426,068,Admin. For Children Services,Debt Service,0
+2023,Executive,20220426,069,Dept.  of Social Services,Debt Service,85288000
+2023,Executive,20220426,071,Dept.  of Homeless Services,Debt Service,0
+2023,Executive,20220426,072,Dept.  of Correction,Debt Service,126883000
+2023,Executive,20220426,073,Board of Correction,Debt Service,0
+2023,Executive,20220426,094,Dept.  of Employment,Debt Service,0
+2023,Executive,20220426,095,Pensions,Debt Service,0
+2023,Executive,20220426,098,Miscellaneous,Debt Service,286820000
+2023,Executive,20220426,099,Debt Services,Debt Service,131455000
+2023,Executive,20220426,100,MAC Debt,Debt Service,0
+2023,Executive,20220426,101,Public Advocate,Debt Service,0
+2023,Executive,20220426,102,City Council,Debt Service,0
+2023,Executive,20220426,103,City Clerk,Debt Service,0
+2023,Executive,20220426,125,Dept.  for the Aging,Debt Service,0
+2023,Executive,20220426,126,Dept.  of Cultural Affairs,Debt Service,261649000
+2023,Executive,20220426,127,FISA,Debt Service,0
+2023,Executive,20220426,130,Department of Juvenile Justice,Debt Service,0
+2023,Executive,20220426,131,Payroll Administration,Debt Service,0
+2023,Executive,20220426,132,Independent Budget Office - IBO,Debt Service,0
+2023,Executive,20220426,133,Equal Employment Practices,Debt Service,0
+2023,Executive,20220426,134,Civil Service Commission,Debt Service,0
+2023,Executive,20220426,136,Landmarks Preservation,Debt Service,0
+2023,Executive,20220426,138,Districting Commission,Debt Service,0
+2023,Executive,20220426,156,Taxi & Limousine Commission,Debt Service,0
+2023,Executive,20220426,226,Human Rights Commission,Debt Service,0
+2023,Executive,20220426,260,Youth and Community Dvlpmt,Debt Service,0
+2023,Executive,20220426,312,Conflicts of Interest Board,Debt Service,0
+2023,Executive,20220426,313,Collective Bargaining,Debt Service,0
+2023,Executive,20220426,499,Community Boards,Debt Service,0
+2023,Executive,20220426,781,Dept.  of Probation,Debt Service,0
+2023,Executive,20220426,801,Dept. of Small Business Services,Debt Service,80969000
+2023,Executive,20220426,806,HPD,Debt Service,749443000
+2023,Executive,20220426,810,Dept. of Buildings,Debt Service,0
+2023,Executive,20220426,816,Dept.  of Health & Mental Hygiene,Debt Service,72133000
+2023,Executive,20220426,819,Health and Hospitals Corporation,Debt Service,443904000
+2023,Executive,20220426,820,Office of Administrative Trials & Hearing,Debt Service,0
+2023,Executive,20220426,826,Environmental Protection,Debt Service,76096000
+2023,Executive,20220426,827,Dept. of Sanitation,Debt Service,296323000
+2023,Executive,20220426,829,Business Integrity Commission,Debt Service,0
+2023,Executive,20220426,836,Department of Finance,Debt Service,0
+2023,Executive,20220426,841,Dept.  of Transportation,Debt Service,970324000
+2023,Executive,20220426,846,Dept. of Parks & Recreation,Debt Service,490419000
+2023,Executive,20220426,850,Dept. of Design & Construction,Debt Service,0
+2023,Executive,20220426,856,Citywide Administrative Svcs,Debt Service,826373000
+2023,Executive,20220426,858,DoITT,Debt Service,0
+2023,Executive,20220426,860,DORIS,Debt Service,0
+2023,Executive,20220426,866,Dept.  of Consumer and Worker Protection,Debt Service,0
+2023,Executive,20220426,901,DA - New York,Debt Service,0
+2023,Executive,20220426,902,DA - Bronx,Debt Service,0
+2023,Executive,20220426,903,DA - Kings,Debt Service,0
+2023,Executive,20220426,904,DA - Queens,Debt Service,0
+2023,Executive,20220426,905,DA - Richmond,Debt Service,0
+2023,Executive,20220426,906,Special Narcotics,Debt Service,0
+2023,Executive,20220426,941,PA - New York,Debt Service,0
+2023,Executive,20220426,942,PA - Bronx,Debt Service,0
+2023,Executive,20220426,943,PA - Kings,Debt Service,0
+2023,Executive,20220426,944,PA - Queens,Debt Service,0
+2023,Executive,20220426,945,PA - Richmond,Debt Service,0
+2023,Executive,20220426,002,Mayoralty,Fringe Benefits,35846000
+2023,Executive,20220426,003,Board of Elections,Fringe Benefits,21022000
+2023,Executive,20220426,004,Campaign Finance Board,Fringe Benefits,3621000
+2023,Executive,20220426,008,Office of the Actuary,Fringe Benefits,1610000
+2023,Executive,20220426,010,BP - Manhattan,Fringe Benefits,1643000
+2023,Executive,20220426,011,BP - Bronx,Fringe Benefits,1943000
+2023,Executive,20220426,012,BP - Brooklyn,Fringe Benefits,2195000
+2023,Executive,20220426,013,BP - Queens,Fringe Benefits,2166000
+2023,Executive,20220426,014,BP - Staten Island,Fringe Benefits,1425000
+2023,Executive,20220426,015,Comptroller,Fringe Benefits,28462000
+2023,Executive,20220426,017,Dept. of Emergency Management,Fringe Benefits,6144000
+2023,Executive,20220426,021,Tax Commission,Fringe Benefits,1834000
+2023,Executive,20220426,025,Law Department,Fringe Benefits,56474000
+2023,Executive,20220426,030,City Planning,Fringe Benefits,10614000
+2023,Executive,20220426,032,Dept.  of Investigation,Fringe Benefits,10262000
+2023,Executive,20220426,035,Research Libraries,Fringe Benefits,0
+2023,Executive,20220426,037,New York Public Library,Fringe Benefits,74000
+2023,Executive,20220426,038,Brooklyn Public Library,Fringe Benefits,1249000
+2023,Executive,20220426,039,Queens Borough Public Library,Fringe Benefits,1222000
+2023,Executive,20220426,040,Dept. of Education,Fringe Benefits,321867000
+2023,Executive,20220426,042,C.U.N.Y.,Fringe Benefits,3902000
+2023,Executive,20220426,054,Civilian Complaint Review Board,Fringe Benefits,6139000
+2023,Executive,20220426,056,Police Dept.,Fringe Benefits,2626046000
+2023,Executive,20220426,057,Fire Dept.,Fringe Benefits,937337000
+2023,Executive,20220426,063,Dept. of Veterans' Services,Fringe Benefits,1161000
+2023,Executive,20220426,068,Admin. For Children Services,Fringe Benefits,220101000
+2023,Executive,20220426,069,Dept.  of Social Services,Fringe Benefits,427029000
+2023,Executive,20220426,071,Dept.  of Homeless Services,Fringe Benefits,67021000
+2023,Executive,20220426,072,Dept.  of Correction,Fringe Benefits,812897000
+2023,Executive,20220426,073,Board of Correction,Fringe Benefits,965000
+2023,Executive,20220426,094,Dept.  of Employment,Fringe Benefits,0
+2023,Executive,20220426,095,Pensions,Fringe Benefits,0
+2023,Executive,20220426,098,Miscellaneous,Fringe Benefits,20802000
+2023,Executive,20220426,099,Debt Services,Fringe Benefits,0
+2023,Executive,20220426,100,MAC Debt,Fringe Benefits,0
+2023,Executive,20220426,101,Public Advocate,Fringe Benefits,1488000
+2023,Executive,20220426,102,City Council,Fringe Benefits,16956000
+2023,Executive,20220426,103,City Clerk,Fringe Benefits,2113000
+2023,Executive,20220426,125,Dept.  for the Aging,Fringe Benefits,11987000
+2023,Executive,20220426,126,Dept.  of Cultural Affairs,Fringe Benefits,1880000
+2023,Executive,20220426,127,FISA,Fringe Benefits,17132000
+2023,Executive,20220426,130,Department of Juvenile Justice,Fringe Benefits,0
+2023,Executive,20220426,131,Payroll Administration,Fringe Benefits,5538000
+2023,Executive,20220426,132,Independent Budget Office - IBO,Fringe Benefits,1231000
+2023,Executive,20220426,133,Equal Employment Practices,Fringe Benefits,366000
+2023,Executive,20220426,134,Civil Service Commission,Fringe Benefits,292000
+2023,Executive,20220426,136,Landmarks Preservation,Fringe Benefits,2083000
+2023,Executive,20220426,138,Districting Commission,Fringe Benefits,79000
+2023,Executive,20220426,156,Taxi & Limousine Commission,Fringe Benefits,17990000
+2023,Executive,20220426,226,Human Rights Commission,Fringe Benefits,3966000
+2023,Executive,20220426,260,Youth and Community Dvlpmt,Fringe Benefits,16839000
+2023,Executive,20220426,312,Conflicts of Interest Board,Fringe Benefits,790000
+2023,Executive,20220426,313,Collective Bargaining,Fringe Benefits,591000
+2023,Executive,20220426,499,Community Boards,Fringe Benefits,5433000
+2023,Executive,20220426,781,Dept.  of Probation,Fringe Benefits,37146000
+2023,Executive,20220426,801,Dept. of Small Business Services,Fringe Benefits,10320000
+2023,Executive,20220426,806,HPD,Fringe Benefits,87674000
+2023,Executive,20220426,810,Dept. of Buildings,Fringe Benefits,61117000
+2023,Executive,20220426,816,Dept.  of Health & Mental Hygiene,Fringe Benefits,213550000
+2023,Executive,20220426,819,Health and Hospitals Corporation,Fringe Benefits,47368000
+2023,Executive,20220426,820,Office of Administrative Trials & Hearing,Fringe Benefits,12512000
+2023,Executive,20220426,826,Environmental Protection,Fringe Benefits,252534000
+2023,Executive,20220426,827,Dept. of Sanitation,Fringe Benefits,502744000
+2023,Executive,20220426,829,Business Integrity Commission,Fringe Benefits,2444000
+2023,Executive,20220426,836,Department of Finance,Fringe Benefits,73643000
+2023,Executive,20220426,841,Dept.  of Transportation,Fringe Benefits,243960000
+2023,Executive,20220426,846,Dept. of Parks & Recreation,Fringe Benefits,168670000
+2023,Executive,20220426,850,Dept. of Design & Construction,Fringe Benefits,49042000
+2023,Executive,20220426,856,Citywide Administrative Svcs,Fringe Benefits,83115000
+2023,Executive,20220426,858,DoITT,Fringe Benefits,57799000
+2023,Executive,20220426,860,DORIS,Fringe Benefits,1851000
+2023,Executive,20220426,866,Dept.  of Consumer and Worker Protection,Fringe Benefits,12786000
+2023,Executive,20220426,901,DA - New York,Fringe Benefits,41846000
+2023,Executive,20220426,902,DA - Bronx,Fringe Benefits,30685000
+2023,Executive,20220426,903,DA - Kings,Fringe Benefits,34954000
+2023,Executive,20220426,904,DA - Queens,Fringe Benefits,23787000
+2023,Executive,20220426,905,DA - Richmond,Fringe Benefits,6429000
+2023,Executive,20220426,906,Special Narcotics,Fringe Benefits,7686000
+2023,Executive,20220426,941,PA - New York,Fringe Benefits,344000
+2023,Executive,20220426,942,PA - Bronx,Fringe Benefits,201000
+2023,Executive,20220426,943,PA - Kings,Fringe Benefits,392000
+2023,Executive,20220426,944,PA - Queens,Fringe Benefits,277000
+2023,Executive,20220426,945,PA - Richmond,Fringe Benefits,216000
+2023,Executive,20220426,002,Mayoralty,Pensions,19206000
+2023,Executive,20220426,003,Board of Elections,Pensions,17084000
+2023,Executive,20220426,004,Campaign Finance Board,Pensions,1892000
+2023,Executive,20220426,008,Office of the Actuary,Pensions,793000
+2023,Executive,20220426,010,BP - Manhattan,Pensions,722000
+2023,Executive,20220426,011,BP - Bronx,Pensions,701000
+2023,Executive,20220426,012,BP - Brooklyn,Pensions,897000
+2023,Executive,20220426,013,BP - Queens,Pensions,773000
+2023,Executive,20220426,014,BP - Staten Island,Pensions,516000
+2023,Executive,20220426,015,Comptroller,Pensions,11856000
+2023,Executive,20220426,017,Dept. of Emergency Management,Pensions,3161000
+2023,Executive,20220426,021,Tax Commission,Pensions,910000
+2023,Executive,20220426,025,Law Department,Pensions,25515000
+2023,Executive,20220426,030,City Planning,Pensions,4335000
+2023,Executive,20220426,032,Dept.  of Investigation,Pensions,4738000
+2023,Executive,20220426,035,Research Libraries,Pensions,2272000
+2023,Executive,20220426,037,New York Public Library,Pensions,10192000
+2023,Executive,20220426,038,Brooklyn Public Library,Pensions,8105000
+2023,Executive,20220426,039,Queens Borough Public Library,Pensions,9002000
+2023,Executive,20220426,040,Dept. of Education,Pensions,3326139000
+2023,Executive,20220426,042,C.U.N.Y.,Pensions,88064000
+2023,Executive,20220426,054,Civilian Complaint Review Board,Pensions,2700000
+2023,Executive,20220426,056,Police Dept.,Pensions,2790002000
+2023,Executive,20220426,057,Fire Dept.,Pensions,1611432000
+2023,Executive,20220426,063,Dept. of Veterans' Services,Pensions,627000
+2023,Executive,20220426,068,Admin. For Children Services,Pensions,88540000
+2023,Executive,20220426,069,Dept.  of Social Services,Pensions,154797000
+2023,Executive,20220426,071,Dept.  of Homeless Services,Pensions,26644000
+2023,Executive,20220426,072,Dept.  of Correction,Pensions,495500000
+2023,Executive,20220426,073,Board of Correction,Pensions,360000
+2023,Executive,20220426,094,Dept.  of Employment,Pensions,0
+2023,Executive,20220426,095,Pensions,Pensions,0
+2023,Executive,20220426,098,Miscellaneous,Pensions,0
+2023,Executive,20220426,099,Debt Services,Pensions,0
+2023,Executive,20220426,100,MAC Debt,Pensions,0
+2023,Executive,20220426,101,Public Advocate,Pensions,726000
+2023,Executive,20220426,102,City Council,Pensions,10277000
+2023,Executive,20220426,103,City Clerk,Pensions,676000
+2023,Executive,20220426,125,Dept.  for the Aging,Pensions,5180000
+2023,Executive,20220426,126,Dept.  of Cultural Affairs,Pensions,11729000
+2023,Executive,20220426,127,FISA,Pensions,8468000
+2023,Executive,20220426,130,Department of Juvenile Justice,Pensions,0
+2023,Executive,20220426,131,Payroll Administration,Pensions,2299000
+2023,Executive,20220426,132,Independent Budget Office - IBO,Pensions,643000
+2023,Executive,20220426,133,Equal Employment Practices,Pensions,179000
+2023,Executive,20220426,134,Civil Service Commission,Pensions,161000
+2023,Executive,20220426,136,Landmarks Preservation,Pensions,980000
+2023,Executive,20220426,138,Districting Commission,Pensions,0
+2023,Executive,20220426,156,Taxi & Limousine Commission,Pensions,6750000
+2023,Executive,20220426,226,Human Rights Commission,Pensions,1680000
+2023,Executive,20220426,260,Youth and Community Dvlpmt,Pensions,7724000
+2023,Executive,20220426,312,Conflicts of Interest Board,Pensions,384000
+2023,Executive,20220426,313,Collective Bargaining,Pensions,339000
+2023,Executive,20220426,499,Community Boards,Pensions,0
+2023,Executive,20220426,781,Dept.  of Probation,Pensions,12508000
+2023,Executive,20220426,801,Dept. of Small Business Services,Pensions,4287000
+2023,Executive,20220426,806,HPD,Pensions,30305000
+2023,Executive,20220426,810,Dept. of Buildings,Pensions,22862000
+2023,Executive,20220426,816,Dept.  of Health & Mental Hygiene,Pensions,97921000
+2023,Executive,20220426,819,Health and Hospitals Corporation,Pensions,0
+2023,Executive,20220426,820,Office of Administrative Trials & Hearing,Pensions,5301000
+2023,Executive,20220426,826,Environmental Protection,Pensions,99103000
+2023,Executive,20220426,827,Dept. of Sanitation,Pensions,286648000
+2023,Executive,20220426,829,Business Integrity Commission,Pensions,1052000
+2023,Executive,20220426,836,Department of Finance,Pensions,28510000
+2023,Executive,20220426,841,Dept.  of Transportation,Pensions,89194000
+2023,Executive,20220426,846,Dept. of Parks & Recreation,Pensions,67376000
+2023,Executive,20220426,850,Dept. of Design & Construction,Pensions,19360000
+2023,Executive,20220426,856,Citywide Administrative Svcs,Pensions,34188000
+2023,Executive,20220426,858,DoITT,Pensions,26767000
+2023,Executive,20220426,860,DORIS,Pensions,768000
+2023,Executive,20220426,866,Dept.  of Consumer and Worker Protection,Pensions,4365000
+2023,Executive,20220426,901,DA - New York,Pensions,20170000
+2023,Executive,20220426,902,DA - Bronx,Pensions,14157000
+2023,Executive,20220426,903,DA - Kings,Pensions,16008000
+2023,Executive,20220426,904,DA - Queens,Pensions,10975000
+2023,Executive,20220426,905,DA - Richmond,Pensions,2828000
+2023,Executive,20220426,906,Special Narcotics,Pensions,3877000
+2023,Executive,20220426,941,PA - New York,Pensions,120000
+2023,Executive,20220426,942,PA - Bronx,Pensions,109000
+2023,Executive,20220426,943,PA - Kings,Pensions,144000
+2023,Executive,20220426,944,PA - Queens,Pensions,98000
+2023,Executive,20220426,945,PA - Richmond,Pensions,89000
+2024,Executive,20230426,002,Mayoralty,Debt Service,0
+2024,Executive,20230426,003,Board of Elections,Debt Service,0
+2024,Executive,20230426,004,Campaign Finance Board,Debt Service,0
+2024,Executive,20230426,008,Office of the Actuary,Debt Service,0
+2024,Executive,20230426,010,BP - Manhattan,Debt Service,0
+2024,Executive,20230426,011,BP - Bronx,Debt Service,0
+2024,Executive,20230426,012,BP - Brooklyn,Debt Service,0
+2024,Executive,20230426,013,BP - Queens,Debt Service,0
+2024,Executive,20230426,014,BP - Staten Island,Debt Service,0
+2024,Executive,20230426,015,Comptroller,Debt Service,0
+2024,Executive,20230426,017,Dept. of Emergency Management,Debt Service,0
+2024,Executive,20230426,021,Tax Commission,Debt Service,0
+2024,Executive,20230426,025,Law Department,Debt Service,0
+2024,Executive,20230426,030,City Planning,Debt Service,0
+2024,Executive,20230426,032,Dept.  of Investigation,Debt Service,0
+2024,Executive,20230426,035,Research Libraries,Debt Service,17392000
+2024,Executive,20230426,037,New York Public Library,Debt Service,30040000
+2024,Executive,20230426,038,Brooklyn Public Library,Debt Service,18767000
+2024,Executive,20230426,039,Queens Borough Public Library,Debt Service,14208000
+2024,Executive,20230426,040,Dept. of Education,Debt Service,2467079000
+2024,Executive,20230426,042,C.U.N.Y.,Debt Service,76494000
+2024,Executive,20230426,054,Civilian Complaint Review Board,Debt Service,0
+2024,Executive,20230426,056,Police Dept.,Debt Service,207761000
+2024,Executive,20230426,057,Fire Dept.,Debt Service,194451000
+2024,Executive,20230426,063,Dept. of Veterans' Services,Debt Service,0
+2024,Executive,20230426,068,Admin. For Children Services,Debt Service,0
+2024,Executive,20230426,069,Dept.  of Social Services,Debt Service,93786000
+2024,Executive,20230426,071,Dept.  of Homeless Services,Debt Service,0
+2024,Executive,20230426,072,Dept.  of Correction,Debt Service,126985000
+2024,Executive,20230426,073,Board of Correction,Debt Service,0
+2024,Executive,20230426,094,Dept.  of Employment,Debt Service,0
+2024,Executive,20230426,095,Pensions,Debt Service,0
+2024,Executive,20230426,098,Miscellaneous,Debt Service,332162000
+2024,Executive,20230426,099,Debt Services,Debt Service,116749000
+2024,Executive,20230426,100,MAC Debt,Debt Service,0
+2024,Executive,20230426,101,Public Advocate,Debt Service,0
+2024,Executive,20230426,102,City Council,Debt Service,0
+2024,Executive,20230426,103,City Clerk,Debt Service,0
+2024,Executive,20230426,125,Dept.  for the Aging,Debt Service,0
+2024,Executive,20230426,126,Dept.  of Cultural Affairs,Debt Service,320102000
+2024,Executive,20230426,127,FISA,Debt Service,0
+2024,Executive,20230426,130,Department of Juvenile Justice,Debt Service,0
+2024,Executive,20230426,131,Payroll Administration,Debt Service,0
+2024,Executive,20230426,132,Independent Budget Office - IBO,Debt Service,0
+2024,Executive,20230426,133,Equal Employment Practices,Debt Service,0
+2024,Executive,20230426,134,Civil Service Commission,Debt Service,0
+2024,Executive,20230426,136,Landmarks Preservation,Debt Service,0
+2024,Executive,20230426,138,Districting Commission,Debt Service,0
+2024,Executive,20230426,156,Taxi & Limousine Commission,Debt Service,0
+2024,Executive,20230426,213,Office of Racial Equity,Debt Service,0
+2024,Executive,20230426,215,Commission on Racial Equity,Debt Service,0
+2024,Executive,20230426,226,Human Rights Commission,Debt Service,0
+2024,Executive,20230426,260,Youth and Community Dvlpmt,Debt Service,0
+2024,Executive,20230426,312,Conflicts of Interest Board,Debt Service,0
+2024,Executive,20230426,313,Collective Bargaining,Debt Service,0
+2024,Executive,20230426,499,Community Boards,Debt Service,0
+2024,Executive,20230426,781,Dept.  of Probation,Debt Service,0
+2024,Executive,20230426,801,Dept. of Small Business Services,Debt Service,95086000
+2024,Executive,20230426,806,HPD,Debt Service,778864000
+2024,Executive,20230426,810,Dept. of Buildings,Debt Service,0
+2024,Executive,20230426,816,Dept.  of Health & Mental Hygiene,Debt Service,53363000
+2024,Executive,20230426,819,Health and Hospitals Corporation,Debt Service,350599000
+2024,Executive,20230426,820,Office of Administrative Trials & Hearing,Debt Service,0
+2024,Executive,20230426,826,Environmental Protection,Debt Service,36495000
+2024,Executive,20230426,827,Dept. of Sanitation,Debt Service,287622000
+2024,Executive,20230426,829,Business Integrity Commission,Debt Service,0
+2024,Executive,20230426,836,Department of Finance,Debt Service,0
+2024,Executive,20230426,841,Dept.  of Transportation,Debt Service,982334000
+2024,Executive,20230426,846,Dept. of Parks & Recreation,Debt Service,533615000
+2024,Executive,20230426,850,Dept. of Design & Construction,Debt Service,0
+2024,Executive,20230426,856,Citywide Administrative Svcs,Debt Service,681190000
+2024,Executive,20230426,858,DoITT,Debt Service,0
+2024,Executive,20230426,860,DORIS,Debt Service,0
+2024,Executive,20230426,866,Dept.  of Consumer and Worker Protection,Debt Service,0
+2024,Executive,20230426,901,DA - New York,Debt Service,0
+2024,Executive,20230426,902,DA - Bronx,Debt Service,0
+2024,Executive,20230426,903,DA - Kings,Debt Service,0
+2024,Executive,20230426,904,DA - Queens,Debt Service,0
+2024,Executive,20230426,905,DA - Richmond,Debt Service,0
+2024,Executive,20230426,906,Special Narcotics,Debt Service,0
+2024,Executive,20230426,941,PA - New York,Debt Service,0
+2024,Executive,20230426,942,PA - Bronx,Debt Service,0
+2024,Executive,20230426,943,PA - Kings,Debt Service,0
+2024,Executive,20230426,944,PA - Queens,Debt Service,0
+2024,Executive,20230426,945,PA - Richmond,Debt Service,0
+2024,Executive,20230426,002,Mayoralty,Fringe Benefits,38299000
+2024,Executive,20230426,003,Board of Elections,Fringe Benefits,21689000
+2024,Executive,20230426,004,Campaign Finance Board,Fringe Benefits,3840000
+2024,Executive,20230426,008,Office of the Actuary,Fringe Benefits,1795000
+2024,Executive,20230426,010,BP - Manhattan,Fringe Benefits,1684000
+2024,Executive,20230426,011,BP - Bronx,Fringe Benefits,2051000
+2024,Executive,20230426,012,BP - Brooklyn,Fringe Benefits,2002000
+2024,Executive,20230426,013,BP - Queens,Fringe Benefits,2211000
+2024,Executive,20230426,014,BP - Staten Island,Fringe Benefits,1439000
+2024,Executive,20230426,015,Comptroller,Fringe Benefits,28924000
+2024,Executive,20230426,017,Dept. of Emergency Management,Fringe Benefits,5422000
+2024,Executive,20230426,021,Tax Commission,Fringe Benefits,1942000
+2024,Executive,20230426,025,Law Department,Fringe Benefits,54183000
+2024,Executive,20230426,030,City Planning,Fringe Benefits,11263000
+2024,Executive,20230426,032,Dept.  of Investigation,Fringe Benefits,9692000
+2024,Executive,20230426,035,Research Libraries,Fringe Benefits,0
+2024,Executive,20230426,037,New York Public Library,Fringe Benefits,72000
+2024,Executive,20230426,038,Brooklyn Public Library,Fringe Benefits,1019000
+2024,Executive,20230426,039,Queens Borough Public Library,Fringe Benefits,970000
+2024,Executive,20230426,040,Dept. of Education,Fringe Benefits,320218000
+2024,Executive,20230426,042,C.U.N.Y.,Fringe Benefits,3231000
+2024,Executive,20230426,054,Civilian Complaint Review Board,Fringe Benefits,6433000
+2024,Executive,20230426,056,Police Dept.,Fringe Benefits,2887636000
+2024,Executive,20230426,057,Fire Dept.,Fringe Benefits,1009977000
+2024,Executive,20230426,063,Dept. of Veterans' Services,Fringe Benefits,1015000
+2024,Executive,20230426,068,Admin. For Children Services,Fringe Benefits,230389000
+2024,Executive,20230426,069,Dept.  of Social Services,Fringe Benefits,429058000
+2024,Executive,20230426,071,Dept.  of Homeless Services,Fringe Benefits,67035000
+2024,Executive,20230426,072,Dept.  of Correction,Fringe Benefits,880616000
+2024,Executive,20230426,073,Board of Correction,Fringe Benefits,1206000
+2024,Executive,20230426,094,Dept.  of Employment,Fringe Benefits,0
+2024,Executive,20230426,095,Pensions,Fringe Benefits,0
+2024,Executive,20230426,098,Miscellaneous,Fringe Benefits,16939000
+2024,Executive,20230426,099,Debt Services,Fringe Benefits,0
+2024,Executive,20230426,100,MAC Debt,Fringe Benefits,0
+2024,Executive,20230426,101,Public Advocate,Fringe Benefits,1508000
+2024,Executive,20230426,102,City Council,Fringe Benefits,17231000
+2024,Executive,20230426,103,City Clerk,Fringe Benefits,2139000
+2024,Executive,20230426,125,Dept.  for the Aging,Fringe Benefits,12118000
+2024,Executive,20230426,126,Dept.  of Cultural Affairs,Fringe Benefits,2085000
+2024,Executive,20230426,127,FISA,Fringe Benefits,17800000
+2024,Executive,20230426,130,Department of Juvenile Justice,Fringe Benefits,0
+2024,Executive,20230426,131,Payroll Administration,Fringe Benefits,5733000
+2024,Executive,20230426,132,Independent Budget Office - IBO,Fringe Benefits,1276000
+2024,Executive,20230426,133,Equal Employment Practices,Fringe Benefits,379000
+2024,Executive,20230426,134,Civil Service Commission,Fringe Benefits,304000
+2024,Executive,20230426,136,Landmarks Preservation,Fringe Benefits,2235000
+2024,Executive,20230426,138,Districting Commission,Fringe Benefits,0
+2024,Executive,20230426,156,Taxi & Limousine Commission,Fringe Benefits,17157000
+2024,Executive,20230426,213,Office of Racial Equity,Fringe Benefits,504000
+2024,Executive,20230426,215,Commission on Racial Equity,Fringe Benefits,223000
+2024,Executive,20230426,226,Human Rights Commission,Fringe Benefits,3881000
+2024,Executive,20230426,260,Youth and Community Dvlpmt,Fringe Benefits,17794000
+2024,Executive,20230426,312,Conflicts of Interest Board,Fringe Benefits,809000
+2024,Executive,20230426,313,Collective Bargaining,Fringe Benefits,641000
+2024,Executive,20230426,499,Community Boards,Fringe Benefits,5440000
+2024,Executive,20230426,781,Dept.  of Probation,Fringe Benefits,37435000
+2024,Executive,20230426,801,Dept. of Small Business Services,Fringe Benefits,10483000
+2024,Executive,20230426,806,HPD,Fringe Benefits,90010000
+2024,Executive,20230426,810,Dept. of Buildings,Fringe Benefits,61035000
+2024,Executive,20230426,816,Dept.  of Health & Mental Hygiene,Fringe Benefits,219789000
+2024,Executive,20230426,819,Health and Hospitals Corporation,Fringe Benefits,51820000
+2024,Executive,20230426,820,Office of Administrative Trials & Hearing,Fringe Benefits,13528000
+2024,Executive,20230426,826,Environmental Protection,Fringe Benefits,266658000
+2024,Executive,20230426,827,Dept. of Sanitation,Fringe Benefits,545080000
+2024,Executive,20230426,829,Business Integrity Commission,Fringe Benefits,2260000
+2024,Executive,20230426,836,Department of Finance,Fringe Benefits,73317000
+2024,Executive,20230426,841,Dept.  of Transportation,Fringe Benefits,262966000
+2024,Executive,20230426,846,Dept. of Parks & Recreation,Fringe Benefits,181931000
+2024,Executive,20230426,850,Dept. of Design & Construction,Fringe Benefits,48254000
+2024,Executive,20230426,856,Citywide Administrative Svcs,Fringe Benefits,83382000
+2024,Executive,20230426,858,DoITT,Fringe Benefits,57409000
+2024,Executive,20230426,860,DORIS,Fringe Benefits,1808000
+2024,Executive,20230426,866,Dept.  of Consumer and Worker Protection,Fringe Benefits,13699000
+2024,Executive,20230426,901,DA - New York,Fringe Benefits,44611000
+2024,Executive,20230426,902,DA - Bronx,Fringe Benefits,31829000
+2024,Executive,20230426,903,DA - Kings,Fringe Benefits,37181000
+2024,Executive,20230426,904,DA - Queens,Fringe Benefits,25721000
+2024,Executive,20230426,905,DA - Richmond,Fringe Benefits,6840000
+2024,Executive,20230426,906,Special Narcotics,Fringe Benefits,7833000
+2024,Executive,20230426,941,PA - New York,Fringe Benefits,369000
+2024,Executive,20230426,942,PA - Bronx,Fringe Benefits,218000
+2024,Executive,20230426,943,PA - Kings,Fringe Benefits,440000
+2024,Executive,20230426,944,PA - Queens,Fringe Benefits,299000
+2024,Executive,20230426,945,PA - Richmond,Fringe Benefits,230000
+2024,Executive,20230426,002,Mayoralty,Pensions,20045000
+2024,Executive,20230426,003,Board of Elections,Pensions,17231000
+2024,Executive,20230426,004,Campaign Finance Board,Pensions,2070000
+2024,Executive,20230426,008,Office of the Actuary,Pensions,832000
+2024,Executive,20230426,010,BP - Manhattan,Pensions,781000
+2024,Executive,20230426,011,BP - Bronx,Pensions,768000
+2024,Executive,20230426,012,BP - Brooklyn,Pensions,993000
+2024,Executive,20230426,013,BP - Queens,Pensions,926000
+2024,Executive,20230426,014,BP - Staten Island,Pensions,536000
+2024,Executive,20230426,015,Comptroller,Pensions,11866000
+2024,Executive,20230426,017,Dept. of Emergency Management,Pensions,3272000
+2024,Executive,20230426,021,Tax Commission,Pensions,973000
+2024,Executive,20230426,025,Law Department,Pensions,25118000
+2024,Executive,20230426,030,City Planning,Pensions,3976000
+2024,Executive,20230426,032,Dept.  of Investigation,Pensions,3758000
+2024,Executive,20230426,035,Research Libraries,Pensions,2149000
+2024,Executive,20230426,037,New York Public Library,Pensions,9642000
+2024,Executive,20230426,038,Brooklyn Public Library,Pensions,7641000
+2024,Executive,20230426,039,Queens Borough Public Library,Pensions,8521000
+2024,Executive,20230426,040,Dept. of Education,Pensions,3356358000
+2024,Executive,20230426,042,C.U.N.Y.,Pensions,108015000
+2024,Executive,20230426,054,Civilian Complaint Review Board,Pensions,2857000
+2024,Executive,20230426,056,Police Dept.,Pensions,2669945000
+2024,Executive,20230426,057,Fire Dept.,Pensions,1617205000
+2024,Executive,20230426,063,Dept. of Veterans' Services,Pensions,619000
+2024,Executive,20230426,068,Admin. For Children Services,Pensions,94799000
+2024,Executive,20230426,069,Dept.  of Social Services,Pensions,158672000
+2024,Executive,20230426,071,Dept.  of Homeless Services,Pensions,26198000
+2024,Executive,20230426,072,Dept.  of Correction,Pensions,495614000
+2024,Executive,20230426,073,Board of Correction,Pensions,348000
+2024,Executive,20230426,094,Dept.  of Employment,Pensions,0
+2024,Executive,20230426,095,Pensions,Pensions,0
+2024,Executive,20230426,098,Miscellaneous,Pensions,0
+2024,Executive,20230426,099,Debt Services,Pensions,0
+2024,Executive,20230426,100,MAC Debt,Pensions,0
+2024,Executive,20230426,101,Public Advocate,Pensions,747000
+2024,Executive,20230426,102,City Council,Pensions,10446000
+2024,Executive,20230426,103,City Clerk,Pensions,696000
+2024,Executive,20230426,125,Dept.  for the Aging,Pensions,4989000
+2024,Executive,20230426,126,Dept.  of Cultural Affairs,Pensions,11767000
+2024,Executive,20230426,127,FISA,Pensions,8519000
+2024,Executive,20230426,130,Department of Juvenile Justice,Pensions,0
+2024,Executive,20230426,131,Payroll Administration,Pensions,2375000
+2024,Executive,20230426,132,Independent Budget Office - IBO,Pensions,696000
+2024,Executive,20230426,133,Equal Employment Practices,Pensions,166000
+2024,Executive,20230426,134,Civil Service Commission,Pensions,160000
+2024,Executive,20230426,136,Landmarks Preservation,Pensions,975000
+2024,Executive,20230426,138,Districting Commission,Pensions,0
+2024,Executive,20230426,156,Taxi & Limousine Commission,Pensions,6275000
+2024,Executive,20230426,213,Office of Racial Equity,Pensions,0
+2024,Executive,20230426,215,Commission on Racial Equity,Pensions,0
+2024,Executive,20230426,226,Human Rights Commission,Pensions,1557000
+2024,Executive,20230426,260,Youth and Community Dvlpmt,Pensions,7478000
+2024,Executive,20230426,312,Conflicts of Interest Board,Pensions,400000
+2024,Executive,20230426,313,Collective Bargaining,Pensions,359000
+2024,Executive,20230426,499,Community Boards,Pensions,0
+2024,Executive,20230426,781,Dept.  of Probation,Pensions,12248000
+2024,Executive,20230426,801,Dept. of Small Business Services,Pensions,4122000
+2024,Executive,20230426,806,HPD,Pensions,30141000
+2024,Executive,20230426,810,Dept. of Buildings,Pensions,22799000
+2024,Executive,20230426,816,Dept.  of Health & Mental Hygiene,Pensions,91562000
+2024,Executive,20230426,819,Health and Hospitals Corporation,Pensions,0
+2024,Executive,20230426,820,Office of Administrative Trials & Hearing,Pensions,5816000
+2024,Executive,20230426,826,Environmental Protection,Pensions,98022000
+2024,Executive,20230426,827,Dept. of Sanitation,Pensions,299075000
+2024,Executive,20230426,829,Business Integrity Commission,Pensions,1032000
+2024,Executive,20230426,836,Department of Finance,Pensions,27951000
+2024,Executive,20230426,841,Dept.  of Transportation,Pensions,92614000
+2024,Executive,20230426,846,Dept. of Parks & Recreation,Pensions,77762000
+2024,Executive,20230426,850,Dept. of Design & Construction,Pensions,19333000
+2024,Executive,20230426,856,Citywide Administrative Svcs,Pensions,34515000
+2024,Executive,20230426,858,DoITT,Pensions,27374000
+2024,Executive,20230426,860,DORIS,Pensions,720000
+2024,Executive,20230426,866,Dept.  of Consumer and Worker Protection,Pensions,4622000
+2024,Executive,20230426,901,DA - New York,Pensions,22763000
+2024,Executive,20230426,902,DA - Bronx,Pensions,15355000
+2024,Executive,20230426,903,DA - Kings,Pensions,16723000
+2024,Executive,20230426,904,DA - Queens,Pensions,12634000
+2024,Executive,20230426,905,DA - Richmond,Pensions,3273000
+2024,Executive,20230426,906,Special Narcotics,Pensions,4101000
+2024,Executive,20230426,941,PA - New York,Pensions,125000
+2024,Executive,20230426,942,PA - Bronx,Pensions,107000
+2024,Executive,20230426,943,PA - Kings,Pensions,133000
+2024,Executive,20230426,944,PA - Queens,Pensions,100000
+2024,Executive,20230426,945,PA - Richmond,Pensions,92000
+2025,Executive,20240424,002,Mayoralty,Debt Service,0
+2025,Executive,20240424,003,Board of Elections,Debt Service,0
+2025,Executive,20240424,004,Campaign Finance Board,Debt Service,0
+2025,Executive,20240424,008,Office of the Actuary,Debt Service,0
+2025,Executive,20240424,010,BP - Manhattan,Debt Service,0
+2025,Executive,20240424,011,BP - Bronx,Debt Service,0
+2025,Executive,20240424,012,BP - Brooklyn,Debt Service,0
+2025,Executive,20240424,013,BP - Queens,Debt Service,0
+2025,Executive,20240424,014,BP - Staten Island,Debt Service,0
+2025,Executive,20240424,015,Comptroller,Debt Service,0
+2025,Executive,20240424,017,Dept. of Emergency Management,Debt Service,0
+2025,Executive,20240424,021,Tax Commission,Debt Service,0
+2025,Executive,20240424,025,Law Department,Debt Service,0
+2025,Executive,20240424,030,City Planning,Debt Service,0
+2025,Executive,20240424,032,Dept.  of Investigation,Debt Service,0
+2025,Executive,20240424,035,Research Libraries,Debt Service,17900000
+2025,Executive,20240424,037,New York Public Library,Debt Service,30917000
+2025,Executive,20240424,038,Brooklyn Public Library,Debt Service,19315000
+2025,Executive,20240424,039,Queens Borough Public Library,Debt Service,14623000
+2025,Executive,20240424,040,Dept. of Education,Debt Service,3443451000
+2025,Executive,20240424,042,C.U.N.Y.,Debt Service,78369000
+2025,Executive,20240424,054,Civilian Complaint Review Board,Debt Service,0
+2025,Executive,20240424,056,Police Dept.,Debt Service,212504000
+2025,Executive,20240424,057,Fire Dept.,Debt Service,202534000
+2025,Executive,20240424,063,Dept. of Veterans' Services,Debt Service,0
+2025,Executive,20240424,068,Admin. For Children Services,Debt Service,0
+2025,Executive,20240424,069,Dept.  of Social Services,Debt Service,87401000
+2025,Executive,20240424,071,Dept.  of Homeless Services,Debt Service,0
+2025,Executive,20240424,072,Dept.  of Correction,Debt Service,157293000
+2025,Executive,20240424,073,Board of Correction,Debt Service,0
+2025,Executive,20240424,094,Dept.  of Employment,Debt Service,0
+2025,Executive,20240424,095,Pensions,Debt Service,0
+2025,Executive,20240424,098,Miscellaneous,Debt Service,321158000
+2025,Executive,20240424,099,Debt Services,Debt Service,142031000
+2025,Executive,20240424,100,MAC Debt,Debt Service,0
+2025,Executive,20240424,101,Public Advocate,Debt Service,0
+2025,Executive,20240424,102,City Council,Debt Service,0
+2025,Executive,20240424,103,City Clerk,Debt Service,0
+2025,Executive,20240424,125,Dept.  for the Aging,Debt Service,0
+2025,Executive,20240424,126,Dept.  of Cultural Affairs,Debt Service,277731000
+2025,Executive,20240424,127,FISA,Debt Service,0
+2025,Executive,20240424,130,Department of Juvenile Justice,Debt Service,0
+2025,Executive,20240424,131,Payroll Administration,Debt Service,0
+2025,Executive,20240424,132,Independent Budget Office - IBO,Debt Service,0
+2025,Executive,20240424,133,Equal Employment Practices,Debt Service,0
+2025,Executive,20240424,134,Civil Service Commission,Debt Service,0
+2025,Executive,20240424,136,Landmarks Preservation,Debt Service,0
+2025,Executive,20240424,138,Districting Commission,Debt Service,0
+2025,Executive,20240424,156,Taxi & Limousine Commission,Debt Service,0
+2025,Executive,20240424,226,Human Rights Commission,Debt Service,0
+2025,Executive,20240424,260,Youth and Community Dvlpmt,Debt Service,0
+2025,Executive,20240424,312,Conflicts of Interest Board,Debt Service,0
+2025,Executive,20240424,313,Collective Bargaining,Debt Service,0
+2025,Executive,20240424,499,Community Boards,Debt Service,0
+2025,Executive,20240424,781,Dept.  of Probation,Debt Service,0
+2025,Executive,20240424,801,Dept. of Small Business Services,Debt Service,160443000
+2025,Executive,20240424,806,HPD,Debt Service,1063831000
+2025,Executive,20240424,810,Dept. of Buildings,Debt Service,0
+2025,Executive,20240424,816,Dept.  of Health & Mental Hygiene,Debt Service,63594000
+2025,Executive,20240424,819,Health and Hospitals Corporation,Debt Service,294479000
+2025,Executive,20240424,820,Office of Administrative Trials & Hearing,Debt Service,0
+2025,Executive,20240424,826,Environmental Protection,Debt Service,47216000
+2025,Executive,20240424,827,Dept. of Sanitation,Debt Service,284703000
+2025,Executive,20240424,829,Business Integrity Commission,Debt Service,0
+2025,Executive,20240424,836,Department of Finance,Debt Service,0
+2025,Executive,20240424,841,Dept.  of Transportation,Debt Service,1041567000
+2025,Executive,20240424,846,Dept. of Parks & Recreation,Debt Service,614934000
+2025,Executive,20240424,850,Dept. of Design & Construction,Debt Service,0
+2025,Executive,20240424,856,Citywide Administrative Svcs,Debt Service,721956000
+2025,Executive,20240424,858,DoITT,Debt Service,0
+2025,Executive,20240424,860,DORIS,Debt Service,0
+2025,Executive,20240424,866,Dept.  of Consumer Affairs,Debt Service,0
+2025,Executive,20240424,901,DA - New York,Debt Service,0
+2025,Executive,20240424,902,DA - Bronx,Debt Service,0
+2025,Executive,20240424,903,DA - Kings,Debt Service,0
+2025,Executive,20240424,904,DA - Queens,Debt Service,0
+2025,Executive,20240424,905,DA - Richmond,Debt Service,0
+2025,Executive,20240424,906,Special Narcotics,Debt Service,0
+2025,Executive,20240424,941,PA - New York,Debt Service,0
+2025,Executive,20240424,942,PA - Bronx,Debt Service,0
+2025,Executive,20240424,943,PA - Kings,Debt Service,0
+2025,Executive,20240424,944,PA - Queens,Debt Service,0
+2025,Executive,20240424,945,PA - Richmond,Debt Service,0
+2025,Executive,20240424,002,Mayoralty,Fringe Benefits,38890000
+2025,Executive,20240424,003,Board of Elections,Fringe Benefits,23668000
+2025,Executive,20240424,004,Campaign Finance Board,Fringe Benefits,4533000
+2025,Executive,20240424,008,Office of the Actuary,Fringe Benefits,1927000
+2025,Executive,20240424,010,BP - Manhattan,Fringe Benefits,1822000
+2025,Executive,20240424,011,BP - Bronx,Fringe Benefits,2291000
+2025,Executive,20240424,012,BP - Brooklyn,Fringe Benefits,2125000
+2025,Executive,20240424,013,BP - Queens,Fringe Benefits,2330000
+2025,Executive,20240424,014,BP - Staten Island,Fringe Benefits,1519000
+2025,Executive,20240424,015,Comptroller,Fringe Benefits,31206000
+2025,Executive,20240424,017,Dept. of Emergency Management,Fringe Benefits,6069000
+2025,Executive,20240424,021,Tax Commission,Fringe Benefits,2039000
+2025,Executive,20240424,025,Law Department,Fringe Benefits,56130000
+2025,Executive,20240424,030,City Planning,Fringe Benefits,12608000
+2025,Executive,20240424,032,Dept.  of Investigation,Fringe Benefits,10270000
+2025,Executive,20240424,035,Research Libraries,Fringe Benefits,0
+2025,Executive,20240424,037,New York Public Library,Fringe Benefits,71000
+2025,Executive,20240424,038,Brooklyn Public Library,Fringe Benefits,1451000
+2025,Executive,20240424,039,Queens Borough Public Library,Fringe Benefits,1414000
+2025,Executive,20240424,040,Dept. of Education,Fringe Benefits,344496000
+2025,Executive,20240424,042,C.U.N.Y.,Fringe Benefits,4516000
+2025,Executive,20240424,054,Civilian Complaint Review Board,Fringe Benefits,7084000
+2025,Executive,20240424,056,Police Dept.,Fringe Benefits,3068388000
+2025,Executive,20240424,057,Fire Dept.,Fringe Benefits,1090349000
+2025,Executive,20240424,063,Dept. of Veterans' Services,Fringe Benefits,1101000
+2025,Executive,20240424,068,Admin. For Children Services,Fringe Benefits,247075000
+2025,Executive,20240424,069,Dept.  of Social Services,Fringe Benefits,452280000
+2025,Executive,20240424,071,Dept.  of Homeless Services,Fringe Benefits,71188000
+2025,Executive,20240424,072,Dept.  of Correction,Fringe Benefits,907594000
+2025,Executive,20240424,073,Board of Correction,Fringe Benefits,1264000
+2025,Executive,20240424,094,Dept.  of Employment,Fringe Benefits,0
+2025,Executive,20240424,095,Pensions,Fringe Benefits,0
+2025,Executive,20240424,098,Miscellaneous,Fringe Benefits,23339000
+2025,Executive,20240424,099,Debt Services,Fringe Benefits,0
+2025,Executive,20240424,100,MAC Debt,Fringe Benefits,0
+2025,Executive,20240424,101,Public Advocate,Fringe Benefits,1584000
+2025,Executive,20240424,102,City Council,Fringe Benefits,21513000
+2025,Executive,20240424,103,City Clerk,Fringe Benefits,2255000
+2025,Executive,20240424,125,Dept.  for the Aging,Fringe Benefits,13268000
+2025,Executive,20240424,126,Dept.  of Cultural Affairs,Fringe Benefits,2427000
+2025,Executive,20240424,127,FISA,Fringe Benefits,19398000
+2025,Executive,20240424,128,Office of Criminal Justice,Fringe Benefits,1498000
+2025,Executive,20240424,130,Department of Juvenile Justice,Fringe Benefits,0
+2025,Executive,20240424,131,Payroll Administration,Fringe Benefits,6000000
+2025,Executive,20240424,132,Independent Budget Office - IBO,Fringe Benefits,1415000
+2025,Executive,20240424,133,Equal Employment Practices,Fringe Benefits,348000
+2025,Executive,20240424,134,Civil Service Commission,Fringe Benefits,311000
+2025,Executive,20240424,136,Landmarks Preservation,Fringe Benefits,2552000
+2025,Executive,20240424,138,Districting Commission,Fringe Benefits,0
+2025,Executive,20240424,156,Taxi & Limousine Commission,Fringe Benefits,18714000
+2025,Executive,20240424,213,Office of Racial Equity,Fringe Benefits,1460000
+2025,Executive,20240424,215,Commission on Racial Equity,Fringe Benefits,439000
+2025,Executive,20240424,226,Human Rights Commission,Fringe Benefits,4293000
+2025,Executive,20240424,260,Youth and Community Dvlpmt,Fringe Benefits,20203000
+2025,Executive,20240424,312,Conflicts of Interest Board,Fringe Benefits,814000
+2025,Executive,20240424,313,Collective Bargaining,Fringe Benefits,710000
+2025,Executive,20240424,499,Community Boards,Fringe Benefits,5613000
+2025,Executive,20240424,781,Dept.  of Probation,Fringe Benefits,38161000
+2025,Executive,20240424,801,Dept. of Small Business Services,Fringe Benefits,12261000
+2025,Executive,20240424,806,HPD,Fringe Benefits,100402000
+2025,Executive,20240424,810,Dept. of Buildings,Fringe Benefits,62765000
+2025,Executive,20240424,816,Dept.  of Health & Mental Hygiene,Fringe Benefits,236065000
+2025,Executive,20240424,819,Health and Hospitals Corporation,Fringe Benefits,57812000
+2025,Executive,20240424,820,Office of Administrative Trials & Hearing,Fringe Benefits,15856000
+2025,Executive,20240424,826,Environmental Protection,Fringe Benefits,291977000
+2025,Executive,20240424,827,Dept. of Sanitation,Fringe Benefits,589867000
+2025,Executive,20240424,829,Business Integrity Commission,Fringe Benefits,2331000
+2025,Executive,20240424,836,Department of Finance,Fringe Benefits,78259000
+2025,Executive,20240424,841,Dept.  of Transportation,Fringe Benefits,286196000
+2025,Executive,20240424,846,Dept. of Parks & Recreation,Fringe Benefits,193160000
+2025,Executive,20240424,850,Dept. of Design & Construction,Fringe Benefits,51167000
+2025,Executive,20240424,856,Citywide Administrative Svcs,Fringe Benefits,89200000
+2025,Executive,20240424,858,DoITT,Fringe Benefits,60585000
+2025,Executive,20240424,860,DORIS,Fringe Benefits,1855000
+2025,Executive,20240424,866,Dept.  of Consumer Affairs,Fringe Benefits,15016000
+2025,Executive,20240424,901,DA - New York,Fringe Benefits,49352000
+2025,Executive,20240424,902,DA - Bronx,Fringe Benefits,35590000
+2025,Executive,20240424,903,DA - Kings,Fringe Benefits,40833000
+2025,Executive,20240424,904,DA - Queens,Fringe Benefits,28607000
+2025,Executive,20240424,905,DA - Richmond,Fringe Benefits,7151000
+2025,Executive,20240424,906,Special Narcotics,Fringe Benefits,8645000
+2025,Executive,20240424,941,PA - New York,Fringe Benefits,403000
+2025,Executive,20240424,942,PA - Bronx,Fringe Benefits,221000
+2025,Executive,20240424,943,PA - Kings,Fringe Benefits,423000
+2025,Executive,20240424,944,PA - Queens,Fringe Benefits,353000
+2025,Executive,20240424,945,PA - Richmond,Fringe Benefits,252000
+2025,Executive,20240424,002,Mayoralty,Pensions,22395000
+2025,Executive,20240424,003,Board of Elections,Pensions,19854000
+2025,Executive,20240424,004,Campaign Finance Board,Pensions,2451000
+2025,Executive,20240424,008,Office of the Actuary,Pensions,876000
+2025,Executive,20240424,010,BP - Manhattan,Pensions,836000
+2025,Executive,20240424,011,BP - Bronx,Pensions,904000
+2025,Executive,20240424,012,BP - Brooklyn,Pensions,1008000
+2025,Executive,20240424,013,BP - Queens,Pensions,972000
+2025,Executive,20240424,014,BP - Staten Island,Pensions,551000
+2025,Executive,20240424,015,Comptroller,Pensions,12472000
+2025,Executive,20240424,017,Dept. of Emergency Management,Pensions,3672000
+2025,Executive,20240424,021,Tax Commission,Pensions,1039000
+2025,Executive,20240424,025,Law Department,Pensions,25755000
+2025,Executive,20240424,030,City Planning,Pensions,5040000
+2025,Executive,20240424,032,Dept.  of Investigation,Pensions,4405000
+2025,Executive,20240424,035,Research Libraries,Pensions,2601000
+2025,Executive,20240424,037,New York Public Library,Pensions,11584000
+2025,Executive,20240424,038,Brooklyn Public Library,Pensions,9533000
+2025,Executive,20240424,039,Queens Borough Public Library,Pensions,10304000
+2025,Executive,20240424,040,Dept. of Education,Pensions,3700933000
+2025,Executive,20240424,042,C.U.N.Y.,Pensions,108737000
+2025,Executive,20240424,054,Civilian Complaint Review Board,Pensions,3432000
+2025,Executive,20240424,056,Police Dept.,Pensions,2829291000
+2025,Executive,20240424,057,Fire Dept.,Pensions,1692733000
+2025,Executive,20240424,063,Dept. of Veterans' Services,Pensions,634000
+2025,Executive,20240424,068,Admin. For Children Services,Pensions,103819000
+2025,Executive,20240424,069,Dept.  of Social Services,Pensions,175691000
+2025,Executive,20240424,071,Dept.  of Homeless Services,Pensions,28479000
+2025,Executive,20240424,072,Dept.  of Correction,Pensions,525206000
+2025,Executive,20240424,073,Board of Correction,Pensions,506000
+2025,Executive,20240424,094,Dept.  of Employment,Pensions,0
+2025,Executive,20240424,095,Pensions,Pensions,0
+2025,Executive,20240424,098,Miscellaneous,Pensions,0
+2025,Executive,20240424,099,Debt Services,Pensions,0
+2025,Executive,20240424,100,MAC Debt,Pensions,0
+2025,Executive,20240424,101,Public Advocate,Pensions,841000
+2025,Executive,20240424,102,City Council,Pensions,11834000
+2025,Executive,20240424,103,City Clerk,Pensions,810000
+2025,Executive,20240424,125,Dept.  for the Aging,Pensions,5016000
+2025,Executive,20240424,126,Dept.  of Cultural Affairs,Pensions,12296000
+2025,Executive,20240424,127,FISA,Pensions,9424000
+2025,Executive,20240424,130,Department of Juvenile Justice,Pensions,0
+2025,Executive,20240424,131,Payroll Administration,Pensions,2649000
+2025,Executive,20240424,132,Independent Budget Office - IBO,Pensions,752000
+2025,Executive,20240424,133,Equal Employment Practices,Pensions,211000
+2025,Executive,20240424,134,Civil Service Commission,Pensions,174000
+2025,Executive,20240424,136,Landmarks Preservation,Pensions,1139000
+2025,Executive,20240424,138,Districting Commission,Pensions,0
+2025,Executive,20240424,156,Taxi & Limousine Commission,Pensions,6561000
+2025,Executive,20240424,226,Human Rights Commission,Pensions,1634000
+2025,Executive,20240424,260,Youth and Community Dvlpmt,Pensions,8193000
+2025,Executive,20240424,312,Conflicts of Interest Board,Pensions,446000
+2025,Executive,20240424,313,Collective Bargaining,Pensions,384000
+2025,Executive,20240424,499,Community Boards,Pensions,0
+2025,Executive,20240424,781,Dept.  of Probation,Pensions,12931000
+2025,Executive,20240424,801,Dept. of Small Business Services,Pensions,4565000
+2025,Executive,20240424,806,HPD,Pensions,34359000
+2025,Executive,20240424,810,Dept. of Buildings,Pensions,25172000
+2025,Executive,20240424,816,Dept.  of Health & Mental Hygiene,Pensions,102291000
+2025,Executive,20240424,819,Health and Hospitals Corporation,Pensions,0
+2025,Executive,20240424,820,Office of Administrative Trials & Hearing,Pensions,7433000
+2025,Executive,20240424,826,Environmental Protection,Pensions,110471000
+2025,Executive,20240424,827,Dept. of Sanitation,Pensions,317260000
+2025,Executive,20240424,829,Business Integrity Commission,Pensions,1127000
+2025,Executive,20240424,836,Department of Finance,Pensions,29496000
+2025,Executive,20240424,841,Dept.  of Transportation,Pensions,103425000
+2025,Executive,20240424,846,Dept. of Parks & Recreation,Pensions,84643000
+2025,Executive,20240424,850,Dept. of Design & Construction,Pensions,20640000
+2025,Executive,20240424,856,Citywide Administrative Svcs,Pensions,37288000
+2025,Executive,20240424,858,DoITT,Pensions,29015000
+2025,Executive,20240424,860,DORIS,Pensions,791000
+2025,Executive,20240424,866,Dept.  of Consumer Affairs,Pensions,5771000
+2025,Executive,20240424,901,DA - New York,Pensions,25247000
+2025,Executive,20240424,902,DA - Bronx,Pensions,17462000
+2025,Executive,20240424,903,DA - Kings,Pensions,19079000
+2025,Executive,20240424,904,DA - Queens,Pensions,14050000
+2025,Executive,20240424,905,DA - Richmond,Pensions,3579000
+2025,Executive,20240424,906,Special Narcotics,Pensions,4375000
+2025,Executive,20240424,941,PA - New York,Pensions,159000
+2025,Executive,20240424,942,PA - Bronx,Pensions,102000
+2025,Executive,20240424,943,PA - Kings,Pensions,175000
+2025,Executive,20240424,944,PA - Queens,Pensions,102000
+2025,Executive,20240424,945,PA - Richmond,Pensions,98000
+2026,Executive,20250501,002,Mayoralty,Debt Service,0
+2026,Executive,20250501,003,Board of Elections,Debt Service,0
+2026,Executive,20250501,004,Campaign Finance Board,Debt Service,0
+2026,Executive,20250501,008,Office of the Actuary,Debt Service,0
+2026,Executive,20250501,010,BP - Manhattan,Debt Service,0
+2026,Executive,20250501,011,BP - Bronx,Debt Service,0
+2026,Executive,20250501,012,BP - Brooklyn,Debt Service,0
+2026,Executive,20250501,013,BP - Queens,Debt Service,0
+2026,Executive,20250501,014,BP - Staten Island,Debt Service,0
+2026,Executive,20250501,015,Comptroller,Debt Service,0
+2026,Executive,20250501,017,Dept. of Emergency Management,Debt Service,0
+2026,Executive,20250501,021,Tax Commission,Debt Service,0
+2026,Executive,20250501,025,Law Department,Debt Service,0
+2026,Executive,20250501,030,City Planning,Debt Service,0
+2026,Executive,20250501,032,Dept.  of Investigation,Debt Service,0
+2026,Executive,20250501,035,Research Libraries,Debt Service,21526000
+2026,Executive,20250501,037,New York Public Library,Debt Service,37181000
+2026,Executive,20250501,038,Brooklyn Public Library,Debt Service,23228000
+2026,Executive,20250501,039,Queens Borough Public Library,Debt Service,17585000
+2026,Executive,20250501,040,Dept. of Education,Debt Service,2698250000
+2026,Executive,20250501,042,C.U.N.Y.,Debt Service,75484000
+2026,Executive,20250501,054,Civilian Complaint Review Board,Debt Service,0
+2026,Executive,20250501,056,Police Dept.,Debt Service,239804000
+2026,Executive,20250501,057,Fire Dept.,Debt Service,258302000
+2026,Executive,20250501,063,Department of Veterans' Services,Debt Service,0
+2026,Executive,20250501,068,Admin. For Children Services,Debt Service,0
+2026,Executive,20250501,069,Dept.  of Social Services,Debt Service,88705000
+2026,Executive,20250501,071,Dept.  of Homeless Services,Debt Service,0
+2026,Executive,20250501,072,Dept.  of Correction,Debt Service,166309000
+2026,Executive,20250501,073,Board of Correction,Debt Service,0
+2026,Executive,20250501,094,Dept.  of Employment,Debt Service,0
+2026,Executive,20250501,095,Pensions,Debt Service,0
+2026,Executive,20250501,098,Miscellaneous,Debt Service,291230000
+2026,Executive,20250501,099,Debt Services,Debt Service,110750000
+2026,Executive,20250501,100,MAC Debt,Debt Service,0
+2026,Executive,20250501,101,Public Advocate,Debt Service,0
+2026,Executive,20250501,102,City Council,Debt Service,0
+2026,Executive,20250501,103,City Clerk,Debt Service,0
+2026,Executive,20250501,125,Dept.  for the Aging,Debt Service,0
+2026,Executive,20250501,126,Dept.  of Cultural Affairs,Debt Service,242775000
+2026,Executive,20250501,127,FISA,Debt Service,0
+2026,Executive,20250501,128,Office of Criminal Justice,Debt Service,0
+2026,Executive,20250501,130,Department of Juvenile Justice,Debt Service,0
+2026,Executive,20250501,131,Payroll Administration,Debt Service,0
+2026,Executive,20250501,132,Independent Budget Office - IBO,Debt Service,0
+2026,Executive,20250501,133,Equal Employment Practices,Debt Service,0
+2026,Executive,20250501,134,Civil Service Commission,Debt Service,0
+2026,Executive,20250501,136,Landmarks Preservation,Debt Service,0
+2026,Executive,20250501,138,Districting Commission,Debt Service,0
+2026,Executive,20250501,156,Taxi & Limousine Commission,Debt Service,0
+2026,Executive,20250501,213,Office of Racial Equity,Debt Service,0
+2026,Executive,20250501,215,Commission on Racial Equity,Debt Service,0
+2026,Executive,20250501,226,Human Rights Commission,Debt Service,0
+2026,Executive,20250501,260,Youth and Community Dvlpmt,Debt Service,0
+2026,Executive,20250501,312,Conflicts of Interest Board,Debt Service,0
+2026,Executive,20250501,313,Collective Bargaining,Debt Service,0
+2026,Executive,20250501,499,Community Boards,Debt Service,0
+2026,Executive,20250501,781,Dept.  of Probation,Debt Service,0
+2026,Executive,20250501,801,Dept. of Small Business Services,Debt Service,127556000
+2026,Executive,20250501,806,HPD,Debt Service,1203589000
+2026,Executive,20250501,810,Dept. of Buildings,Debt Service,0
+2026,Executive,20250501,816,Dept.  of Health & Mental Hygiene,Debt Service,68603000
+2026,Executive,20250501,819,Health and Hospitals Corporation,Debt Service,357687000
+2026,Executive,20250501,820,Office of Administrative Trials & Hearing,Debt Service,0
+2026,Executive,20250501,826,Environmental Protection,Debt Service,33000000
+2026,Executive,20250501,827,Dept. of Sanitation,Debt Service,324702000
+2026,Executive,20250501,829,Business Integrity Commission,Debt Service,0
+2026,Executive,20250501,836,Department of Finance,Debt Service,0
+2026,Executive,20250501,841,Dept.  of Transportation,Debt Service,1034297000
+2026,Executive,20250501,846,Dept. of Parks & Recreation,Debt Service,528171000
+2026,Executive,20250501,850,Dept. of Design & Construction,Debt Service,0
+2026,Executive,20250501,856,Citywide Administrative Svcs,Debt Service,792257000
+2026,Executive,20250501,858,DoITT,Debt Service,0
+2026,Executive,20250501,860,DORIS,Debt Service,0
+2026,Executive,20250501,866,Dept.  of Consumer Affairs,Debt Service,0
+2026,Executive,20250501,901,DA - New York,Debt Service,0
+2026,Executive,20250501,902,DA - Bronx,Debt Service,0
+2026,Executive,20250501,903,DA - Kings,Debt Service,0
+2026,Executive,20250501,904,DA - Queens,Debt Service,0
+2026,Executive,20250501,905,DA - Richmond,Debt Service,0
+2026,Executive,20250501,906,Special Narcotics,Debt Service,0
+2026,Executive,20250501,941,PA - New York,Debt Service,0
+2026,Executive,20250501,942,PA - Bronx,Debt Service,0
+2026,Executive,20250501,943,PA - Kings,Debt Service,0
+2026,Executive,20250501,944,PA - Queens,Debt Service,0
+2026,Executive,20250501,945,PA - Richmond,Debt Service,0
+2026,Executive,20250501,002,Mayoralty,Fringe Benefits,42607000
+2026,Executive,20250501,003,Board of Elections,Fringe Benefits,24988000
+2026,Executive,20250501,004,Campaign Finance Board,Fringe Benefits,5281000
+2026,Executive,20250501,008,Office of the Actuary,Fringe Benefits,2213000
+2026,Executive,20250501,010,BP - Manhattan,Fringe Benefits,1953000
+2026,Executive,20250501,011,BP - Bronx,Fringe Benefits,2360000
+2026,Executive,20250501,012,BP - Brooklyn,Fringe Benefits,2451000
+2026,Executive,20250501,013,BP - Queens,Fringe Benefits,2416000
+2026,Executive,20250501,014,BP - Staten Island,Fringe Benefits,1566000
+2026,Executive,20250501,015,Comptroller,Fringe Benefits,33092000
+2026,Executive,20250501,017,Dept. of Emergency Management,Fringe Benefits,6989000
+2026,Executive,20250501,021,Tax Commission,Fringe Benefits,2083000
+2026,Executive,20250501,025,Law Department,Fringe Benefits,61129000
+2026,Executive,20250501,030,City Planning,Fringe Benefits,13166000
+2026,Executive,20250501,032,Dept.  of Investigation,Fringe Benefits,11025000
+2026,Executive,20250501,035,Research Libraries,Fringe Benefits,0
+2026,Executive,20250501,037,New York Public Library,Fringe Benefits,69000
+2026,Executive,20250501,038,Brooklyn Public Library,Fringe Benefits,1475000
+2026,Executive,20250501,039,Queens Borough Public Library,Fringe Benefits,1478000
+2026,Executive,20250501,040,Dept. of Education,Fringe Benefits,359821000
+2026,Executive,20250501,042,C.U.N.Y.,Fringe Benefits,4888000
+2026,Executive,20250501,054,Civilian Complaint Review Board,Fringe Benefits,7892000
+2026,Executive,20250501,056,Police Dept.,Fringe Benefits,3209243000
+2026,Executive,20250501,057,Fire Dept.,Fringe Benefits,1169382000
+2026,Executive,20250501,063,Department of Veterans' Services,Fringe Benefits,1223000
+2026,Executive,20250501,068,Admin. For Children Services,Fringe Benefits,261442000
+2026,Executive,20250501,069,Dept.  of Social Services,Fringe Benefits,475222000
+2026,Executive,20250501,071,Dept.  of Homeless Services,Fringe Benefits,74065000
+2026,Executive,20250501,072,Dept.  of Correction,Fringe Benefits,952643000
+2026,Executive,20250501,073,Board of Correction,Fringe Benefits,1302000
+2026,Executive,20250501,094,Dept.  of Employment,Fringe Benefits,0
+2026,Executive,20250501,095,Pensions,Fringe Benefits,0
+2026,Executive,20250501,098,Miscellaneous,Fringe Benefits,24428000
+2026,Executive,20250501,099,Debt Services,Fringe Benefits,0
+2026,Executive,20250501,100,MAC Debt,Fringe Benefits,0
+2026,Executive,20250501,101,Public Advocate,Fringe Benefits,1750000
+2026,Executive,20250501,102,City Council,Fringe Benefits,24010000
+2026,Executive,20250501,103,City Clerk,Fringe Benefits,2312000
+2026,Executive,20250501,125,Dept.  for the Aging,Fringe Benefits,14086000
+2026,Executive,20250501,126,Dept.  of Cultural Affairs,Fringe Benefits,2543000
+2026,Executive,20250501,127,FISA,Fringe Benefits,20522000
+2026,Executive,20250501,128,Office of Criminal Justice,Fringe Benefits,2246000
+2026,Executive,20250501,130,Department of Juvenile Justice,Fringe Benefits,0
+2026,Executive,20250501,131,Payroll Administration,Fringe Benefits,6269000
+2026,Executive,20250501,132,Independent Budget Office - IBO,Fringe Benefits,1769000
+2026,Executive,20250501,133,Equal Employment Practices,Fringe Benefits,427000
+2026,Executive,20250501,134,Civil Service Commission,Fringe Benefits,352000
+2026,Executive,20250501,136,Landmarks Preservation,Fringe Benefits,2720000
+2026,Executive,20250501,138,Districting Commission,Fringe Benefits,0
+2026,Executive,20250501,156,Taxi & Limousine Commission,Fringe Benefits,19058000
+2026,Executive,20250501,213,Office of Racial Equity,Fringe Benefits,803000
+2026,Executive,20250501,215,Commission on Racial Equity,Fringe Benefits,414000
+2026,Executive,20250501,226,Human Rights Commission,Fringe Benefits,4583000
+2026,Executive,20250501,260,Youth and Community Dvlpmt,Fringe Benefits,22710000
+2026,Executive,20250501,312,Conflicts of Interest Board,Fringe Benefits,786000
+2026,Executive,20250501,313,Collective Bargaining,Fringe Benefits,777000
+2026,Executive,20250501,499,Community Boards,Fringe Benefits,5939000
+2026,Executive,20250501,781,Dept.  of Probation,Fringe Benefits,39311000
+2026,Executive,20250501,801,Dept. of Small Business Services,Fringe Benefits,13403000
+2026,Executive,20250501,806,HPD,Fringe Benefits,106534000
+2026,Executive,20250501,810,Dept. of Buildings,Fringe Benefits,66895000
+2026,Executive,20250501,816,Dept.  of Health & Mental Hygiene,Fringe Benefits,249200000
+2026,Executive,20250501,819,Health and Hospitals Corporation,Fringe Benefits,62084000
+2026,Executive,20250501,820,Office of Administrative Trials & Hearing,Fringe Benefits,18654000
+2026,Executive,20250501,826,Environmental Protection,Fringe Benefits,305443000
+2026,Executive,20250501,827,Dept. of Sanitation,Fringe Benefits,612855000
+2026,Executive,20250501,829,Business Integrity Commission,Fringe Benefits,2449000
+2026,Executive,20250501,836,Department of Finance,Fringe Benefits,82506000
+2026,Executive,20250501,841,Dept.  of Transportation,Fringe Benefits,304735000
+2026,Executive,20250501,846,Dept. of Parks & Recreation,Fringe Benefits,208202000
+2026,Executive,20250501,850,Dept. of Design & Construction,Fringe Benefits,53902000
+2026,Executive,20250501,856,Citywide Administrative Svcs,Fringe Benefits,94261000
+2026,Executive,20250501,858,DoITT,Fringe Benefits,64087000
+2026,Executive,20250501,860,DORIS,Fringe Benefits,1966000
+2026,Executive,20250501,866,Dept.  of Consumer Affairs,Fringe Benefits,15866000
+2026,Executive,20250501,901,DA - New York,Fringe Benefits,53411000
+2026,Executive,20250501,902,DA - Bronx,Fringe Benefits,38748000
+2026,Executive,20250501,903,DA - Kings,Fringe Benefits,44518000
+2026,Executive,20250501,904,DA - Queens,Fringe Benefits,31165000
+2026,Executive,20250501,905,DA - Richmond,Fringe Benefits,7617000
+2026,Executive,20250501,906,Special Narcotics,Fringe Benefits,9151000
+2026,Executive,20250501,941,PA - New York,Fringe Benefits,424000
+2026,Executive,20250501,942,PA - Bronx,Fringe Benefits,198000
+2026,Executive,20250501,943,PA - Kings,Fringe Benefits,504000
+2026,Executive,20250501,944,PA - Queens,Fringe Benefits,374000
+2026,Executive,20250501,945,PA - Richmond,Fringe Benefits,290000
+2026,Executive,20250501,002,Mayoralty,Pensions,21778000
+2026,Executive,20250501,003,Board of Elections,Pensions,19822000
+2026,Executive,20250501,004,Campaign Finance Board,Pensions,2722000
+2026,Executive,20250501,008,Office of the Actuary,Pensions,832000
+2026,Executive,20250501,010,BP - Manhattan,Pensions,795000
+2026,Executive,20250501,011,BP - Bronx,Pensions,868000
+2026,Executive,20250501,012,BP - Brooklyn,Pensions,930000
+2026,Executive,20250501,013,BP - Queens,Pensions,907000
+2026,Executive,20250501,014,BP - Staten Island,Pensions,478000
+2026,Executive,20250501,015,Comptroller,Pensions,12099000
+2026,Executive,20250501,017,Dept. of Emergency Management,Pensions,3834000
+2026,Executive,20250501,021,Tax Commission,Pensions,912000
+2026,Executive,20250501,025,Law Department,Pensions,26591000
+2026,Executive,20250501,030,City Planning,Pensions,5053000
+2026,Executive,20250501,032,Dept.  of Investigation,Pensions,4539000
+2026,Executive,20250501,035,Research Libraries,Pensions,2759000
+2026,Executive,20250501,037,New York Public Library,Pensions,12235000
+2026,Executive,20250501,038,Brooklyn Public Library,Pensions,10052000
+2026,Executive,20250501,039,Queens Borough Public Library,Pensions,10637000
+2026,Executive,20250501,040,Dept. of Education,Pensions,3807991000
+2026,Executive,20250501,042,C.U.N.Y.,Pensions,104040000
+2026,Executive,20250501,054,Civilian Complaint Review Board,Pensions,3414000
+2026,Executive,20250501,056,Police Dept.,Pensions,2787928000
+2026,Executive,20250501,057,Fire Dept.,Pensions,1741754000
+2026,Executive,20250501,063,Department of Veterans' Services,Pensions,616000
+2026,Executive,20250501,068,Admin. For Children Services,Pensions,95179000
+2026,Executive,20250501,069,Dept.  of Social Services,Pensions,166711000
+2026,Executive,20250501,071,Dept.  of Homeless Services,Pensions,27156000
+2026,Executive,20250501,072,Dept.  of Correction,Pensions,515780000
+2026,Executive,20250501,073,Board of Correction,Pensions,452000
+2026,Executive,20250501,094,Dept.  of Employment,Pensions,0
+2026,Executive,20250501,095,Pensions,Pensions,0
+2026,Executive,20250501,098,Miscellaneous,Pensions,0
+2026,Executive,20250501,099,Debt Services,Pensions,0
+2026,Executive,20250501,100,MAC Debt,Pensions,0
+2026,Executive,20250501,101,Public Advocate,Pensions,826000
+2026,Executive,20250501,102,City Council,Pensions,12220000
+2026,Executive,20250501,103,City Clerk,Pensions,763000
+2026,Executive,20250501,125,Dept.  for the Aging,Pensions,4979000
+2026,Executive,20250501,126,Dept.  of Cultural Affairs,Pensions,12689000
+2026,Executive,20250501,127,FISA,Pensions,8992000
+2026,Executive,20250501,128,Office of Criminal Justice,Pensions,946000
+2026,Executive,20250501,130,Department of Juvenile Justice,Pensions,0
+2026,Executive,20250501,131,Payroll Administration,Pensions,2537000
+2026,Executive,20250501,132,Independent Budget Office - IBO,Pensions,848000
+2026,Executive,20250501,133,Equal Employment Practices,Pensions,165000
+2026,Executive,20250501,134,Civil Service Commission,Pensions,179000
+2026,Executive,20250501,136,Landmarks Preservation,Pensions,1141000
+2026,Executive,20250501,138,Districting Commission,Pensions,0
+2026,Executive,20250501,156,Taxi & Limousine Commission,Pensions,6215000
+2026,Executive,20250501,213,Office of Racial Equity,Pensions,170000
+2026,Executive,20250501,215,Commission on Racial Equity,Pensions,42000
+2026,Executive,20250501,226,Human Rights Commission,Pensions,1582000
+2026,Executive,20250501,260,Youth and Community Dvlpmt,Pensions,8747000
+2026,Executive,20250501,312,Conflicts of Interest Board,Pensions,426000
+2026,Executive,20250501,313,Collective Bargaining,Pensions,385000
+2026,Executive,20250501,499,Community Boards,Pensions,0
+2026,Executive,20250501,781,Dept.  of Probation,Pensions,11349000
+2026,Executive,20250501,801,Dept. of Small Business Services,Pensions,5049000
+2026,Executive,20250501,806,HPD,Pensions,35454000
+2026,Executive,20250501,810,Dept. of Buildings,Pensions,24205000
+2026,Executive,20250501,816,Dept.  of Health & Mental Hygiene,Pensions,95628000
+2026,Executive,20250501,819,Health and Hospitals Corporation,Pensions,0
+2026,Executive,20250501,820,Office of Administrative Trials & Hearing,Pensions,8611000
+2026,Executive,20250501,826,Environmental Protection,Pensions,108679000
+2026,Executive,20250501,827,Dept. of Sanitation,Pensions,333520000
+2026,Executive,20250501,829,Business Integrity Commission,Pensions,1024000
+2026,Executive,20250501,836,Department of Finance,Pensions,27742000
+2026,Executive,20250501,841,Dept.  of Transportation,Pensions,106159000
+2026,Executive,20250501,846,Dept. of Parks & Recreation,Pensions,80137000
+2026,Executive,20250501,850,Dept. of Design & Construction,Pensions,19147000
+2026,Executive,20250501,856,Citywide Administrative Svcs,Pensions,36324000
+2026,Executive,20250501,858,DoITT,Pensions,27453000
+2026,Executive,20250501,860,DORIS,Pensions,741000
+2026,Executive,20250501,866,Dept.  of Consumer Affairs,Pensions,5502000
+2026,Executive,20250501,901,DA - New York,Pensions,27087000
+2026,Executive,20250501,902,DA - Bronx,Pensions,17970000
+2026,Executive,20250501,903,DA - Kings,Pensions,20286000
+2026,Executive,20250501,904,DA - Queens,Pensions,15885000
+2026,Executive,20250501,905,DA - Richmond,Pensions,3902000
+2026,Executive,20250501,906,Special Narcotics,Pensions,4562000
+2026,Executive,20250501,941,PA - New York,Pensions,142000
+2026,Executive,20250501,942,PA - Bronx,Pensions,104000
+2026,Executive,20250501,943,PA - Kings,Pensions,142000
+2026,Executive,20250501,944,PA - Queens,Pensions,99000
+2026,Executive,20250501,945,PA - Richmond,Pensions,98000
+2027,Executive,20260512,002,Mayoralty,Debt Service,0
+2027,Executive,20260512,003,Board of Elections,Debt Service,0
+2027,Executive,20260512,004,Campaign Finance Board,Debt Service,0
+2027,Executive,20260512,008,Office of the Actuary,Debt Service,0
+2027,Executive,20260512,010,"President,Borough of Manhattan",Debt Service,0
+2027,Executive,20260512,011,"President,Borough of the Bronx",Debt Service,0
+2027,Executive,20260512,012,"President,Borough of Brooklyn",Debt Service,0
+2027,Executive,20260512,013,"President,Borough of Queens",Debt Service,0
+2027,Executive,20260512,014,"President,Borough of S.I.",Debt Service,0
+2027,Executive,20260512,015,Office of the Comptroller,Debt Service,0
+2027,Executive,20260512,017,Dept. of Emergency Management,Debt Service,0
+2027,Executive,20260512,021,Office of Admin. Tax Appeals,Debt Service,0
+2027,Executive,20260512,025,Law Department,Debt Service,0
+2027,Executive,20260512,030,Department of City Planning,Debt Service,0
+2027,Executive,20260512,032,Department of Investigation,Debt Service,0
+2027,Executive,20260512,035,NY Public Library - Research,Debt Service,18278000
+2027,Executive,20260512,037,New York Public Library,Debt Service,31571000
+2027,Executive,20260512,038,Brooklyn Public Library,Debt Service,19723000
+2027,Executive,20260512,039,Queens Borough Public Library,Debt Service,14932000
+2027,Executive,20260512,040,Department of Education,Debt Service,2834537000
+2027,Executive,20260512,042,City University,Debt Service,68015000
+2027,Executive,20260512,054,Civilian Complaint Review Bd.,Debt Service,0
+2027,Executive,20260512,056,Police Department,Debt Service,220914000
+2027,Executive,20260512,057,Fire Department,Debt Service,246259000
+2027,Executive,20260512,058,Office Of Community Safety,Debt Service,0
+2027,Executive,20260512,063,Dept. of Veterans' Services,Debt Service,0
+2027,Executive,20260512,068,Admin. for Children Services,Debt Service,0
+2027,Executive,20260512,069,Department of Social Services,Debt Service,72348000
+2027,Executive,20260512,071,Dept. of Homeless Services,Debt Service,0
+2027,Executive,20260512,072,Department of Correction,Debt Service,193736000
+2027,Executive,20260512,073,Board of Correction,Debt Service,0
+2027,Executive,20260512,094,Department of Employment,Debt Service,0
+2027,Executive,20260512,095,Citywide Pension Contributions,Debt Service,0
+2027,Executive,20260512,098,Miscellaneous,Debt Service,316327000
+2027,Executive,20260512,099,Debt Service,Debt Service,164372000
+2027,Executive,20260512,100,M.A.C. Debt Service,Debt Service,0
+2027,Executive,20260512,101,Public Advocate,Debt Service,0
+2027,Executive,20260512,102,City Council,Debt Service,0
+2027,Executive,20260512,103,City Clerk,Debt Service,0
+2027,Executive,20260512,125,Department for the Aging,Debt Service,0
+2027,Executive,20260512,126,Department of Cultural Affairs,Debt Service,252823000
+2027,Executive,20260512,127,Financial Info. Serv. Agency,Debt Service,0
+2027,Executive,20260512,128,Office of Criminal Justice,Debt Service,0
+2027,Executive,20260512,130,Department of Juvenile Justice,Debt Service,0
+2027,Executive,20260512,131,Office of Payroll Admin.,Debt Service,0
+2027,Executive,20260512,132,Independent Budget Office,Debt Service,0
+2027,Executive,20260512,133,Equal Employment Practices Com,Debt Service,0
+2027,Executive,20260512,134,Civil Service Commission,Debt Service,0
+2027,Executive,20260512,136,Landmarks Preservation Comm.,Debt Service,0
+2027,Executive,20260512,138,Districting Commission,Debt Service,0
+2027,Executive,20260512,156,Taxi & Limousine Commission,Debt Service,0
+2027,Executive,20260512,213,Office of Racial Equity,Debt Service,0
+2027,Executive,20260512,215,Commission on Racial Equity,Debt Service,0
+2027,Executive,20260512,226,Commission on Human Rights,Debt Service,0
+2027,Executive,20260512,260,Youth & Community Development,Debt Service,0
+2027,Executive,20260512,312,Conflicts of Interest Board,Debt Service,0
+2027,Executive,20260512,313,Office of Collective Barg.,Debt Service,0
+2027,Executive,20260512,499,Community Boards (All),Debt Service,0
+2027,Executive,20260512,781,Department of Probation,Debt Service,0
+2027,Executive,20260512,801,Dept. Small Business Services,Debt Service,150966000
+2027,Executive,20260512,806,Housing Preservation & Dev.,Debt Service,1910386000
+2027,Executive,20260512,810,Department of Buildings,Debt Service,0
+2027,Executive,20260512,816,Dept Health & Mental Hygiene,Debt Service,67321000
+2027,Executive,20260512,819,Health and Hospitals Corp.,Debt Service,304557000
+2027,Executive,20260512,820,Office Admin Trials & Hearings,Debt Service,0
+2027,Executive,20260512,826,Dept of Environmental Prot.,Debt Service,54051000
+2027,Executive,20260512,827,Department of Sanitation,Debt Service,302688000
+2027,Executive,20260512,829,Business Integrity Commission,Debt Service,0
+2027,Executive,20260512,836,Department of Finance,Debt Service,0
+2027,Executive,20260512,841,Department of Transportation,Debt Service,1028288000
+2027,Executive,20260512,846,Dept of Parks and Recreation,Debt Service,513311000
+2027,Executive,20260512,850,Dept. of Design & Construction,Debt Service,0
+2027,Executive,20260512,856,Dept of Citywide Admin Srvces,Debt Service,749256000
+2027,Executive,20260512,858,D.O.I.T.T.,Debt Service,0
+2027,Executive,20260512,860,Dept of Records & Info Serv.,Debt Service,0
+2027,Executive,20260512,866,Department of Consumer and Worker Protection,Debt Service,0
+2027,Executive,20260512,901,District Attorney - N.Y.,Debt Service,0
+2027,Executive,20260512,902,District Attorney - Bronx,Debt Service,0
+2027,Executive,20260512,903,District Attorney - Kings,Debt Service,0
+2027,Executive,20260512,904,District Attorney - Queens,Debt Service,0
+2027,Executive,20260512,905,District Attorney - Richmond,Debt Service,0
+2027,Executive,20260512,906,Off. of Prosec. & Spec. Narc.,Debt Service,0
+2027,Executive,20260512,941,Public Administrator - N.Y.,Debt Service,0
+2027,Executive,20260512,942,Public Administrator - Bronx,Debt Service,0
+2027,Executive,20260512,943,Public Administrator- Brooklyn,Debt Service,0
+2027,Executive,20260512,944,Public Administrator - Queens,Debt Service,0
+2027,Executive,20260512,945,Public Administrator -Richmond,Debt Service,0
+2027,Executive,20260512,002,Mayoralty,Fringe Benefits,43490000
+2027,Executive,20260512,003,Board of Elections,Fringe Benefits,25860000
+2027,Executive,20260512,004,Campaign Finance Board,Fringe Benefits,5943000
+2027,Executive,20260512,008,Office of the Actuary,Fringe Benefits,2408000
+2027,Executive,20260512,010,"President,Borough of Manhattan",Fringe Benefits,2002000
+2027,Executive,20260512,011,"President,Borough of the Bronx",Fringe Benefits,2394000
+2027,Executive,20260512,012,"President,Borough of Brooklyn",Fringe Benefits,2494000
+2027,Executive,20260512,013,"President,Borough of Queens",Fringe Benefits,2533000
+2027,Executive,20260512,014,"President,Borough of S.I.",Fringe Benefits,1585000
+2027,Executive,20260512,015,Office of the Comptroller,Fringe Benefits,34294000
+2027,Executive,20260512,017,Dept. of Emergency Management,Fringe Benefits,7418000
+2027,Executive,20260512,021,Office of Admin. Tax Appeals,Fringe Benefits,2180000
+2027,Executive,20260512,025,Law Department,Fringe Benefits,66766000
+2027,Executive,20260512,030,Department of City Planning,Fringe Benefits,14204000
+2027,Executive,20260512,032,Department of Investigation,Fringe Benefits,11272000
+2027,Executive,20260512,035,NY Public Library - Research,Fringe Benefits,0
+2027,Executive,20260512,037,New York Public Library,Fringe Benefits,0
+2027,Executive,20260512,038,Brooklyn Public Library,Fringe Benefits,1136000
+2027,Executive,20260512,039,Queens Borough Public Library,Fringe Benefits,1142000
+2027,Executive,20260512,040,Department of Education,Fringe Benefits,365955000
+2027,Executive,20260512,042,City University,Fringe Benefits,3534000
+2027,Executive,20260512,054,Civilian Complaint Review Bd.,Fringe Benefits,8704000
+2027,Executive,20260512,056,Police Department,Fringe Benefits,3415399000
+2027,Executive,20260512,057,Fire Department,Fringe Benefits,1208074000
+2027,Executive,20260512,058,Office Of Community Safety,Fringe Benefits,307000
+2027,Executive,20260512,063,Dept. of Veterans' Services,Fringe Benefits,1389000
+2027,Executive,20260512,068,Admin. for Children Services,Fringe Benefits,274075000
+2027,Executive,20260512,069,Department of Social Services,Fringe Benefits,503785000
+2027,Executive,20260512,071,Dept. of Homeless Services,Fringe Benefits,76260000
+2027,Executive,20260512,072,Department of Correction,Fringe Benefits,1001360000
+2027,Executive,20260512,073,Board of Correction,Fringe Benefits,1338000
+2027,Executive,20260512,094,Department of Employment,Fringe Benefits,0
+2027,Executive,20260512,095,Citywide Pension Contributions,Fringe Benefits,0
+2027,Executive,20260512,098,Miscellaneous,Fringe Benefits,18162000
+2027,Executive,20260512,099,Debt Service,Fringe Benefits,0
+2027,Executive,20260512,100,M.A.C. Debt Service,Fringe Benefits,0
+2027,Executive,20260512,101,Public Advocate,Fringe Benefits,1781000
+2027,Executive,20260512,102,City Council,Fringe Benefits,28330000
+2027,Executive,20260512,103,City Clerk,Fringe Benefits,2346000
+2027,Executive,20260512,125,Department for the Aging,Fringe Benefits,14999000
+2027,Executive,20260512,126,Department of Cultural Affairs,Fringe Benefits,2562000
+2027,Executive,20260512,127,Financial Info. Serv. Agency,Fringe Benefits,21192000
+2027,Executive,20260512,128,Office of Criminal Justice,Fringe Benefits,3539000
+2027,Executive,20260512,130,Department of Juvenile Justice,Fringe Benefits,0
+2027,Executive,20260512,131,Office of Payroll Admin.,Fringe Benefits,6279000
+2027,Executive,20260512,132,Independent Budget Office,Fringe Benefits,1883000
+2027,Executive,20260512,133,Equal Employment Practices Com,Fringe Benefits,529000
+2027,Executive,20260512,134,Civil Service Commission,Fringe Benefits,376000
+2027,Executive,20260512,136,Landmarks Preservation Comm.,Fringe Benefits,2765000
+2027,Executive,20260512,138,Districting Commission,Fringe Benefits,0
+2027,Executive,20260512,156,Taxi & Limousine Commission,Fringe Benefits,19327000
+2027,Executive,20260512,213,Office of Racial Equity,Fringe Benefits,1058000
+2027,Executive,20260512,215,Commission on Racial Equity,Fringe Benefits,475000
+2027,Executive,20260512,226,Commission on Human Rights,Fringe Benefits,4574000
+2027,Executive,20260512,260,Youth & Community Development,Fringe Benefits,25874000
+2027,Executive,20260512,312,Conflicts of Interest Board,Fringe Benefits,740000
+2027,Executive,20260512,313,Office of Collective Barg.,Fringe Benefits,857000
+2027,Executive,20260512,499,Community Boards (All),Fringe Benefits,6167000
+2027,Executive,20260512,781,Department of Probation,Fringe Benefits,40372000
+2027,Executive,20260512,801,Dept. Small Business Services,Fringe Benefits,14427000
+2027,Executive,20260512,806,Housing Preservation & Dev.,Fringe Benefits,112474000
+2027,Executive,20260512,810,Department of Buildings,Fringe Benefits,71163000
+2027,Executive,20260512,816,Dept Health & Mental Hygiene,Fringe Benefits,264166000
+2027,Executive,20260512,819,Health and Hospitals Corp.,Fringe Benefits,64590000
+2027,Executive,20260512,820,Office Admin Trials & Hearings,Fringe Benefits,20084000
+2027,Executive,20260512,826,Dept of Environmental Prot.,Fringe Benefits,319240000
+2027,Executive,20260512,827,Department of Sanitation,Fringe Benefits,660395000
+2027,Executive,20260512,829,Business Integrity Commission,Fringe Benefits,2587000
+2027,Executive,20260512,836,Department of Finance,Fringe Benefits,87416000
+2027,Executive,20260512,841,Department of Transportation,Fringe Benefits,321717000
+2027,Executive,20260512,846,Dept of Parks and Recreation,Fringe Benefits,219945000
+2027,Executive,20260512,850,Dept. of Design & Construction,Fringe Benefits,56766000
+2027,Executive,20260512,856,Dept of Citywide Admin Srvces,Fringe Benefits,97730000
+2027,Executive,20260512,858,D.O.I.T.T.,Fringe Benefits,65954000
+2027,Executive,20260512,860,Dept of Records & Info Serv.,Fringe Benefits,2100000
+2027,Executive,20260512,866,Department of Consumer and Worker Protection,Fringe Benefits,17007000
+2027,Executive,20260512,901,District Attorney - N.Y.,Fringe Benefits,56728000
+2027,Executive,20260512,902,District Attorney - Bronx,Fringe Benefits,43893000
+2027,Executive,20260512,903,District Attorney - Kings,Fringe Benefits,48538000
+2027,Executive,20260512,904,District Attorney - Queens,Fringe Benefits,32397000
+2027,Executive,20260512,905,District Attorney - Richmond,Fringe Benefits,7782000
+2027,Executive,20260512,906,Off. of Prosec. & Spec. Narc.,Fringe Benefits,9431000
+2027,Executive,20260512,941,Public Administrator - N.Y.,Fringe Benefits,417000
+2027,Executive,20260512,942,Public Administrator - Bronx,Fringe Benefits,191000
+2027,Executive,20260512,943,Public Administrator- Brooklyn,Fringe Benefits,504000
+2027,Executive,20260512,944,Public Administrator - Queens,Fringe Benefits,394000
+2027,Executive,20260512,945,Public Administrator -Richmond,Fringe Benefits,291000
+2027,Executive,20260512,002,Mayoralty,Pensions,16913000
+2027,Executive,20260512,003,Board of Elections,Pensions,16161000
+2027,Executive,20260512,004,Campaign Finance Board,Pensions,2446000
+2027,Executive,20260512,008,Office of the Actuary,Pensions,667000
+2027,Executive,20260512,010,"President,Borough of Manhattan",Pensions,652000
+2027,Executive,20260512,011,"President,Borough of the Bronx",Pensions,685000
+2027,Executive,20260512,012,"President,Borough of Brooklyn",Pensions,752000
+2027,Executive,20260512,013,"President,Borough of Queens",Pensions,746000
+2027,Executive,20260512,014,"President,Borough of S.I.",Pensions,354000
+2027,Executive,20260512,015,Office of the Comptroller,Pensions,9704000
+2027,Executive,20260512,017,Dept. of Emergency Management,Pensions,3046000
+2027,Executive,20260512,021,Office of Admin. Tax Appeals,Pensions,679000
+2027,Executive,20260512,025,Law Department,Pensions,21079000
+2027,Executive,20260512,030,Department of City Planning,Pensions,4157000
+2027,Executive,20260512,032,Department of Investigation,Pensions,3528000
+2027,Executive,20260512,035,NY Public Library - Research,Pensions,3434000
+2027,Executive,20260512,037,New York Public Library,Pensions,15993000
+2027,Executive,20260512,038,Brooklyn Public Library,Pensions,12317000
+2027,Executive,20260512,039,Queens Borough Public Library,Pensions,13526000
+2027,Executive,20260512,040,Department of Education,Pensions,2761795000
+2027,Executive,20260512,042,City University,Pensions,102074000
+2027,Executive,20260512,054,Civilian Complaint Review Bd.,Pensions,2824000
+2027,Executive,20260512,056,Police Department,Pensions,2607966000
+2027,Executive,20260512,057,Fire Department,Pensions,1468049000
+2027,Executive,20260512,058,Office Of Community Safety,Pensions,0
+2027,Executive,20260512,063,Dept. of Veterans' Services,Pensions,486000
+2027,Executive,20260512,068,Admin. for Children Services,Pensions,77802000
+2027,Executive,20260512,069,Department of Social Services,Pensions,133942000
+2027,Executive,20260512,071,Dept. of Homeless Services,Pensions,20682000
+2027,Executive,20260512,072,Department of Correction,Pensions,504520000
+2027,Executive,20260512,073,Board of Correction,Pensions,363000
+2027,Executive,20260512,094,Department of Employment,Pensions,0
+2027,Executive,20260512,095,Citywide Pension Contributions,Pensions,0
+2027,Executive,20260512,098,Miscellaneous,Pensions,0
+2027,Executive,20260512,099,Debt Service,Pensions,0
+2027,Executive,20260512,100,M.A.C. Debt Service,Pensions,0
+2027,Executive,20260512,101,Public Advocate,Pensions,660000
+2027,Executive,20260512,102,City Council,Pensions,10152000
+2027,Executive,20260512,103,City Clerk,Pensions,590000
+2027,Executive,20260512,125,Department for the Aging,Pensions,4070000
+2027,Executive,20260512,126,Department of Cultural Affairs,Pensions,12955000
+2027,Executive,20260512,127,Financial Info. Serv. Agency,Pensions,7054000
+2027,Executive,20260512,128,Office of Criminal Justice,Pensions,1120000
+2027,Executive,20260512,130,Department of Juvenile Justice,Pensions,0
+2027,Executive,20260512,131,Office of Payroll Admin.,Pensions,2091000
+2027,Executive,20260512,132,Independent Budget Office,Pensions,772000
+2027,Executive,20260512,133,Equal Employment Practices Com,Pensions,143000
+2027,Executive,20260512,134,Civil Service Commission,Pensions,143000
+2027,Executive,20260512,136,Landmarks Preservation Comm.,Pensions,853000
+2027,Executive,20260512,138,Districting Commission,Pensions,0
+2027,Executive,20260512,156,Taxi & Limousine Commission,Pensions,4660000
+2027,Executive,20260512,213,Office of Racial Equity,Pensions,307000
+2027,Executive,20260512,215,Commission on Racial Equity,Pensions,142000
+2027,Executive,20260512,226,Commission on Human Rights,Pensions,1311000
+2027,Executive,20260512,260,Youth & Community Development,Pensions,7602000
+2027,Executive,20260512,312,Conflicts of Interest Board,Pensions,335000
+2027,Executive,20260512,313,Office of Collective Barg.,Pensions,314000
+2027,Executive,20260512,499,Community Boards (All),Pensions,0
+2027,Executive,20260512,781,Department of Probation,Pensions,9884000
+2027,Executive,20260512,801,Dept. Small Business Services,Pensions,4004000
+2027,Executive,20260512,806,Housing Preservation & Dev.,Pensions,27576000
+2027,Executive,20260512,810,Department of Buildings,Pensions,18586000
+2027,Executive,20260512,816,Dept Health & Mental Hygiene,Pensions,77708000
+2027,Executive,20260512,819,Health and Hospitals Corp.,Pensions,0
+2027,Executive,20260512,820,Office Admin Trials & Hearings,Pensions,7171000
+2027,Executive,20260512,826,Dept of Environmental Prot.,Pensions,84157000
+2027,Executive,20260512,827,Department of Sanitation,Pensions,345869000
+2027,Executive,20260512,829,Business Integrity Commission,Pensions,790000
+2027,Executive,20260512,836,Department of Finance,Pensions,22358000
+2027,Executive,20260512,841,Department of Transportation,Pensions,87946000
+2027,Executive,20260512,846,Dept of Parks and Recreation,Pensions,65044000
+2027,Executive,20260512,850,Dept. of Design & Construction,Pensions,15536000
+2027,Executive,20260512,856,Dept of Citywide Admin Srvces,Pensions,29426000
+2027,Executive,20260512,858,D.O.I.T.T.,Pensions,22175000
+2027,Executive,20260512,860,Dept of Records & Info Serv.,Pensions,638000
+2027,Executive,20260512,866,Department of Consumer and Worker Protection,Pensions,4236000
+2027,Executive,20260512,901,District Attorney - N.Y.,Pensions,22259000
+2027,Executive,20260512,902,District Attorney - Bronx,Pensions,15204000
+2027,Executive,20260512,903,District Attorney - Kings,Pensions,17092000
+2027,Executive,20260512,904,District Attorney - Queens,Pensions,11730000
+2027,Executive,20260512,905,District Attorney - Richmond,Pensions,3219000
+2027,Executive,20260512,906,Off. of Prosec. & Spec. Narc.,Pensions,3702000
+2027,Executive,20260512,941,Public Administrator - N.Y.,Pensions,123000
+2027,Executive,20260512,942,Public Administrator - Bronx,Pensions,75000
+2027,Executive,20260512,943,Public Administrator- Brooklyn,Pensions,136000
+2027,Executive,20260512,944,Public Administrator - Queens,Pensions,82000
+2027,Executive,20260512,945,Public Administrator -Richmond,Pensions,76000

@@ -63,9 +63,19 @@ def r_(v):
 
 
 for grp in k.index:
-    F["fy2027:" + grp] = {col: r_(k.loc[grp, col]) for col in ("req_share", "exp_share", "exp_req_share", "cap_req_share", "cap_share")}
+    F["fy2027:" + grp] = {col: r_(k.loc[grp, col]) for col in ("req_share", "exp_share", "exp_full_share", "exp_req_share", "cap_req_share", "cap_share")}
 hs = k.loc[["Social Services (HRA)", "Homeless Services"]].sum()
-F["fy2027:Social services (HRA + DHS)"] = dict(req_share=round(hs.req_share, 1), exp_share=round(hs.exp_share, 1), exp_req_share=round(hs.exp_req_share, 1))
+F["fy2027:Social services (HRA + DHS)"] = dict(req_share=round(hs.req_share, 1), exp_share=round(hs.exp_share, 1), exp_full_share=round(hs.exp_full_share, 1),
+                                                exp_req_share=round(hs.exp_req_share, 1))
+edu_social = ["Education (DOE + SCA)", "Social Services (HRA)", "Homeless Services"]
+F["edu_social_exp_full_share"] = round(k.loc[edu_social, "exp_full_share"].sum(), 1)
+F["edu_social_req_share"] = round(k.loc[edu_social, "req_share"].sum(), 1)
+F["parks_dot_exp_full_share"] = round(k.loc[["Parks", "Transportation"], "exp_full_share"].sum(), 1)
+F["police_own_bn"] = round(k.loc["Police", "expense_budget"] / 1e9, 1)
+F["police_central_costs_bn"] = round((k.loc["Police", "expense_full"] - k.loc["Police", "expense_budget"]) / 1e9, 1)
+F["police_full_bn"] = round(k.loc["Police", "expense_full"] / 1e9, 1)
+F["unallocated_share_fy2027"] = round(k.loc["Unallocated citywide costs", "exp_full_share"], 1)
+F["central_costs_share_fy2027"] = round(k.loc["Pensions, debt service and central costs", "exp_share"], 1)
 F["parks_dot_req_share"] = round(k.loc[["Parks", "Transportation"], "req_share"].sum(), 1)
 F["parks_dot_cap_req_share"] = round(k.loc[["Parks", "Transportation"], "cap_req_share"].sum(), 1)
 F["parks_dot_exp_share"] = round(k.loc[["Parks", "Transportation"], "exp_share"].sum(), 1)
@@ -89,7 +99,10 @@ for grp in ("Parks", "Housing Preservation (HPD)", "Environmental Protection", "
     s = t[t.group == grp].set_index("fy")
     F["trend:" + grp] = {col: {2020: round(float(s.loc[2020, col]), 1), 2027: round(float(s.loc[2027, col]), 1),
                               "min": round(float(s[col].min()), 1), "max": round(float(s[col].max()), 1)}
-                        for col in ("req_share", "exp_share", "cap_req_share", "cap_share")}
+                        for col in ("req_share", "exp_share", "exp_full_share", "cap_req_share", "cap_share")}
+pf_ = t[t.group == "Parks"].set_index("fy").expense_full
+F["parks_full_m"] = {2020: round(pf_[2020] / 1e6), 2027: round(pf_[2027] / 1e6)}
+F["parks_full_growth_pct"] = round(100 * (pf_[2027] / pf_[2020] - 1))
 cp = t.pivot(index="fy", columns="group", values="capital_plan")
 F["parks_capital_m"] = {2020: round(cp.loc[2020, "Parks"] / 1e6), 2027: round(cp.loc[2027, "Parks"] / 1e6)}
 F["hpd_capital_m"] = {2020: round(cp.loc[2020, "Housing Preservation (HPD)"] / 1e6), 2027: round(cp.loc[2027, "Housing Preservation (HPD)"] / 1e6)}
