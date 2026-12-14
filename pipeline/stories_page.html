@@ -13,6 +13,7 @@ h1{margin:0 0 4px;font-size:19px}
 h2{font-size:15px;margin:26px 0 8px}
 h3{font-size:14px;margin:18px 0 6px}
 .sub{color:var(--mut);margin:0 0 10px;font-size:13px;line-height:1.45}
+.sub code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);background:#e2e8f0;padding:1px 4px;border-radius:4px;white-space:nowrap}
 .links a{font-size:12px;color:var(--acc);text-decoration:none}
 .links a:hover{text-decoration:underline}
 .links span{color:#94a3b8;font-size:12px;margin:0 4px}
@@ -132,8 +133,8 @@ footer p{margin:0}
 </section>
 <section id="tab-search" role="tabpanel" aria-labelledby="tb-search" hidden>
 <h2>Search what the boards wrote, over time</h2>
-<p class="sub">Separate phrases with commas to compare them (bike lane, e-bike). Use + to count alternatives together (e-bike+electric bike) and * for any ending (flood*). Plurals and hyphens match on their own.</p>
-<div class="bar-row"><input type="search" id="q" placeholder="e.g. bike lane, e-bike" aria-label="Search the boards' Statements and requests" style="width:min(420px,100%)">
+<p class="sub">Separate searches with commas to compare them (<code>bike lane, e-bike</code>). Within a search, <code>|</code> means either (<code>covid | pandemic</code>), <code>&amp;</code> means both in the same sentence or request (<code>covid &amp; school</code>), <code>-</code> leaves a word out (<code>covid -vaccine</code>) and <code>*</code> matches any ending (<code>flood*</code>). Parentheses group them. Plurals and hyphens match on their own.</p>
+<div class="bar-row"><input type="search" id="q" placeholder="e.g. bike lane, covid | pandemic" aria-label="Search the boards' Statements and requests" style="width:min(420px,100%)">
 <span class="seg" id="ngSrc" role="group" aria-label="Text to search"><button type="button" class="f" data-v="s" aria-pressed="true">Statements, FY2008 on</button><button type="button" class="f" data-v="r" aria-pressed="false">Budget requests, FY2020 on</button></span>
 <label>Measure <select id="ngMeasure"></select></label></div>
 <div id="ng" class="card" hidden><div id="ngChart"></div><div class="legend" id="ngLegend"></div><p class="sub" id="ngNote" style="margin:6px 0 0"></p></div>
@@ -507,11 +508,12 @@ function renderStory(){
 // ---- search ----------------------------------------------------------------
 function renderSearch(){
   renderNgram();
-  var t = (S.q.split(",")[0] || "").split("+")[0].replace(/\*+$/, "").trim().toLowerCase();
-  if(t.length < 3){ $("hits").innerHTML = t ? '<p class="empty">Type at least three letters.</p>' : ""; return; }
-  var bs = scopeBoards(), bset = setOf(bs), rx = new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
-  var hl = function(s){ return esc(s).replace(new RegExp(esc(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), function(m){ return "<mark>" + m + "</mark>"; }); };
-  var sents = function(paras){ var o = []; paras.forEach(function(p){ (p.match(/[^.!?]+[.!?]+["”)]*|[^.!?]+$/g) || [p]).forEach(function(s){ if(s.toLowerCase().indexOf(t) >= 0) o.push(s.trim()); }); }); return o; };
+  // The list for one year follows the first search, with the same matching as the chart.
+  var q = S.q.trim(), s0 = parseSeries(q)[0];
+  if(q.length < 3 || !s0){ $("hits").innerHTML = q ? '<p class="empty">' + (q.length < 3 ? "Type at least three letters." : "Type a word to look for.") + "</p>" : ""; return; }
+  var bs = scopeBoards(), bset = setOf(bs), ex = s0.ex;
+  var hl = function(s){ return hlText(s, s0.rx); };
+  var sents = function(paras){ var o = []; paras.forEach(function(p){ (p.match(/[^.!?]+[.!?]+["”)]*|[^.!?]+$/g) || [p]).forEach(function(s){ if(qEval(ex, s) >= 0) o.push(s.trim()); }); }); return o; };
   var html = "", boards = 0;
   bs.forEach(function(b){
     var n = Y.narr[b]; if(!n) return; var parts = [];
@@ -523,9 +525,9 @@ function renderSearch(){
     parts.slice(0, 4).forEach(function(pt){ html += '<div class="quote"><div class="who"><b>' + esc(B[b].name) + "</b> · " + esc(pt[0]) + (pt[2] ? ' · <a href="' + esc(B[b].pdf[S.year]) + '" target="_blank" rel="noopener">Statement, p. ' + pt[2] + "</a>" : "") + "</div>" + pt[1].slice(0, 3).map(function(s){ return "<p>" + hl(s) + "</p>"; }).join("") + "</div>"; });
     if(parts.length > 4) html += '<p class="empty">' + esc(B[b].name) + " mentions it in " + (parts.length - 4) + " more sections.</p>";
   });
-  var rs = Y.requests.filter(function(q){ return bset[q[0]] && (q[7] + " " + q[8] + " " + q[9]).toLowerCase().indexOf(t) >= 0; });
-  var rb = {}; rs.forEach(function(q){ rb[q[0]] = 1; });
-  $("hits").innerHTML = "<h3>In FY" + S.year + "</h3>" + '<p class="sub">“' + esc(t) + "” appears in what " + pl(boards, "board") + " wrote in their FY" + S.year + " Statements and in " + pl(rs.length, "request") + " from " + pl(Object.keys(rb).length, "board") + ".</p>" + html + reqTable(rs);
+  var rs = Y.requests.filter(function(r){ return bset[r[0]] && qEval(ex, r[7] + " " + r[8] + " " + r[9]) >= 0; });
+  var rb = {}; rs.forEach(function(r){ rb[r[0]] = 1; });
+  $("hits").innerHTML = "<h3>In FY" + S.year + "</h3>" + '<p class="sub">“' + esc(s0.label) + "” matches what " + pl(boards, "board") + " wrote in their FY" + S.year + " Statements and " + pl(rs.length, "request") + " from " + pl(Object.keys(rb).length, "board") + ".</p>" + html + reqTable(rs);
 }
 
 // ---- phrase trends (ngram) ---------------------------------------------------
@@ -544,11 +546,82 @@ function termRx(t){
   if(!toks.length || toks.join("").length < 2) return null;
   return new RegExp("\\b" + toks.map(escRe).join("[\\s\\-]*") + (star ? "\\w*" : "(?:e?s)?\\b"), "gi");
 }
-function parseSeries(q){
-  return q.split(",").map(function(s){ return s.trim(); }).filter(Boolean).slice(0, 5).map(function(s){
-    return {label: s, rx: s.split("+").map(termRx).filter(Boolean)}; }).filter(function(s){ return s.rx.length; });
+// Each search is a small boolean expression over phrases. | (also + or OR) means either, & (also AND)
+// means both in the same sentence or request, - (also NOT) before a phrase leaves it out, and
+// parentheses group. Words side by side form one phrase. Quotes keep | & + ( ) - literal inside one.
+// Parsing is forgiving because it runs on every keystroke: a dangling operator or an unmatched
+// parenthesis is ignored rather than an error.
+var QUOTE = {'"': '"', "“": "”", "”": "”"};
+function qTokens(s){
+  var raw = [], i = 0, n = s.length, c, j;
+  while(i < n){ c = s[i];
+    if(/\s/.test(c)){ i++; raw.push({sp: 1}); continue; }
+    if("()|+&".indexOf(c) >= 0){ i++; raw.push({op: c}); continue; }
+    if(QUOTE[c]){ j = s.indexOf(QUOTE[c], i + 1); if(j < 0) j = n; raw.push({w: s.slice(i + 1, j), q: 1}); i = j + 1; continue; }
+    j = i; while(j < n && !/[\s()|+&"“”]/.test(s[j])) j++; raw.push({w: s.slice(i, j)}); i = j; }
+  var out = [], ph = null, flush = function(){ if(ph != null && ph.trim()) out.push({k: "t", v: ph}); ph = null; };
+  raw.forEach(function(r){
+    if(r.sp) return;
+    if(r.op){ flush(); out.push({k: r.op === "(" || r.op === ")" ? r.op : r.op === "&" ? "and" : "or"}); return; }
+    var w = r.w;
+    if(!r.q && /^(AND|OR|NOT)$/.test(w)){ flush(); out.push({k: w.toLowerCase()}); return; }
+    if(!r.q && w[0] === "-"){ flush(); out.push({k: "not"}); w = w.replace(/^-+/, ""); if(!w) return; }
+    ph = ph == null ? w : ph + " " + w;
+  });
+  flush(); return out;
 }
-function hits(text, rxs){ var n = 0; rxs.forEach(function(rx){ rx.lastIndex = 0; var m = text.match(rx); if(m) n += m.length; }); return n; }
+function parseExpr(s){
+  var tk = qTokens(s), p = 0, d = 0;
+  tk = tk.filter(function(t){ if(t.k === "(") d++; else if(t.k === ")"){ if(!d) return false; d--; } return true; });
+  var peek = function(){ return tk[p] && tk[p].k; };
+  var join = function(k, a, b){ return !a ? b : !b ? a : {k: k, c: [].concat(a.k === k ? a.c : [a], b.k === k ? b.c : [b])}; };
+  function or(){ var a = and(); while(peek() === "or"){ p++; a = join("or", a, and()); } return a; }
+  // & binds tighter than |. A phrase, ( or - right after another term means & as well.
+  function and(){ var a = unary(), k; while((k = peek()) && k !== "or" && k !== ")"){ if(k === "and") p++; a = join("and", a, unary()); } return a; }
+  function unary(){ var k = peek(), x;
+    if(k === "not"){ p++; x = unary(); return x && {k: "not", c: x}; }
+    if(k === "("){ p++; x = or(); if(peek() === ")") p++; return x; }
+    if(k === "t"){ x = termRx(tk[p++].v); return x && {k: "t", rx: x}; }
+    return null; }
+  var e = null, q;
+  while(p < tk.length){ q = p; e = join("or", e, or()); if(p === q) p++; }
+  return e;
+}
+// The phrases a search looks for (not the ones it leaves out), for highlighting.
+function posRx(e, neg, out){ out = out || [];
+  if(e) e.k === "t" ? (neg || out.push(e.rx)) : e.k === "not" ? posRx(e.c, !neg, out) : e.c.forEach(function(x){ posRx(x, neg, out); });
+  return out; }
+// -1 if the text doesn't match; otherwise how many times the phrases it matched on appear in it.
+// For a plain phrase or phrases joined by | this is every mention, as before.
+function qEval(e, text){
+  var i, r, s;
+  if(e.k === "t"){ e.rx.lastIndex = 0; r = text.match(e.rx); return r ? r.length : -1; }
+  if(e.k === "not") return qEval(e.c, text) < 0 ? 0 : -1;
+  if(e.k === "and"){ s = 0; for(i = 0; i < e.c.length; i++){ r = qEval(e.c[i], text); if(r < 0) return -1; s += r; } return s; }
+  s = -1; for(i = 0; i < e.c.length; i++){ r = qEval(e.c[i], text); if(r >= 0) s = (s < 0 ? 0 : s) + r; }
+  return s;
+}
+// Commas separate searches, except inside parentheses or quotes.
+function splitTop(q){
+  var out = [], cur = "", d = 0, qt = null, c, i;
+  for(i = 0; i < q.length; i++){ c = q[i];
+    if(qt){ if(c === qt) qt = null; cur += c; continue; }
+    if(QUOTE[c]){ qt = QUOTE[c]; cur += c; continue; }
+    if(c === "(") d++; else if(c === ")" && d) d--;
+    if(c === "," && !d){ out.push(cur); cur = ""; } else cur += c; }
+  out.push(cur); return out;
+}
+function parseSeries(q){
+  return splitTop(q).map(function(s){ return s.trim(); }).filter(Boolean).slice(0, 5).map(function(s){
+    var ex = parseExpr(s); return {label: s, ex: ex, rx: posRx(ex)}; }).filter(function(s){ return s.rx.length; });
+}
+// Mark the searched phrases in a passage and escape the rest.
+function hlText(t, rxs){
+  if(!rxs.length) return esc(t);
+  var rx = new RegExp(rxs.map(function(r){ return "(?:" + r.source + ")"; }).join("|"), "gi"), out = "", last = 0, m;
+  while((m = rx.exec(t))){ if(!m[0]){ rx.lastIndex++; continue; } out += esc(t.slice(last, m.index)) + "<mark>" + esc(m[0]) + "</mark>"; last = rx.lastIndex; }
+  return out + esc(t.slice(last));
+}
 function measures(){
   var one = scopeInfo().one;
   return NGSRC === "s" ? [["boards", "Share of boards"], ["words", "Mentions per 100,000 words"], ["count", "Mentions"]]
@@ -564,7 +637,7 @@ function ngCompute(series){
   (NGSRC === "s" ? NG.S : NG.R).forEach(function(e){
     if(!bset[NG.map[e[0]]]) return;
     series.forEach(function(s, k){
-      var n = hits(e[2], s.rx); if(!n) return;
+      var n = qEval(s.ex, e[2]); if(n < 0) return;
       if(NGSRC === "s"){ for(var i = 0; i < years.length; i++) if(e[1] >> i & 1){ res[k].boards[i][e[0]] = 1; res[k].count[i] += n; } }
       else e[1].forEach(function(i){ res[k].boards[i][e[0]] = 1; res[k].count[i] += 1; });
     });
@@ -632,11 +705,11 @@ function ngYear(series, C){
   (NGSRC === "s" ? NG.S : NG.R).forEach(function(e){
     if(!bset[NG.map[e[0]]]) return;
     if(NGSRC === "s" ? !(e[1] >> i & 1) : e[1].indexOf(i) < 0) return;
-    var k = -1; series.forEach(function(s, j){ if(k < 0 && hits(e[2], s.rx)) k = j; }); if(k >= 0) rows.push([e[0], e[2], k]);
+    var k = -1; series.forEach(function(s, j){ if(k < 0 && qEval(s.ex, e[2]) >= 0) k = j; }); if(k >= 0) rows.push([e[0], e[2], k]);
   });
   rows.sort(function(a, b){ return NG.map[a[0]] - NG.map[b[0]]; });
   var all = [].concat.apply([], series.map(function(s){ return s.rx; }));
-  var hl = function(t){ var h = esc(t); all.forEach(function(rx){ var r = new RegExp(rx.source, "gi"); h = h.replace(r, function(m){ return "<mark>" + m + "</mark>"; }); }); return h; };
+  var hl = function(t){ return hlText(t, all); };
   var boards = {}; rows.forEach(function(r){ boards[r[0]] = 1; });
   var html = "<h3>FY" + y + ": " + pl(rows.length, NGSRC === "s" ? "passage" : "request") + " from " + pl(Object.keys(boards).length, "board") + "</h3>";
   if(rows.length){
