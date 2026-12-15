@@ -18,6 +18,8 @@ h3{font-size:14px;margin:18px 0 6px}
 .links a:hover{text-decoration:underline}
 .links span{color:#94a3b8;font-size:12px;margin:0 4px}
 .bar-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13px}
+/* Without this a label can't shrink below its widest option, so long Area names widened the page on phones. */
+.bar-row label{min-width:0}
 select,input[type=search],button.f{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--bd);border-radius:8px;background:#fff;color:var(--ink)}
 select{max-width:100%}
 button.f{cursor:pointer}
