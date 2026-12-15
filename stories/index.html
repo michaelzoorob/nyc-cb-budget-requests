@@ -671,11 +671,22 @@ function drawNgram(series, C){
   var g = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Mentions over time">';
   for(var t = 0; t <= nt; t++){ var v = step * t, y = ys(v);
     g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#e2e8f0"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" font-size="11" fill="#64748b" text-anchor="end">' + (step < 1 ? +v.toFixed(2) : step % 1 ? +v.toFixed(1) : Math.round(v)) + unit + "</text>"; }
-  var every = C.years.length > 12 ? 2 : 1;
-  C.years.forEach(function(y, i){ if(i % every === 0 || i === C.years.length - 1) g += '<text x="' + xs(i) + '" y="' + (H - 10) + '" font-size="11" fill="#64748b" text-anchor="middle">' + (C.years.length > 12 ? "’" + String(y).slice(2) : "FY" + y) + "</text>"; });
+  // Label every other year when there are many (every year otherwise), and fewer when labels would
+  // come within about 10px of each other ("FY2026" is about 41px wide, "’26" about 17px). Full years
+  // show only when each one fits. Counting back from the latest year keeps it labeled and the
+  // spacing even.
+  var ny = C.years.length, gap = ny > 1 ? (W - L - R) / (ny - 1) : W, abbr = ny > 12 || gap < 52, every = ny > 12 ? 2 : 1;
+  while(every * gap < (abbr ? 26 : 52)) every++;
+  C.years.forEach(function(y, i){ if((ny - 1 - i) % every === 0) g += '<text x="' + xs(i) + '" y="' + (H - 10) + '" font-size="11" fill="#64748b" text-anchor="middle">' + (abbr ? "’" + String(y).slice(2) : "FY" + y) + "</text>"; });
+  // A dashed line marks each change in DCP's format. Its note (about 80px wide) goes right of the
+  // line, or left of it with an arrow when it would run more than 8px past the chart, and a row
+  // lower when it would run into the note before it.
+  var noteEnd = -1e9;
   if(NGSRC === "s") [2017, NG.parsedFrom].forEach(function(y){ var i = C.years.indexOf(y); if(i > 0){
-    g += '<line x1="' + (xs(i) - (xs(1) - xs(0)) / 2) + '" x2="' + (xs(i) - (xs(1) - xs(0)) / 2) + '" y1="' + T + '" y2="' + (H - Bm) + '" stroke="#94a3b8" stroke-dasharray="3 3"/>' +
-      '<text x="' + (xs(i) - (xs(1) - xs(0)) / 2 + 4) + '" y="' + (T + 10) + '" font-size="10" fill="#94a3b8">New DCP format</text>'; } });
+    var lx = xs(i) - gap / 2, flip = lx + 84 > W + 8, row = (flip ? lx - 98 : lx + 4) < noteEnd + 8 ? 1 : 0;
+    g += '<line x1="' + lx + '" x2="' + lx + '" y1="' + T + '" y2="' + (H - Bm) + '" stroke="#94a3b8" stroke-dasharray="3 3"/>' +
+      '<text x="' + (flip ? lx - 4 : lx + 4) + '" y="' + (T + 10 + 12 * row) + '" font-size="10" fill="#94a3b8"' + (flip ? ' text-anchor="end"' : "") + ">New DCP format" + (flip ? " →" : "") + "</text>";
+    noteEnd = flip ? lx - 4 : lx + 84; } });
   series.forEach(function(s, k){
     var pts = vals[k].map(function(v, i){ return v == null ? null : [xs(i), ys(v)]; }), d = "", pen = false;
     pts.forEach(function(p){ if(!p){ pen = false; return; } d += (pen ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1); pen = true; });
