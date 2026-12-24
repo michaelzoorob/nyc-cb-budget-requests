@@ -10,8 +10,11 @@ a label falls back to the rules in topics.py, and the build log counts those.
 
 DATA_DIR holds the per-year request CSVs and Register files (default ~/Downloads).
 OUT_DIR defaults to stories/ in the repo. Writes index.html, trends.json (topic counts
-for every year, FY2020 on) and fy<YEAR>.json for the years with parsed Statements
-(requests with full text, plus each board's written sections from narratives.json).
+for every year, FY2020 on) and, for the years with parsed Statements, fy<YEAR>.json (each
+request's topic, answer and title, and the issues each board named) and fy<YEAR>-text.json
+(the requests' explanations and responses, and each board's written sections from
+narratives.json). The page shows its numbers from the first while the second loads.
+build_ngram.py writes the rest, stories/search/.
 """
 import csv
 import json
@@ -165,13 +168,14 @@ for fy in STORY_YEARS:
     d = requests(fy)
     agencies = sorted(a for a in d.Agency.unique() if a)
     AG = {a: i for i, a in enumerate(agencies)}
-    reqs = []
+    reqs, texts = [], []
     for bd, top, ty, resp, yrs, ev, ag, ti, ex, lid in zip(d.Board, d.topic, d.Type, d["Agency Response"], d.years, d.every,
                                                          d.Agency, d.Title, d.Explanation, d["Label ID"]):
         if bd not in BIDX:
             continue
         reqs.append([BIDX[bd], TIDX[top], 1 if ty == "Capital" else 0, ANSWERS.index(answer(resp)), int(yrs), 1 if ev else 0,
-                     AG.get(ag, -1), ti, " ".join(ex.split()), " ".join(resp.split()), lid])
+                     AG.get(ag, -1), ti])
+        texts.append([" ".join(ex.split()), " ".join(resp.split()), lid])
     narr = {}
     for k, r in NARR.items():
         if not k.startswith(fy):
@@ -185,8 +189,12 @@ for fy in STORY_YEARS:
                               "t": v["issue_text"], "p": v.get("issue_page"),
                               "n": [{"h": n["heading"], "t": n.get("text", []), "p": n.get("page")} for n in v["needs"]]}
                              for a, v in r["areas"].items() if a in AREA_NAMES]}
-    json.dump({"fy": fy, "agencies": agencies, "requests": reqs, "narr": narr},
-              open(os.path.join(OUT, f"fy{fy}.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+    named = {b: {"top3": [{k: v for k, v in x.items() if k != "t"} for x in n["top3"]],
+                 "areas": [{"a": a["a"], "i": a["i"]} for a in n["areas"]]} for b, n in narr.items()}
+    for name, x in ((f"fy{fy}.json", {"fy": fy, "agencies": agencies, "requests": reqs, "narr": named}),
+                    (f"fy{fy}-text.json", {"requests": texts, "narr": narr})):
+        with open(os.path.join(OUT, name), "w", encoding="utf-8") as f:
+            json.dump(x, f, ensure_ascii=False, separators=(",", ":"))
 
 META = {
     "years": STORY_YEARS, "allYears": sorted(trends), "latest": STORY_YEARS[0], "yearUrl": YEAR_URL,
@@ -199,7 +207,7 @@ META = {
 page = open(os.path.join(HERE, "stories_page.html"), encoding="utf-8").read()
 with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
     f.write(page.replace("__META__", json.dumps(META, ensure_ascii=False, separators=(",", ":"))))
-sizes = {fn: os.path.getsize(os.path.join(OUT, fn)) // 1024 for fn in sorted(os.listdir(OUT))}
+sizes = {fn: os.path.getsize(os.path.join(OUT, fn)) // 1024 for fn in sorted(os.listdir(OUT)) if os.path.isfile(os.path.join(OUT, fn))}
 print("wrote", os.path.normpath(OUT), sizes, file=sys.stderr)
 fell = {fy: n for fy, n in sorted(FELL_BACK.items()) if n}
 print(f"topics: {len(LABELED)} labeled Label IDs; requests on the keyword rules instead: {fell or 'none'}", file=sys.stderr)

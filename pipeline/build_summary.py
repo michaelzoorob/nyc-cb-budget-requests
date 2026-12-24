@@ -55,7 +55,8 @@ def year_data(fy):
     path = os.path.join(DATA, f"CB FY{fy} Requests (all boards, detailed, 2-stage).csv")
     d = pd.read_csv(path, dtype=str).fillna("")
     six = fy >= "2026"
-    d["k"] = d["Agency Response"].map(answer) if six else d["Agency Stance (MZ added)"].map(lambda s: STANCE.get(s, "neutral"))
+    d["k"] = d["Agency Response"].map(answer) if six else [
+        STANCE.get(s, "neutral") if r.strip() else "none" for s, r in zip(d["Agency Stance (MZ added)"], d["Agency Response"])]
 
     # How many budget years, through this one, the board made each request (as the
     # dashboard's Years Requested column counts them), for the repeat-request line.
@@ -170,13 +171,13 @@ var CAT = {
         ["completed","Already completed","#60a5fa"],["alternative","Doesn\\u2019t support but can meet the need another way","#a78bfa"],
         ["unclear","Doesn\\u2019t understand the request","#fbbf24"],["oppose","Doesn\\u2019t support","#ef4444"],
         ["none","No response","#cbd5e1"],["other","Other","#94a3b8"]],
-  three: [["support","Supports","#16a34a"],["neutral","Neutral or unclear","#cbd5e1"],["oppose","Opposes","#ef4444"]]};
+  three: [["support","Supports","#16a34a"],["neutral","Neutral or unclear","#cbd5e1"],["oppose","Opposes","#ef4444"],["none","No response","#e2e8f0"]]};
 var COLS = {six: ["can","cannot","oppose"], three: ["support","oppose","neutral"]};
 var BORO = [["","All boroughs"],["M","Manhattan"],["BX","Bronx"],["BK","Brooklyn"],["Q","Queens"],["SI","Staten Island"]];
 var $ = function(id){ return document.getElementById(id); };
 var esc = function(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
 var pct = function(c, k, n){ return n ? 100 * (c[k] || 0) / n : 0; };
-var fmt = function(x){ return Math.round(x) + "%"; };
+var fmt = function(x){ return x > 0 && x < 0.5 ? "under 1%" : Math.round(x) + "%"; };
 // Every board that appears in any year, for the board menu (code -> name and borough), in
 // the menu's order.
 var BOARDS = {};
@@ -220,14 +221,16 @@ function table(id, rows, nameOf, linkOf){
         vb = key === "name" ? b.name : key === "n" ? b.n : key === "order" ? b.order : pct(b.c, key, b.n);
     return (va < vb ? -1 : va > vb ? 1 : 0) * dir || b.n - a.n; });
   var th = function(k, text){ var s = key === k || (k === "name" && key === "order") ? (dir > 0 ? "ascending" : "descending") : "none";
-    return '<th scope="col" data-k="' + k + '" aria-sort="' + s + '">' + text + "</th>"; };
+    return '<th scope="col" tabindex="0" data-k="' + k + '" aria-sort="' + s + '">' + text + "</th>"; };
   $(id).innerHTML = "<thead><tr>" + th(id === "boards" ? "order" : "name", id === "boards" ? "Board" : "Agency") + th("n", "Requests") +
     '<th scope="col" class="bar" aria-sort="none">Answers</th>' + cols.map(function(k){ return th(k, esc(label[k])); }).join("") + "</tr></thead><tbody>" +
     (rows.length ? "" : '<tr><td class="empty" colspan="' + (3 + cols.length) + '">No requests.</td></tr>') +
     rows.map(function(r){ return '<tr' + (r.sel ? ' class="sel"' : '') + '><td><a href="' + esc(linkOf(r)) + '">' + esc(nameOf(r)) + "</a></td><td>" + r.n + '</td><td class="bar">' + stack(r.c, r.n) + "</td>" +
       cols.map(function(k){ return "<td>" + fmt(pct(r.c, k, r.n)) + ' <span class="n">(' + (r.c[k] || 0) + ")</span></td>"; }).join("") + "</tr>"; }).join("") + "</tbody>";
   [].forEach.call($(id).querySelectorAll("th[data-k]"), function(h){ h.addEventListener("click", function(){
-    var k = h.dataset.k; S.sort[id] = [k, S.sort[id][0] === k ? -S.sort[id][1] : (k === "name" || k === "order" ? 1 : -1)]; render(); }); });
+    var k = h.dataset.k, back = document.activeElement === h; S.sort[id] = [k, S.sort[id][0] === k ? -S.sort[id][1] : (k === "name" || k === "order" ? 1 : -1)]; render();
+    if(back) $(id).querySelector('th[data-k="' + k + '"]').focus(); });
+    h.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); h.click(); } }); });
 }
 function render(){
   var Y = D.data[S.year], url = D.yearUrl[S.year], P = picked(), B = P.length > 0;
@@ -246,9 +249,12 @@ function render(){
     P.forEach(function(k){ (Y.byBoard[k] || []).forEach(function(a){ var x = m[a[0]] || (m[a[0]] = [a[0], 0, {}]); x[1] += a[1]; addCounts(x[2], a[2]); }); });
     agencies = Object.keys(m).map(function(k){ return m[k]; }); }
   $("legend").innerHTML = cats().filter(function(k){ return c[k[0]]; }).map(function(k){ return '<span><i style="background:' + k[2] + '"></i>' + esc(k[1]) + "</span>"; }).join("");
-  var parts = cats().filter(function(k){ return c[k[0]]; }).map(function(k){ return esc(k[1].toLowerCase()) + " " + fmt(pct(c, k[0], n)); });
+  var parts = cats().filter(function(k){ return c[k[0]] && k[0] !== "none"; }).map(function(k){ return esc(k[1].toLowerCase()) + " " + fmt(pct(c, k[0], n - (c.none || 0))); });
   $("totals").innerHTML = B && !n ? esc(name) + (P.length > 1 ? " have" : " has") + " no published requests for FY" + S.year + "."
-    : "In FY" + S.year + ", agencies answered <b>" + n.toLocaleString() + "</b> requests" + (B ? " from " + esc(name) : "") + ": " + parts.join(", ") + "." + stack(c, n);
+    // Some requests have no published answer (Bronx CB12's for FY2026, Brooklyn CB16's for FY2025).
+    : (c.none || 0) === n ? "In FY" + S.year + ", " + esc(name) + " made <b>" + n.toLocaleString() + "</b> request" + (n === 1 ? "" : "s") + ". No agency response to " + (n === 1 ? "it" : "them") + " was published."
+    : "In FY" + S.year + ", agencies answered <b>" + (n - (c.none || 0)).toLocaleString() + "</b> requests" + (B ? " from " + esc(name) : "") + ": " + parts.join(", ") + "." +
+      (c.none ? " No response was published to " + (c.none === 1 ? "1 other" : c.none.toLocaleString() + " others") + "." : "") + stack(c, n);
   // Requests the boards made in at least three budget years, with a link to them on the
   // dashboard. FY2021 has only two years to count, and FY2022 three, so "every year since
   // FY2020" starts with FY2023.

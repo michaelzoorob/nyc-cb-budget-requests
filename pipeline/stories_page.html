@@ -104,6 +104,7 @@ footer p{margin:0}
 <label>Year <select id="year"></select></label>
 <label>Area <select id="scope"></select></label>
 </div>
+<p class="sub" id="yearNote" role="status" style="margin:10px 0 0" hidden></p>
 </header>
 <div class="tabs" id="tabs" role="tablist" aria-label="Parts of this page">
 <button type="button" role="tab" id="tb-overview" data-tab="overview" aria-controls="tab-overview" aria-selected="true">Overview</button>
@@ -114,7 +115,7 @@ footer p{margin:0}
 <main>
 <section id="tab-overview" role="tabpanel" aria-labelledby="tb-overview">
 <h2 id="briefHead">Summary</h2>
-<div class="card prose" id="brief"></div>
+<div class="card prose" id="brief"><p class="empty">Loading…</p></div>
 <div class="btns"><button type="button" class="f" id="copyBrief">Copy summary</button></div>
 <h2>What stands out</h2>
 <div class="card"><ul class="leads" id="leads"></ul></div>
@@ -174,6 +175,14 @@ function pl(n, one, many){ return num(n) + " " + (n === 1 ? one : (many || one +
 function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
 function slug(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
 function andList(xs){ return xs.length < 3 ? xs.join(" and ") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]; }
+// For clauses that hold an "and" of their own.
+function clauses(xs){ return xs.length < 2 ? xs.join("") : xs.slice(0, -1).join(", ") + ", and " + xs[xs.length - 1]; }
+// The Register's short agency names, written out for a sentence ("the Department of Housing ...").
+var AGENCY_FULL = {"Housing Preservation & Development": "Department of Housing Preservation and Development", "Dept. of Health & Mental Hygiene": "Department of Health and Mental Hygiene",
+  "Youth & Community Development": "Department of Youth and Community Development", "Small Business Services": "Department of Small Business Services",
+  "Dept. of Consumer & Worker Protection": "Department of Consumer and Worker Protection", "MTA / NYC Transit": "MTA", "Office of Technology & Innovation (DoITT)": "Office of Technology and Innovation",
+  "Economic Development Corporation": "NYC Economic Development Corporation", "Office of Management & Budget": "Office of Management and Budget"};
+function agencyProse(a){ a = AGENCY_FULL[a] || a; return (/^(NYC Health \+ Hospitals|NYC Emergency Management)$/.test(a) ? "" : "the ") + a; }
 function issueName(i){ var n = M.issues[i][0]; return /^other - write in/i.test(n) ? "Other (written in)" : cap(n.toLowerCase()); }
 function issueProse(i){ return issueName(i).toLowerCase(); }
 function topicProse(t){ return T[t][1].replace(/^(\w)/, function(c){ return c.toLowerCase(); }).replace(/\bnycha\b/i, "NYCHA"); }
@@ -224,10 +233,11 @@ function issueAgg(bset, data){
   return {top: top, picks: picks, wrote: wrote};
 }
 function trend(t, bs){
-  // Boards asking each year (or requests, for one board), FY2020 on, up to the selected year.
-  return M.allYears.filter(function(y){ return +y <= +S.year; }).map(function(y){
+  // Boards asking each year (or requests, for one board), FY2020 on, up to the selected year. A
+  // year with no data for any of these boards (Brooklyn CB6 in FY2020) is left out, not counted as 0.
+  return M.allYears.filter(function(y){ return +y <= +S.year && TR[y] && bs.some(function(b){ return TR[y].boards.indexOf(b) >= 0; }); }).map(function(y){
     var d = TR[y], boards = 0, reqs = 0;
-    if(d) bs.forEach(function(b){ var c = (d.n[b] || {})[t] || 0; reqs += c; if(c) boards++; });
+    bs.forEach(function(b){ var c = (d.n[b] || {})[t] || 0; reqs += c; if(c) boards++; });
     return {y: y, boards: boards, reqs: reqs};
   });
 }
@@ -243,7 +253,7 @@ function stack(c, n){
 }
 
 // ---- narrative -------------------------------------------------------------
-function storyLink(kind, id, text){ return '<a class="lk" data-k="' + kind + '" data-id="' + id + '">' + esc(text) + "</a>"; }
+function storyLink(kind, id, text){ return '<a class="lk" href="' + esc(storyHref(kind, id)) + '" data-k="' + kind + '" data-id="' + id + '">' + esc(text) + "</a>"; }
 function capLink(kind, id, text){ return storyLink(kind, id, cap(text)); }
 function shortPct(a, b){ var p = b ? 100 * a / b : 0; return p > 0 && p < 1 ? "<1%" : Math.round(p) + "%"; }
 function ranked(obj){ return Object.keys(obj).map(function(k){ return [+k, obj[k]]; }).sort(function(a, b){ return b[1].length - a[1].length || a[0] - b[0]; }); }
@@ -256,13 +266,18 @@ function brief(){
   if(I.one){
     var n = Y.narr[bs[0]];
     if(n && n.top3.length){
-      var names = n.top3.map(function(x){ return /^other - write in/i.test(M.issues[x.i][0]) ? (x.w ? "an issue it wrote in (" + esc(x.w) + ")" : "an issue it wrote in") : storyLink("i", x.i, issueProse(x.i)); });
-      out.push("In its FY" + S.year + " Statement of Community District Needs, " + esc(I.name) + " named " + andList(names) + " as " + (names.length === 3 ? "its three most pressing issues" : "its most pressing " + (names.length === 1 ? "issue" : "issues")) + ".");
+      var listed = n.top3.filter(function(x){ return !/^other - write in/i.test(M.issues[x.i][0]); }), own = n.top3.filter(function(x){ return listed.indexOf(x) < 0; });
+      var names = listed.map(function(x){ return storyLink("i", x.i, issueProse(x.i)); });
+      if(own.length) names.push((own.length === 1 ? "an issue" : own.length === 2 ? "two issues" : "three issues") + " it wrote in" + (own.some(function(x){ return x.w; }) ? " (" + own.map(function(x){ return esc(x.w); }).filter(Boolean).join("; ") + ")" : ""));
+      out.push("In its FY" + S.year + " Statement of Community District Needs, " + esc(I.name) + " named " + andList(names) + " as " + (n.top3.length === 3 ? "its three most pressing issues" : "its most pressing " + (n.top3.length === 1 ? "issue" : "issues")) + ".");
     }
   } else if(rk.length){
     var top = rk[0][1].length, firsts = rk.filter(function(x){ return x[1].length === top; });
+    var alone = top === 1 && firsts.length > 1;       // no two boards named the same issue
     var cityClause = function(i){ return I.city ? "" : ", vs " + (IC.top[i] || []).length + " of 59 citywide"; };
-    var s = "In their FY" + S.year + " Statements of Community District Needs, " + esc(I.poss) + " most often named " +
+    var s = alone ? "In their FY" + S.year + " Statements of Community District Needs, " + esc(I.poss) + " named no pressing issue in common. They named " +
+      andList(firsts.map(function(x){ return storyLink("i", x[0], issueProse(x[0])); })) + "." :
+      "In their FY" + S.year + " Statements of Community District Needs, " + esc(I.poss) + " most often named " +
       andList(firsts.map(function(x){ return storyLink("i", x[0], issueProse(x[0])); })) + " as one of their three most pressing issues (" +
       top + " of " + bs.length + " boards" + (firsts.length === 1 ? cityClause(firsts[0][0]) : " each") + ").";
     var next = rk.filter(function(x){ return x[1].length < top; }).slice(0, 2);
@@ -282,13 +297,19 @@ function brief(){
         s2 += " " + cap(issueProse(rk[0][0])) + ", the issue they named most often, drew " + pl(k, "request") + " (" + pct(k, A.n) + " of the total).";
     }
     out.push(s2);
-    var a = A.ans, c = C.ans, vs = function(k){ return I.city || Math.abs((a[k] || 0) / A.n - (c[k] || 0) / C.n) < 0.02 ? "" : " (vs " + pct(c[k] || 0, C.n) + " citywide)"; };
-    out.push("Agencies said they support and can accommodate " + pct(a.can || 0, A.n) + " of these requests" + vs("can") +
-      ". They said they support but can’t accommodate " + pct(a.cannot || 0, A.n) + vs("cannot") +
-      ", which usually means the agency likes a request but has no money for it, and that they don’t support " + pct(a.oppose || 0, A.n) + vs("oppose") + "." +
-      ((a.unclear || 0) ? " They said they didn’t understand " + pl(a.unclear, "request") + " (" + pct(a.unclear, A.n) + ")." : ""));
+    // Shares are of the requests with a published answer. Some have none (Bronx CB12's for FY2026).
+    var a = A.ans, c = C.ans, an = A.n - (a.none || 0), cn = C.n - (c.none || 0);
+    var vs = function(k){ return I.city || Math.abs((a[k] || 0) / an - (c[k] || 0) / cn) < 0.02 ? "" : " (vs " + pct(c[k] || 0, cn) + " citywide)"; };
+    if(!an) out.push("No agency responses to " + (I.one ? "its" : "their") + " FY" + S.year + " requests were published.");
+    else {
+      var some = a.none ? " the " + num(an) + " requests with a published response" : " these requests";
+      out.push("Agencies said they support and can accommodate " + (a.can ? pct(a.can, an) : "none") + " of" + some + vs("can") +
+        ". They said they support but can’t accommodate " + (a.cannot ? pct(a.cannot, an) : "none") + vs("cannot") +
+        (a.cannot ? ", which usually means the agency likes a request but has no money for it" : "") + ". They said they don’t support " + (a.oppose ? pct(a.oppose, an) : "any") + vs("oppose") + "." +
+        (a.completed || a.unclear ? " They said " + andList([a.completed ? pct(a.completed, an) + " were already completed" : "", a.unclear ? (a.completed ? "that " : "") + "they didn’t understand " + pl(a.unclear, "request") + " (" + pct(a.unclear, an) + ")" : ""].filter(Boolean)) + "." : ""));
+    }
     var span = +S.year - FIRST + 1;
-    if(A.r3) out.push((I.one ? esc(I.name) + " had" : "The boards had") + " made " + num(A.r3) + " of these requests (" + pct(A.r3, A.n) + ") in at least three budget years" +
+    if(A.r3) out.push((I.one ? esc(I.name) + " had" : "The boards had") + " made " + (A.r3 === A.n ? "all " : "") + num(A.r3) + " of these requests" + (A.r3 === A.n ? "" : " (" + pct(A.r3, A.n) + ")") + " in at least three budget years" +
       (span >= 4 && A.ev ? ", and " + num(A.ev) + " in every year since FY" + FIRST : "") + ".");
   }
   return out;
@@ -302,7 +323,7 @@ function whoSaid(t, kind, bset){
   var top = Object.keys(c).sort(function(a, b){ return c[b] - c[a]; })[0];
   if(top == null || c[top] < 0.7 * n || !Y.agencies[top]) return "";
   var all = 0, same = 0; Y.requests.forEach(function(q){ if(bset[q[0]] && q[6] === +top){ all++; if(q[3] === k) same++; } });
-  return " " + (c[top] === n ? "All" : "Most") + " of those answers came from the " + esc(Y.agencies[top]).replace(/^the /i, "") + ", which gave the same answer to " + num(same) + " of the " + num(all) + " requests it received from these boards (" + pct(same, all) + ").";
+  return " " + (c[top] === n ? "All" : "Most") + " of those answers came from " + esc(agencyProse(Y.agencies[top])) + ", which gave the same answer to " + num(same) + " of the " + num(all) + " requests it received from these boards (" + pct(same, all) + ").";
 }
 function leads(){
   var I = scopeInfo(), bs = scopeBoards(), bset = setOf(bs), A = agg(bset), all = setOf(B.map(function(b, i){ return i; })), C = agg(all);
@@ -386,12 +407,13 @@ function renderTopics(){
   $("topicsNote").textContent = "An AI model (Claude) read each request’s agency, DCP category, title and explanation and assigned it one topic. Click a topic to read its story.";
   $("legend").innerHTML = ["can", "cannot", "completed", "alternative", "unclear", "oppose"].map(function(k){ return '<span><i style="background:' + ANS[k][1] + '"></i>' + esc(ANS[k][0]) + "</span>"; }).join("");
   var rows = Object.keys(A.t).map(function(k){ var t = A.t[k], v = trend(+k, bs); return {id: +k, n: t.n, b: Object.keys(t.boards).length, ans: t.ans, r3: t.r3,
-    can: (t.ans.can || 0) / t.n, cannot: (t.ans.cannot || 0) / t.n, oppose: (t.ans.oppose || 0) / t.n, tr: v, area: T[+k][2]}; });
+    an: t.n - (t.ans.none || 0), tr: v, area: T[+k][2]}; });
+  rows.forEach(function(r){ ["can", "cannot", "oppose"].forEach(function(k){ r[k] = r.an ? (r.ans[k] || 0) / r.an : 0; }); });
   var key = TSORT[0], dir = TSORT[1];
   var order = M.areas.map(function(a){ return a[0]; });
   rows.sort(key === "area" ? function(a, b){ return order.indexOf(a.area) - order.indexOf(b.area) || b.n - a.n; } :
     function(a, b){ return ((a[key] < b[key]) ? -1 : (a[key] > b[key]) ? 1 : 0) * dir || b.n - a.n; });
-  var th = function(k, t, cls){ return '<th data-s="' + k + '"' + (cls ? ' class="' + cls + '"' : "") + ' aria-sort="' + (key === k ? (dir > 0 ? "ascending" : "descending") : "none") + '">' + t + "</th>"; };
+  var th = function(k, t, cls){ return '<th tabindex="0" data-s="' + k + '"' + (cls ? ' class="' + cls + '"' : "") + ' aria-sort="' + (key === k ? (dir > 0 ? "ascending" : "descending") : "none") + '">' + t + "</th>"; };
   var trendHead = (I.one ? "Requests, " : "Boards asking, ") + '<span class="nw">FY' + FIRST + "–" + S.year + "</span>";
   var html = "<thead><tr>" + th("area", "Topic") + th("n", "Requests") + (I.one ? "" : th("b", "Boards")) + '<th class="bar">Answers</th>' + th("can", "Can accommodate", "opt") + th("cannot", "Can’t accommodate", "opt") + th("oppose", "Don’t support", "opt") + th("r3", "3+\u00a0years", "opt") + '<th class="opt tr">' + trendHead + "</th></tr></thead><tbody>";
   var lastArea = null;
@@ -401,12 +423,14 @@ function renderTopics(){
     html += "<tr" + (S.story && S.story.k === "t" && S.story.id === r.id ? ' class="sel"' : "") + "><td>" + storyLink("t", r.id, T[r.id][1]) + "</td><td>" + r.n +
       ' <span class="n">(' + shortPct(r.n, A.n) + (I.city ? "" : "; city " + shortPct(cs * C.n, C.n)) + ")</span></td>" + (I.one ? "" : "<td>" + r.b + ' <span class="n">of ' + bs.length + "</span></td>") +
       '<td class="bar">' + stack(r.ans, r.n) + "</td>" +
-      ["can", "cannot", "oppose"].map(function(k){ return '<td class="opt">' + shortPct(r.ans[k] || 0, r.n) + "</td>"; }).join("") +
+      ["can", "cannot", "oppose"].map(function(k){ return '<td class="opt">' + (r.an ? shortPct(r.ans[k] || 0, r.an) : "–") + "</td>"; }).join("") +
       '<td class="opt">' + shortPct(r.r3, r.n) + '</td><td class="opt">' + spark(sv, r.tr.map(function(x){ return "FY" + x.y + " " + (I.one ? x.reqs : x.boards); }).join(" · ")) + "</td></tr>";
   });
   $("topics").innerHTML = html + "</tbody>";
   [].forEach.call($("topics").querySelectorAll("th[data-s]"), function(h){ h.addEventListener("click", function(){
-    var k = h.dataset.s; TSORT = [k, TSORT[0] === k ? -TSORT[1] : (k === "area" ? 1 : -1)]; renderTopics(); }); });
+    var k = h.dataset.s, back = document.activeElement === h; TSORT = [k, TSORT[0] === k ? -TSORT[1] : (k === "area" ? 1 : -1)]; renderTopics();
+    if(back) $("topics").querySelector('th[data-s="' + k + '"]').focus(); });
+    h.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); h.click(); } }); });
 }
 
 // ---- story -----------------------------------------------------------------
@@ -421,35 +445,36 @@ function reqTable(rs){
   rs = rs.slice().sort(function(a, b){ return b[4] - a[4] || a[0] - b[0]; });
   var url = M.yearUrl[S.year];
   return "<h3>The requests (" + num(rs.length) + ")</h3><div class=\"wrap" + (rs.length > 8 ? " scroll" : "") + "\"><table class=\"reqs\"><thead><tr><th>Board</th><th>Request</th><th>Agency</th><th>Answer</th><th>Years made</th></tr></thead><tbody>" +
-    rs.map(function(q){ var x = q[8].length > 260 ? q[8].slice(0, 258).replace(/\s+\S*$/, "") + "…" : q[8];
-      return "<tr><td>" + esc(B[q[0]].name) + '</td><td class="t"><a class="lk" href="' + esc(url + "?board=" + B[q[0]].code + "&q=" + encodeURIComponent(q[7])) + '" target="_blank" rel="noopener">' + esc(q[7]) + '</a><div class="x">' + esc(x) + "</div></td><td>" +
+    rs.map(function(q){ var ex = q[8] || "", x = ex.length > 260 ? ex.slice(0, 258).replace(/\s+\S*$/, "") + "…" : ex;
+      return "<tr><td>" + esc(B[q[0]].name) + '</td><td class="t"><a class="lk" href="' + esc(url + "?board=" + B[q[0]].code + (q[10] ? "&id=" + q[10] : "&q=" + encodeURIComponent(q[7]))) + '" target="_blank" rel="noopener">' + esc(q[7]) + '</a><div class="x">' + esc(x) + "</div></td><td>" +
         esc(Y.agencies[q[6]] || "") + "</td><td>" + esc(ANS[M.answers[q[3]]][0]) + "</td><td>" + q[4] + "</td></tr>"; }).join("") + "</tbody></table></div>";
 }
 function topicStory(t){
   var I = scopeInfo(), bs = scopeBoards(), bset = setOf(bs), A = agg(bset), C = agg(setOf(B.map(function(b, i){ return i; }))), x = A.t[t];
   var name = topicProse(t), out = [];
-  if(!x){ return {head: T[t][1], text: ["No board here asked about " + esc(name) + " in FY" + S.year + "."], rs: [], quotes: ""}; }
+  if(!x){ return {head: T[t][1] + " · " + I.name + ", FY" + S.year, ts: [t], text: ["No board here asked about " + esc(name) + " in FY" + S.year + "."], rs: [], quotes: ""}; }
   var b = Object.keys(x.boards).length, cs = (C.t[t] || {n: 0}).n;
   var vsCity = pct(x.n, A.n) === pct(cs, C.n) ? "" : ", vs " + pct(cs, C.n) + " citywide";
   if(I.one) out.push("In FY" + S.year + ", " + esc(I.name) + " made " + pl(x.n, "request") + " about " + esc(name) + " (" + pct(x.n, A.n) + " of its requests" + vsCity + ").");
   else out.push("In FY" + S.year + ", " + (b === bs.length ? esc(I.all) : b + " of " + esc(I.poss)) + " made " + pl(x.n, "request") + " about " + esc(name) + " (" + pct(x.n, A.n) + " of their requests" + (I.city ? "" : vsCity) + ").");
   if(!I.one && b > 1){ var bb = Object.keys(x.byBoard).sort(function(p, q){ return x.byBoard[q] - x.byBoard[p]; });
     if(x.byBoard[bb[0]] > x.byBoard[bb[1]]) out[0] += " " + esc(B[bb[0]].name) + " made the most (" + x.byBoard[bb[0]] + ")."; }
-  var a = x.ans, parts = [];
-  if(a.can) parts.push("support and can accommodate " + num(a.can)); if(a.cannot) parts.push("support but can’t accommodate " + num(a.cannot));
-  if(a.oppose) parts.push("don’t support " + num(a.oppose)); if(a.alternative) parts.push("can meet the need another way for " + num(a.alternative));
+  var a = x.ans, an = x.n - (a.none || 0), parts = [], cnt = function(k){ return a[k] === x.n ? (x.n === 1 ? "it" : x.n === 2 ? "both" : "all " + num(x.n)) : num(a[k]); };
+  if(!an) out.push("No agency " + (x.n === 1 ? "response to it was" : "responses to them were") + " published.");
+  if(a.can) parts.push("support and can accommodate " + cnt("can")); if(a.cannot) parts.push(a.cannot === x.n && x.n > 1 ? "support " + cnt("cannot") + " but can’t accommodate them" : "support but can’t accommodate " + cnt("cannot"));
+  if(a.oppose) parts.push("don’t support " + (a.oppose === x.n && x.n > 1 ? "any of them" : cnt("oppose"))); if(a.alternative) parts.push("can meet the need another way for " + cnt("alternative"));
   var s = parts.length ? "Agencies said they " + andList(parts) + "." : "", extra = [];
   if(a.completed) extra.push(num(a.completed) + (a.completed === 1 ? " was" : " were") + " already completed");
   if(a.unclear) extra.push("they didn’t understand " + num(a.unclear));
-  if(extra.length) s += " They also said " + andList(extra) + ".";
+  if(extra.length) s += (s ? " They also said " : "Agencies said ") + andList(extra) + ".";
   if(s) out.push(s.trim());
-  if(x.r3) out.push((I.one ? esc(I.name) + " had" : "The boards had") + " made " + num(x.r3) + " of these requests in at least three budget years" + (x.ev && +S.year - FIRST >= 3 ? ", " + num(x.ev) + " of them in every year since FY" + FIRST : "") + ".");
+  if(x.r3) out.push((I.one ? esc(I.name) + " had" : "The boards had") + " made " + (x.r3 === x.n ? (x.n === 1 ? "this request" : x.n === 2 ? "both of these requests" : "all " + num(x.n) + " of these requests") : num(x.r3) + " of these requests") + " in at least three budget years" + (x.ev && +S.year - FIRST >= 3 ? ", " + (x.ev === x.n ? "" : num(x.ev) + " of them ") + (x.ev === x.n ? "and " : "") + "in every year since FY" + FIRST : "") + ".");
   var v = trend(t, bs);
   if(v.length > 1){
     var f = v[0], z = v[v.length - 1];
-    if(I.one){ var yrs = v.filter(function(y){ return y.reqs; }).length; out.push(esc(I.name) + " made requests about " + esc(name) + " in " + yrs + " of the " + v.length + " budget years since FY" + f.y + "."); }
+    if(I.one){ var yrs = v.filter(function(y){ return y.reqs; }).length; out.push(esc(I.name) + " made requests about " + esc(name) + " in " + (yrs === v.length ? "every budget year" : yrs + " of the " + v.length + " budget years") + (v.length < +S.year - +f.y + 1 ? " with data" : "") + " since FY" + f.y + "."); }
     else if(Math.abs(z.boards - f.boards) >= 2) out.push("The number of " + (I.city ? "boards" : "these boards") + " asking about it went from " + f.boards + " in FY" + f.y + " to " + z.boards + " in FY" + z.y + ".");
-    else out.push("About as many of " + (I.city ? "the city’s boards" : "these boards") + " asked about it in FY" + f.y + " (" + f.boards + ").");
+    else out.push((z.boards === f.boards ? "As" : "About as") + " many of " + (I.city ? "the city’s boards" : "these boards") + " asked about it in FY" + f.y + " (" + f.boards + ").");
   }
   // DCP issues that line up with this topic.
   var IA = issueAgg(bset, Y), picks = [], tops = [];
@@ -457,12 +482,12 @@ function topicStory(t){
   M.issues.forEach(function(p, i){ if(p[1].indexOf(t) >= 0 && IA.top[i]) tops.push([i, IA.top[i]]); });
   var ps = picks.map(function(p){ return pl(p[1].length, "board") + " named " + storyLink("p", p[0], pickName(p[0]).toLowerCase()); });
   if(picks.length) out.push(I.one ? "In its Statement, " + esc(I.name) + " named " + andList(picks.map(function(p){ return storyLink("p", p[0], pickName(p[0]).toLowerCase()); })) + " as its most important issue for " + esc(areaOfPick(picks[0][0]).toLowerCase()) + "."
-    : "In their Statements, " + andList(ps) + " as their most important issue for " + esc(areaOfPick(picks[0][0]).toLowerCase()) + ".");
+    : "In their Statements, " + clauses(ps) + " as " + (ps.length === 1 && picks[0][1].length === 1 ? "its" : "their") + " most important issue for " + esc(areaOfPick(picks[0][0]).toLowerCase()) + ".");
   if(tops.length && !I.one) out.push(tops.map(function(p, j){ return (j ? storyLink : capLink)("i", p[0], issueProse(p[0])) + " was among the three most pressing issues for " + pl(p[1].length, "board"); }).join(". ") + ".");
   // Quotes: the boards' own words on the matching issues.
   var q = "";
-  picks.forEach(function(p){ p[1].forEach(function(b){ var n = Y.narr[b]; n.areas.forEach(function(ar){ if(ar.i.indexOf(p[0]) >= 0 && ar.t.length) q += quoteHtml(b, "Most important issue: " + pickName(p[0]), ar.t, ar.p); }); }); });
-  tops.forEach(function(p){ p[1].forEach(function(b){ Y.narr[b].top3.forEach(function(x){ if(x.i === p[0] && x.t.length) q += quoteHtml(b, "Top three issue: " + issueName(p[0]), x.t, x.p); }); }); });
+  picks.forEach(function(p){ p[1].forEach(function(b){ var n = Y.narr[b]; n.areas.forEach(function(ar){ if(ar.i.indexOf(p[0]) >= 0 && ar.t && ar.t.length) q += quoteHtml(b, "Most important issue: " + pickName(p[0]), ar.t, ar.p); }); }); });
+  tops.forEach(function(p){ p[1].forEach(function(b){ Y.narr[b].top3.forEach(function(x){ if(x.i === p[0] && x.t && x.t.length) q += quoteHtml(b, "Top three issue: " + issueName(p[0]), x.t, x.p); }); }); });
   return {head: T[t][1] + " · " + I.name + ", FY" + S.year, text: out, rs: storyRequests([t], bset), quotes: quotesBlock(q), ts: [t]};
 }
 function issueStory(i){
@@ -479,7 +504,7 @@ function issueStory(i){
       (k ? " Agencies said they support and can accommodate " + num(an.can || 0) + ", support but can’t accommodate " + num(an.cannot || 0) + " and don’t support " + num(an.oppose || 0) + "." : ""));
   }
   var q = "";
-  who.forEach(function(b){ Y.narr[b].top3.forEach(function(x){ if(x.i === i && x.t.length) q += quoteHtml(b, x.w ? "Wrote in: " + x.w : "Top three issue", x.t, x.p); }); });
+  who.forEach(function(b){ Y.narr[b].top3.forEach(function(x){ if(x.i === i && x.t && x.t.length) q += quoteHtml(b, x.w ? "Wrote in: " + x.w : "Top three issue", x.t, x.p); }); });
   return {head: issueName(i) + " · " + I.name + ", FY" + S.year, text: out, rs: storyRequests(ts, bset), quotes: quotesBlock(q), ts: ts};
 }
 function pickStory(p){
@@ -491,7 +516,7 @@ function pickStory(p){
   if(ts.length){ var A = agg(bset), k = 0; ts.forEach(function(t){ k += (A.t[t] || {n: 0}).n; });
     out.push((I.one ? esc(I.name) + " made " : "The boards made ") + pl(k, "budget request") + " about " + andList(ts.map(function(t){ return storyLink("t", t, topicProse(t)); })) + "."); }
   var q = "";
-  who.forEach(function(b){ Y.narr[b].areas.forEach(function(ar){ if(ar.i.indexOf(p) >= 0 && ar.t.length) q += quoteHtml(b, "Most important issue for " + areaOfPick(p).toLowerCase(), ar.t, ar.p); }); });
+  who.forEach(function(b){ Y.narr[b].areas.forEach(function(ar){ if(ar.i.indexOf(p) >= 0 && ar.t && ar.t.length) q += quoteHtml(b, "Most important issue for " + areaOfPick(p).toLowerCase(), ar.t, ar.p); }); });
   return {head: pickName(p) + " · " + I.name + ", FY" + S.year, text: out, rs: storyRequests(ts, bset), quotes: quotesBlock(q), ts: ts};
 }
 function quotesBlock(q){ var n = (q.match(/class="quote"/g) || []).length;
@@ -503,7 +528,8 @@ function renderStory(){
   CUR = st;
   $("story").textContent = st.head;
   $("storyText").innerHTML = st.text.map(function(p){ return "<p>" + p + "</p>"; }).join("");
-  $("quotes").innerHTML = st.quotes;
+  $("quotes").innerHTML = Y.full ? st.quotes : '<p class="empty">' + (TEXTFAIL ? "The boards’ own words could not be loaded. Reload the page to try again." : "Loading the boards’ own words…") + "</p>";
+  $("csv").disabled = !Y.full;
   $("reqWrap").innerHTML = reqTable(st.rs);
 }
 
@@ -512,6 +538,7 @@ function renderSearch(){
   renderNgram();
   // The list for one year follows the first search, with the same matching as the chart.
   var q = S.q.trim(), s0 = parseSeries(q)[0];
+  if(q.length >= 3 && s0 && !(Y && Y.full)){ $("hits").innerHTML = '<p class="empty">' + (TEXTFAIL ? "FY" + S.year + "’s text could not be loaded. Reload the page to try again." : "Loading FY" + S.year + "’s text…") + "</p>"; return; }
   if(q.length < 3 || !s0){ $("hits").innerHTML = q ? '<p class="empty">' + (q.length < 3 ? "Type at least three letters." : "Type a word to look for.") + "</p>" : ""; return; }
   var bs = scopeBoards(), bset = setOf(bs), ex = s0.ex;
   var hl = function(s){ return hlText(s, s0.rx); };
@@ -525,28 +552,56 @@ function renderSearch(){
     n.areas.forEach(function(ar){ push("Most important issue for " + AREA[M.areaDcp[ar.a]].toLowerCase(), ar.t, ar.p); ar.n.forEach(function(nd){ push(nd.h || "Needs", nd.t, nd.p); }); });
     if(!parts.length) return; boards++;
     parts.slice(0, 4).forEach(function(pt){ html += '<div class="quote"><div class="who"><b>' + esc(B[b].name) + "</b> · " + esc(pt[0]) + (pt[2] ? ' · <a href="' + esc(B[b].pdf[S.year]) + '" target="_blank" rel="noopener">Statement, p. ' + pt[2] + "</a>" : "") + "</div>" + pt[1].slice(0, 3).map(function(s){ return "<p>" + hl(s) + "</p>"; }).join("") + "</div>"; });
-    if(parts.length > 4) html += '<p class="empty">' + esc(B[b].name) + " mentions it in " + (parts.length - 4) + " more sections.</p>";
+    if(parts.length > 4) html += '<p class="empty">' + esc(B[b].name) + " mentions it in " + pl(parts.length - 4, "more section") + ".</p>";
   });
   var rs = Y.requests.filter(function(r){ return bset[r[0]] && qEval(ex, r[7] + " " + r[8] + " " + r[9]) >= 0; });
   var rb = {}; rs.forEach(function(r){ rb[r[0]] = 1; });
-  $("hits").innerHTML = "<h3>In FY" + S.year + "</h3>" + '<p class="sub">“' + esc(s0.label) + "” matches what " + pl(boards, "board") + " wrote in their FY" + S.year + " Statements and " + pl(rs.length, "request") + " from " + pl(Object.keys(rb).length, "board") + ".</p>" + html + reqTable(rs);
+  $("hits").innerHTML = "<h3>In FY" + S.year + "</h3>" + '<p class="sub">“' + esc(s0.label) + "” matches what " + pl(boards, "board") + " wrote in " + (boards === 1 ? "its" : "their") + " FY" + S.year + (boards === 1 ? " Statement" : " Statements") + " and " + pl(rs.length, "request") + " from " + pl(Object.keys(rb).length, "board") + ".</p>" + html + reqTable(rs);
 }
 
 // ---- phrase trends (ngram) ---------------------------------------------------
-// ngram.json: S = [board, year bit mask, sentence] (Statement narrative, FY2008 on),
-// R = [board, [year index per request], explanation] (budget requests, FY2020 on).
-var NG = null, NGP = null, NGSRC = "s", NGPICK = null;
+// The text is in stories/search/: index.json (years, and each year's boards, words and requests),
+// one file per board with its Statement sentences ([year bit mask, sentence], FY2008 on), and
+// requests.json ([board, [year index per request], explanation], FY2020 on). Only the files the
+// search needs are loaded: one board's for that board, all 59 for the city.
+var NG = null, NGP = null, NGSRC = "s", NGPICK = null, NGFAIL = "";
 var NGCOL = ["#2563eb", "#dc2626", "#16a34a", "#9333ea", "#ea580c"];
-function loadNgram(){
-  if(!NGP) NGP = fetch("ngram.json").then(function(r){ return r.json(); }).then(function(d){
-    var pos = {}; B.forEach(function(b, i){ pos[b.code] = i; }); d.map = d.boards.map(function(c){ return pos[c]; }); NG = d; return d; });
+function ngIndex(){
+  if(!NGP) NGP = getJSON("search/index.json").then(function(d){
+    var pos = {}; B.forEach(function(b, i){ pos[b.code] = i; }); d.map = d.boards.map(function(c){ return pos[c]; }); d.S = {}; d.R = null; NG = d; return d; },
+    function(e){ NGP = null; throw e; });
   return NGP;
+}
+// The files the current search still needs, as paths; and their loading, a few at a time.
+function ngMissing(){
+  if(!NG) return ["index"];
+  if(NGSRC === "r") return NG.R ? [] : ["requests"];
+  var bset = setOf(scopeBoards());
+  return NG.boards.filter(function(c, k){ return bset[NG.map[k]] && !NG.S[k]; });
+}
+var ngBusy = false;
+function ngLoad(){
+  if(ngBusy) return; ngBusy = true; NGFAIL = "";
+  var done = function(){ ngBusy = false; renderNgram(); };
+  ngIndex().then(function(){
+    var todo = ngMissing(), total = todo.length, left = total;
+    if(!total) return;
+    var one = function(){ var c = todo.shift(); if(!c) return Promise.resolve();
+      return getJSON("search/" + c + ".json").then(function(d){ if(c === "requests") NG.R = d; else NG.S[NG.boards.indexOf(c)] = d;
+        left--; if(total > 5 && left) $("ngChart").innerHTML = '<p class="empty">Loading twenty years of Statements… ' + (total - left) + " of " + total + " boards</p>"; return one(); }); };
+    return Promise.all([one(), one(), one(), one(), one(), one(), one(), one()]);
+  }).then(done, function(){ NGFAIL = "The text to search could not be loaded."; done(); });
+}
+// Each entry as [board, years (mask or list), text], for the boards on screen.
+function ngEach(bset, f){
+  if(NGSRC === "r"){ NG.R.forEach(function(e){ if(bset[NG.map[e[0]]]) f(e); }); return; }
+  NG.boards.forEach(function(c, k){ if(bset[NG.map[k]] && NG.S[k]) NG.S[k].forEach(function(e){ f([k, e[0], e[1]]); }); });
 }
 function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
 function termRx(t){
   t = t.trim(); var star = /\*$/.test(t), toks = t.replace(/\*+$/, "").toLowerCase().split(/[\s\-]+/).filter(Boolean);
   if(!toks.length || toks.join("").length < 2) return null;
-  return new RegExp("\\b" + toks.map(escRe).join("[\\s\\-]*") + (star ? "\\w*" : "(?:e?s)?\\b"), "gi");
+  return new RegExp("\\b" + toks.map(function(x){ return escRe(x).replace(/['’‘]/g, "['’‘]"); }).join("[\\s\\-]*") + (star ? "\\w*" : "(?:e?s)?\\b"), "gi");
 }
 // Each search is a small boolean expression over phrases. | (also + or OR) means either, & (also AND)
 // means both in the same sentence or request, - (also NOT) before a phrase leaves it out, and
@@ -636,8 +691,7 @@ function ngCompute(series){
     : Object.keys(NG.nreq[i]).filter(function(b){ return bset[NG.map[b]]; }).length; });
   var denW = years.map(function(y, i){ var w = 0; Object.keys(NG.words[i] || {}).forEach(function(b){ if(bset[NG.map[b]]) w += NG.words[i][b]; }); return w; });
   var denR = years.map(function(y, i){ var n = 0; Object.keys(NG.nreq[i] || {}).forEach(function(b){ if(bset[NG.map[b]]) n += NG.nreq[i][b]; }); return n; });
-  (NGSRC === "s" ? NG.S : NG.R).forEach(function(e){
-    if(!bset[NG.map[e[0]]]) return;
+  ngEach(bset, function(e){
     series.forEach(function(s, k){
       var n = qEval(s.ex, e[2]); if(n < 0) return;
       if(NGSRC === "s"){ for(var i = 0; i < years.length; i++) if(e[1] >> i & 1){ res[k].boards[i][e[0]] = 1; res[k].count[i] += n; } }
@@ -715,8 +769,7 @@ function drawNgram(series, C){
 function ngYear(series, C){
   if(NGPICK == null){ $("ngYear").innerHTML = ""; return; }
   var i = NGPICK, y = C.years[i], bset = setOf(scopeBoards()), rows = [];
-  (NGSRC === "s" ? NG.S : NG.R).forEach(function(e){
-    if(!bset[NG.map[e[0]]]) return;
+  ngEach(bset, function(e){
     if(NGSRC === "s" ? !(e[1] >> i & 1) : e[1].indexOf(i) < 0) return;
     var k = -1; series.forEach(function(s, j){ if(k < 0 && qEval(s.ex, e[2]) >= 0) k = j; }); if(k >= 0) rows.push([e[0], e[2], k]);
   });
@@ -736,15 +789,24 @@ function ngYear(series, C){
   }
   $("ngYear").innerHTML = html;
 }
+// A search over the whole city reads some 117,000 sentences, so its counts are kept until the
+// search, source or area changes (a new measure, year or window width only redraws them).
+var ngDone = {key: "", C: null};
 function renderNgram(){
   var series = parseSeries(S.q);
   if(!series.length || S.q.trim().length < 3){ $("ng").hidden = true; $("ngYear").innerHTML = ""; return; }
   $("ng").hidden = false;
-  if(!NG){ $("ngChart").innerHTML = '<p class="empty">Loading twenty years of Statements…</p>'; loadNgram().then(renderNgram); return; }
+  if(ngMissing().length){
+    $("ngLegend").innerHTML = ""; $("ngNote").textContent = ""; $("ngYear").innerHTML = "";
+    $("ngChart").innerHTML = '<p class="empty">' + (NGFAIL ? esc(NGFAIL) + ' <button type="button" class="f" id="ngRetry">Try again</button>' : NGSRC === "r" ? "Loading the budget requests…" : "Loading twenty years of Statements…") + "</p>";
+    if(NGFAIL) $("ngRetry").addEventListener("click", function(){ NGFAIL = ""; renderNgram(); }); else ngLoad();
+    return; }
   var ms = measures(), cur = $("ngMeasure").value;
   $("ngMeasure").innerHTML = ms.map(function(x){ return '<option value="' + x[0] + '">' + x[1] + "</option>"; }).join("");
   $("ngMeasure").value = ms.some(function(x){ return x[0] === cur; }) ? cur : (scopeInfo().one ? "count" : ms[0][0]);
-  var C = ngCompute(series);
+  var key = [NGSRC, S.scope, S.q.trim()].join("\n");
+  if(ngDone.key !== key) ngDone = {key: key, C: ngCompute(series)};
+  var C = ngDone.C;
   if(NGPICK != null && NGPICK >= C.years.length) NGPICK = null;
   drawNgram(series, C); ngYear(series, C);
 }
@@ -759,20 +821,29 @@ function copy(text, btn){
 }
 var SOURCE = "Source: NYC community boards’ budget requests and agency responses (DCP’s Statements of Community District Needs and the Register of Community Board Budget Requests).";
 function csv(rs){
-  var q = function(s){ s = String(s == null ? "" : s); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  var q = function(s){ s = String(s == null ? "" : s); if(/^[=+\-@]/.test(s)) s = "'" + s;   // keep spreadsheets from reading text as a formula
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   var lines = [["Fiscal year", "Board", "Topic", "Agency", "Type", "Title", "Explanation", "Agency response", "Answer", "Years requested"].join(",")];
   rs.forEach(function(r){ lines.push([S.year, B[r[0]].name, T[r[1]][1], Y.agencies[r[6]] || "", r[2] ? "Capital" : "Expense", r[7], r[8], r[9], ANS[M.answers[r[3]]][0], r[4]].map(q).join(",")); });
-  var blob = new Blob([lines.join("\n")], {type: "text/csv"}), a = document.createElement("a");
+  var blob = new Blob(["\ufeff" + lines.join("\r\n")], {type: "text/csv;charset=utf-8"}), a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = "cb-requests-" + slug($("story").textContent) + ".csv"; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
 }
 
 // ---- state, URL, events ------------------------------------------------------
-function storyParam(){ if(!S.story) return null; var s = S.story;
-  return s.k === "t" ? ["topic", T[s.id][0]] : s.k === "i" ? ["issue", slug(M.issues[s.id][0])] : ["pick", slug(M.picks[s.id][1])]; }
-function writeURL(){
+// "Other - Write In" is a pick in all seven policy areas, so a name that repeats carries its area.
+var PICKSLUG = (function(){ var n = {}; M.picks.forEach(function(p){ var x = slug(p[1]); n[x] = (n[x] || 0) + 1; });
+  return M.picks.map(function(p){ var x = slug(p[1]); return n[x] > 1 ? M.areaDcp[p[0]] + "-" + x : x; }); })();
+function paramOf(s){ return s.k === "t" ? ["topic", T[s.id][0]] : s.k === "i" ? ["issue", slug(M.issues[s.id][0])] : ["pick", PICKSLUG[s.id]]; }
+function storyParam(){ return S.story ? paramOf(S.story) : null; }
+function baseParams(){
   var p = new URLSearchParams();
   if(S.year !== M.latest) p.set("year", S.year);
   if(S.scope !== "all"){ var m = S.scope.split(":"); p.set("area", m[0] === "b" ? m[1].toLowerCase() : m[0] === "cd" ? "cd" + m[1] : m[1]); }
+  return p;
+}
+function storyHref(kind, id){ var p = baseParams(), x = paramOf({k: kind, id: id}); p.set("tab", kind === "t" ? "topics" : "issues"); p.set(x[0], x[1]); return "?" + p.toString(); }
+function writeURL(){
+  var p = baseParams();
   var base = p.toString();
   [].forEach.call(document.querySelectorAll("a[data-tab-link]"), function(a){ var u = new URLSearchParams(base); u.set("tab", a.dataset.tabLink); a.href = "?" + u.toString(); });
   if(S.tab !== "overview") p.set("tab", S.tab);
@@ -783,6 +854,8 @@ function writeURL(){
 function readURL(){
   var p = new URLSearchParams(location.search), a = (p.get("area") || "").trim();
   if(p.get("year") && M.years.indexOf(p.get("year")) >= 0) S.year = p.get("year");
+  else if(M.allYears.indexOf(p.get("year")) >= 0){ $("yearNote").hidden = false;
+    $("yearNote").textContent = "This page starts with FY" + M.years[M.years.length - 1] + ", the first Statements it can read section by section, so it shows FY" + S.year + " instead of FY" + p.get("year") + ". Search over time goes back to FY2008."; }
   if(a){ var A = a.toUpperCase();
     if(M.boros.some(function(b){ return b[0] === A; })) S.scope = "b:" + A;
     else if(/^CD\d+$/.test(A) && M.cds[A.slice(2)]) S.scope = "cd:" + A.slice(2);
@@ -790,7 +863,7 @@ function readURL(){
   var t = p.get("topic"), i = p.get("issue"), k = p.get("pick");
   if(t) T.forEach(function(x, j){ if(x[0] === t) S.story = {k: "t", id: j}; });
   if(i) M.issues.forEach(function(x, j){ if(slug(x[0]) === i) S.story = {k: "i", id: j}; });
-  if(k) M.picks.forEach(function(x, j){ if(slug(x[1]) === k) S.story = {k: "p", id: j}; });
+  if(k) M.picks.forEach(function(x, j){ if(PICKSLUG[j] === k || slug(x[1]) === k) S.story = {k: "p", id: j}; });
   S.q = p.get("q") || "";
   var tb = p.get("tab");
   S.tab = TABS.indexOf(tb) >= 0 ? tb : S.q ? "search" : (i || k) ? "issues" : t ? "topics" : "overview";
@@ -810,18 +883,38 @@ function render(){
   $("planLink").href = "/plan/" + (one ? "?board=" + one : "");
   writeURL();
 }
+// Vercel serves this page at /stories as well as /stories/, where a relative path would miss.
+var ROOT = location.pathname.replace(/\/(index\.html)?$/, "") + "/";
+function getJSON(name){ return fetch(ROOT + name).then(function(r){ if(!r.ok) throw new Error(name + ": " + r.status); return r.json(); }); }
+// fy<YEAR>.json holds the numbers, titles and picks that the overview needs. The boards' own words
+// and the requests' full text (fy<YEAR>-text.json, twenty times the size) follow once it shows.
+var LOADS = {}, TEXTS = {}, TEXTFAIL = false;
 function load(fy){
-  if(CACHE[fy]) return Promise.resolve(CACHE[fy]);
-  return fetch("fy" + fy + ".json").then(function(r){ return r.json(); }).then(function(d){ CACHE[fy] = d; return d; });
+  if(!LOADS[fy]) LOADS[fy] = getJSON("fy" + fy + ".json").then(function(d){ d.fy = fy; CACHE[fy] = d; return d; }, function(e){ delete LOADS[fy]; throw e; });
+  return LOADS[fy];
+}
+function loadText(fy){
+  if(!TEXTS[fy]) TEXTS[fy] = Promise.all([load(fy), getJSON("fy" + fy + "-text.json")]).then(function(r){ var d = r[0], t = r[1];
+    d.requests.forEach(function(q, i){ q[8] = t.requests[i][0]; q[9] = t.requests[i][1]; q[10] = t.requests[i][2]; }); d.narr = t.narr; d.full = true; return d; },
+    function(e){ delete TEXTS[fy]; throw e; });
+  return TEXTS[fy];
 }
 function go(){
-  var prev = String(+S.year - 1);
-  Promise.all([load(S.year), M.years.indexOf(prev) >= 0 ? load(prev) : Promise.resolve(null)]).then(function(r){ Y = r[0]; render(); });
+  var fy = S.year, prev = String(+fy - 1), now = function(){ return S.year === fy; };   // a year picked since then wins
+  TEXTFAIL = false;
+  Promise.all([load(fy), TR ? null : getJSON("trends.json").then(function(d){ TR = d; })]).then(function(){
+    if(!now()) return;
+    Y = CACHE[fy]; render();
+    loadText(fy).then(function(){ if(now()){ renderStory(); if(S.tab === "search") renderSearch(); } }, function(){ if(now()){ TEXTFAIL = true; renderStory(); if(S.tab === "search") renderSearch(); } });
+    if(M.years.indexOf(prev) >= 0 && !CACHE[prev]) load(prev).then(function(){ if(now()){ renderIssues(); renderStory(); } }, function(){});
+  }).catch(function(e){ if(!now()) return;
+    $("brief").innerHTML = '<p>This page’s data could not be loaded (' + esc(e.message) + '). <button type="button" class="f" id="retry">Try again</button></p>';
+    $("retry").addEventListener("click", go); });
 }
 document.addEventListener("click", function(e){
   var tl = e.target.closest && e.target.closest("a[data-tab-link]");
   if(tl){ e.preventDefault(); setTab(tl.dataset.tabLink); toTabs(); return; }
-  var a = e.target.closest && e.target.closest("a.lk[data-k]"); if(!a) return;
+  var a = e.target.closest && e.target.closest("a.lk[data-k]"); if(!a || e.ctrlKey || e.metaKey || e.shiftKey || !Y) return;
   e.preventDefault(); if(S.story) LAST[storyTab()] = S.story; S.story = {k: a.dataset.k, id: +a.dataset.id}; S.tab = storyTab(); render(); $("story").scrollIntoView({behavior: "smooth", block: "start"});
 });
 // ---- tabs ---------------------------------------------------------------------
@@ -849,8 +942,8 @@ function showTab(){
 }
 function setTab(t, focus){
   if(TABS.indexOf(t) < 0) return;
-  S.tab = t; if(syncStory()){ renderIssues(); renderTopics(); renderStory(); }
-  showTab(); if(t === "search" && Y) renderSearch(); writeURL();
+  S.tab = t; if(Y && syncStory()){ renderIssues(); renderTopics(); renderStory(); }
+  showTab(); if(t === "search") renderSearch(); writeURL();
   if(focus) $("tb-" + t).focus();
 }
 // After a switch, start the new tab at its top when the page was scrolled past the header.
@@ -888,6 +981,6 @@ $("foot").innerHTML = "<p>Issues and quotes come from each board’s Statement o
   "A second model labeled a random sample of 200 requests without seeing those topics and chose the same topic for most of them (94%), so topics are approximate. " +
   "One board can file many requests on one topic, so the trends count boards asking as well as requests. A council district here includes every board with at least a tenth of its area in the district.</p>";
 readURL(); showTab(); $("year").value = S.year; $("scope").value = S.scope; $("q").value = S.q;
-fetch("trends.json").then(function(r){ return r.json(); }).then(function(d){ TR = d; go(); });
+go();
 </script>
 </body></html>

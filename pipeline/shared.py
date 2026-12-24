@@ -60,6 +60,19 @@ def area_names(rows):
         out[f"{BORO_ABBR[r['borocode']]}CB{int(r['cdta2020'][2:])}"] = ", ".join(p.replace("\0", "-") for p in name.split("-"))
     return out
 
+
+def statement_issues(narratives, code):
+    """The issues a board named most pressing in its latest parsed Statement (narratives.json),
+    as DCP prints them or as the board wrote them in: "QCB2" -> ["Affordable Housing", ...]."""
+    boro, num = re.fullmatch(r"([A-Z]+)CB(\d+)", code).groups()
+    pdf = f"{ {'M': 'MN', 'BX': 'BX', 'BK': 'BK', 'Q': 'QN', 'SI': 'SI'}[boro]}{int(num):02d}"
+    years = sorted((k for k in narratives if k.endswith("_" + pdf) and narratives[k]["top3"]), reverse=True)
+    if not years:
+        return []
+    return [x.get("write_in") or "Other" if x["issue"].lower().startswith("other - write in") else x["issue"]
+            for x in narratives[years[0]]["top3"]]
+
+
 AGENCY = {
     "DCP": "Department of City Planning", "DOT": "Department of Transportation",
     "DCAS": "Department of Citywide Administrative Services",
