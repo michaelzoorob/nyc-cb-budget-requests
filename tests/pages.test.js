@@ -92,6 +92,20 @@ test('the CSV holds the filtered rows in order', async t => {
   assert.match(text, /^\ufeffPriority,Type,Board,Agency,Title,/);
 });
 
+test('OMB’s answers: the Adopted one, and the Executive one where it differed', async t => {
+  const p = await open(t, '/dashboard/?c_ombresponse=adopted+budget%3A'), n = parseInt(await count(p));
+  assert.ok(n > 200 && n < 400);
+  const cells = await p.$$eval('tbody tr', trs => trs.slice(0, 40).map(tr => [...tr.querySelectorAll('.omb-p')].map(x => [x.querySelector('.omb-b').textContent, x.lastChild.textContent.trim()])));
+  for (const c of cells) { assert.deepEqual(c.map(x => x[0]), ['Adopted Budget', 'Executive Budget']); assert.ok(c[0][1] && c[1][1] && c[0][1] !== c[1][1]); }
+  const [d] = await Promise.all([p.waitForEvent('download'), p.click('#dlBtn')]), text = fs.readFileSync(await d.path(), 'utf8');
+  assert.match(text.split('\r\n')[0], /,Agency Response,OMB Executive Response,OMB Adopted Response,Agency Stance,/);
+  assert.ok(text.includes(cells[0][0][1].slice(0, 40)) && text.includes(cells[0][1][1].slice(0, 40)));
+  // Links from before the Adopted answers were added.
+  const old = await open(t, '/dashboard/?board=QCB2&c_ombexecutiveresponse=elected+officials&sort=ombexecutiveresponse.asc');
+  assert.ok(parseInt(await count(old)) > 0 && parseInt(await count(old)) < 65);
+  assert.match(old.url(), /c_ombresponse=elected\+officials/); assert.match(old.url(), /sort=ombresponse\.asc/);
+});
+
 test('column menus work from the keyboard', async t => {
   const p = await open(t, '/dashboard/?board=QCB2'), f = p.locator('th', { hasText: 'Agency' }).first().locator('.th-funnel');
   await f.focus(); await p.keyboard.press('Enter'); assert.ok(await p.evaluate(() => !!document.activeElement.closest('.colmenu')));
@@ -115,12 +129,26 @@ test('Sabba Park: the letters a board would send', async t => {
   assert.match(council.to, /Council Member .+, District 26/);
   assert.equal(council.body.split('\n\n').slice(1, 5).join('\n\n'),
     'On behalf of Queens Community Board 2, I am writing to ask for your support in funding one of our FY2027 budget requests. We asked the Department of Parks & Recreation to install proper fencing at Sabba Park, which now has only traffic barriers and chicken wire, to protect children, pets and seniors from the roadway.\n\n' +
-    'The agency said it supports the request but doesn’t have capital funding for the project and suggested we ask our elected officials for capital funding. In the Executive Budget, OMB said the agency recommends funding it but that funds are uncertain.\n\n' +
+    'The agency said it supports the request but doesn’t have capital funding for the project and suggested we ask our elected officials for capital funding. In the Adopted Budget, OMB said the agency recommends funding it but that funds are uncertain.\n\n' +
     'We ask that you advocate for funding this project in the next fiscal year’s capital budget. Please let us know if we can be helpful.\n\n' +
     'Thank you for your support.');
   assert.match(bp.body, /We ask that the Borough President advocate for funding this project/);
   await p.check('#fuDisc');
   assert.match((await letters(p))[0].body, /We’d also be grateful for your consideration of discretionary funds for it\. Please let us know/);
+});
+
+test('letters go to the office that handles the board’s request', async t => {
+  const p = await open(t, '/dashboard/'), to = await p.evaluate(() => {
+    window.dispatchEvent(new Event('beforeprint')); const out = {};
+    for (const tr of document.querySelectorAll('tbody tr')) { const td = l => (tr.querySelector('td[data-th="' + l + '"]') || {}).textContent || '';
+      const ag = td('Agency').trim(), key = { 'School Construction Authority': td('Board').trim(), 'Department of Cultural Affairs': td('Type').trim() }[ag] || (/^Department of Parks/.test(ag) ? 'Parks' : '');
+      if (!key || out[ag + key] || !/^Contact agency|^Track/.test(td('Follow-up').trim()) || tr.querySelector('.fu-dest')) continue;
+      tr.querySelector('.fu-btn').click(); out[ag + key] = document.querySelector('#fuLetters .fu-to').textContent; document.querySelector('.fu-x').click(); }
+    return out; });
+  assert.match(to['Department of Parks & RecreationParks'], /Community board budget contact/);
+  assert.match(to['Department of Cultural AffairsCapital'], /capital requests/); assert.match(to['Department of Cultural AffairsExpense'], /expense requests/);
+  const sca = Object.entries(to).filter(([k]) => /^School.*(MCB|BXCB|QCB|SICB)/.test(k));
+  assert.ok(sca.length > 5); for (const [k, v] of sca) assert.match(v, /Community Engagement Liaison/, k);
 });
 
 test('no letter carries the City’s bookkeeping, a cost question or a broken sentence', async t => {
@@ -149,7 +177,7 @@ test('no letter in any year repeats a code from a request or an answer', async t
       const rows = window.cbTable.rows.filter(x => CODE.test(window.cbTable.value(x, 'Title') + window.cbTable.value(x, 'Explanation') + window.cbTable.value(x, 'Agency Response'))).map(x => x.d.id);
       const want = new Set(rows);
       document.querySelectorAll('tbody tr').forEach(tr => { const row = window.cbTable.rowOf(tr), b = tr.querySelector('.fu-btn'); if (!b || !row || !want.has(row.d.id)) return;
-        n++; b.click(); document.querySelectorAll('#fuLetters .fu-letter').forEach(w => { const x = w.querySelector('.fu-subj').value + ' ' + w.querySelector('.fu-body').value.replace(/to tracking 212202003C/, '');
+        n++; b.click(); document.querySelectorAll('#fuLetters .fu-letter').forEach(w => { const x = w.querySelector('.fu-subj').value + ' ' + w.querySelector('.fu-body').value;
           const m = CODE.exec(x); if (m) out.push(x.slice(Math.max(0, m.index - 60), m.index + 30)); }); document.querySelector('.fu-x').click(); });
       return { n, out }; });
     assert.ok(r.n > 0, y); assert.deepEqual(r.out, [], y); }

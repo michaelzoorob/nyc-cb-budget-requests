@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PIPELINE = os.path.join(ROOT, "pipeline")
 sys.path.insert(0, PIPELINE)
 from page_data import page_path, rows_from_page  # noqa: E402
-from shared import LATEST, NO_REQUESTS, YEARS  # noqa: E402
+from shared import LATEST, NO_REQUESTS, YEARS, load_form_committees, omb_latest, omb_shown  # noqa: E402
 from topics import TOPICS  # noqa: E402
 
 BOARD = re.compile(r"(M|BX|BK|Q|SI)CB\d+")
@@ -97,6 +97,42 @@ class Data(unittest.TestCase):
         self.assertTrue((d["Letter Request"] != "").all())
         self.assertTrue((d["Letter Response"] != "").all())
 
+    def test_omb_answers(self):
+        """Which of OMB's two answers a page shows, and that every year has the second one."""
+        same = "OMB supports the agency's position as follows: Further study is needed."
+        for e, a, want in (("Funds are uncertain.", "", ""), (same, "Further study is needed.", "a"),
+                           ("In the Executive Budget.", "In the Adopted Budget.", "a"), ("", "Funded.", "a"),
+                           ("Funds are uncertain.", "This request has already been funded.", "b"),
+                           ("Funds are uncertain.", "For more information, please contact the agency.", "e")):
+            self.assertEqual(omb_shown(e, a), want, (e, a))
+        self.assertEqual(omb_latest("Funds are uncertain.", "Funded."), "Funded.")
+        self.assertEqual(omb_latest("Funds are uncertain.", "For more information, please contact the agency."),
+                         "Funds are uncertain.")
+        for fy in YEARS:
+            d = rows_from_page(page_path(fy))
+            answered = d["OMB Executive Response"] != ""
+            self.assertGreater((d["OMB Adopted Response"][answered] != "").mean(), 0.97, fy)
+
+    def test_followup_labels(self):
+        """Every request has a next step, and the page's is the one its label gives."""
+        from shared import add_followup
+        for fy in YEARS:
+            with self.subTest(fy=fy):
+                d = rows_from_page(page_path(fy))
+                self.assertTrue((d["Follow-up"] != "").all())
+                new, unlabeled = add_followup(d)
+                self.assertLess(unlabeled, 0.02 * len(d))       # a page's text has lost some control characters
+                known = new["Follow-up Why"] != "No response published."
+                self.assertGreater((new["Follow-up"] == d["Follow-up"])[known].mean(), 0.98)
+
+    def test_form_committees(self):
+        form = load_form_committees(LATEST)
+        d = rows_from_page(page_path(LATEST))
+        d = d[d["Board"] == "QCB2"]
+        self.assertEqual(set(form), set(d["Label ID"]))
+        for i, c in zip(d["Label ID"], d["Committees"]):
+            self.assertEqual(c.split("|"), form[i])
+
     def test_topic_labels(self):
         known, labels = {t[0] for t in TOPICS}, {r["id"]: r["topic"] for r in table("topic_labels.csv")}
         self.assertLessEqual(set(labels.values()), known)
@@ -119,6 +155,7 @@ class Data(unittest.TestCase):
                     if r["email"]:
                         self.assertRegex(r["email"], r"^[\w.+-]+@[\w-]+(\.[\w-]+)+$")
                     self.assertTrue(r["source_url"].startswith("http"))
+                    self.assertIn(r.get("requests", ""), ("", "Capital", "Expense"))
                     self.assertIn(r["borough"], ("", "Manhattan", "Bronx", "Brooklyn", "Queens", "Staten Island"))
                     for b in filter(None, r.get("boards", "").split("|")):
                         self.assertRegex(b, BOARD)

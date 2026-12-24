@@ -1,6 +1,6 @@
 # Committee labels
 
-The dashboard assigns every budget request to one of Queens CB2's seven committees. CB2's own FY2027 requests take their committee from CB2's committee form. Every other request, in every fiscal year, takes it from `pipeline/committee_labels.csv`, which this folder produces.
+The dashboard assigns every budget request to one of Queens CB2's seven committees. CB2's own FY2027 requests take their committee from CB2's committee form, through `pipeline/form_committees.csv` (`from_form.py` writes it without the members' names). Every other request, in every fiscal year, takes it from `pipeline/committee_labels.csv`, which this folder produces.
 
 ## The old rule
 

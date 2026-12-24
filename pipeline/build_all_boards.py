@@ -27,17 +27,15 @@ import pandas as pd
 
 import difflib
 
-from build_register_year import BOARD_ORDER, build as build_from_register, fetch_register, has_location_fields
+from build_register_year import BOARD_ORDER, build as build_from_register, fetch_register, complete
 from parse_request_table import parse as parse_request_table, parse_five_column
 from shared import (AGENCY, BORO_ABBR, COLS, LATEST, PDF_YEARS, PUBLICATIONS, add_followup, infer_committees, load_labels,
-                    norm, request_id, stance)
+                    norm, request_id, rounds, stance)
 
 PREFIX = {1: "MN", 2: "BX", 3: "BK", 4: "QN", 5: "SI"}
 MAXCB = {1: 12, 2: 12, 3: 18, 4: 14, 5: 3}            # 59 boards total
 BASE = "https://raw.githubusercontent.com/NYCPlanning/labs-cd-needs-statements/master"
 HERE = os.path.dirname(os.path.abspath(__file__))   # sibling pipeline scripts
-FORM = "Submitting Budget Requests to Budget Committee (Responses) - Form Responses 1.csv"
-FORM_YEAR = "2027"                                  # the year CB2's committee form covers
 
 FY = sys.argv[sys.argv.index("--fy") + 1] if "--fy" in sys.argv else LATEST
 # --reuse-parsed skips the download + PDF parse and rebuilds from the parsed CSVs
@@ -141,7 +139,8 @@ def rows_from_table(table, board):
         rid = request_id(board, t["title"], t["explanation"])
         out.append({"Priority": t["priority"], "Type": t["section"], "Board": board, "Agency": agency,
                     "Title": t["title"], "Explanation": t["explanation"], "Agency Response": "",
-                    "OMB Executive Response": "", "Agency Stance (MZ added)": stance(""),
+                    "OMB Executive Response": "", "OMB Adopted Response": "",
+                    "Agency Stance (MZ added)": stance(""),
                     "Committees": "|".join(labels.get(rid) or infer_committees(t["title"], t["explanation"], t["agency"])),
                     "Label ID": rid, "Tracking Code": "",
                     "Location": " ".join(t.get("location", "").split())})   # the five-column table's own
@@ -151,9 +150,10 @@ def rows_from_table(table, board):
     return df.sort_values(["_t", "_p"]).drop(columns=["_t", "_p"]).reset_index(drop=True)
 
 
-# An extract saved before the Register's site fields were fetched is downloaded again.
-if not os.path.exists(REGISTER) or not has_location_fields(REGISTER):
-    sys.stderr.write(f"Downloading the FY{FY} Register ({' + '.join(PUBLICATIONS[FY])})...\n")
+# An extract saved before the Register's site fields or its Adopted round were fetched is
+# downloaded again.
+if not os.path.exists(REGISTER) or not complete(FY, REGISTER):
+    sys.stderr.write(f"Downloading the FY{FY} Register ({' + '.join(rounds(FY))})...\n")
     fetch_register(FY, REGISTER)
 
 tasks = [(b, cb) for b in PREFIX for cb in range(1, MAXCB[b] + 1)]
@@ -216,8 +216,6 @@ for boro, cb, code, st, n in ok:
     out = f"out_FY{FY}_{code}.csv"
     args = ["python3", os.path.join(HERE, "build_statement_sheet.py"), str(boro), f"{cb:02d}",
             f"parsed_FY{FY}_{code}.csv", REGISTER, out]
-    if code == "QN02" and FY == FORM_YEAR and os.path.exists(FORM):
-        args.append(FORM)
     if os.path.exists(out):                # never read an earlier run's sheet
         os.remove(out)
     r = subprocess.run(args, capture_output=True, text=True, env=env)

@@ -1,16 +1,22 @@
 id,kind,text,labeler
 009346a88866,omb,said the Community Boards' Fiscal Year 2020 budget has increased since Fiscal Year 2019,claude-sonnet
+05d19ac13b3b,omb,said the project is included as a line item for FY2025,hand-written
 07cb522b808c,omb,said we should contact the Department of Transportation and the Department of Parks and Recreation for assistance,claude-sonnet
 089d7a45c3c5,omb,said the Borough President has proposed funding the project in FY2022 from Section 211 funds,claude-sonnet
 0926d50384bb,omb,said we should contact the relevant non-profit or social services contractors,claude-sonnet
+09cf36b3b405,omb,said Citywide funding for the program will increase in FY2025 and that groups can apply through the agency's application process,hand-written
 0a0178f80d0b,omb,"said each Community Board's budget is $257,507 as of FY2024",claude-sonnet
 13ee27453a83,omb,said capital funding was added to support homeownership programs as part of City of Yes negotiations and that it supports the agency's position,claude-sonnet
+17679fc5a0dc,omb,"said Citywide personnel, program and equipment funds will decrease in FY2021",hand-written
 18cebc32516b,omb,said work on the project or program was completed in FY2019,claude-sonnet
 19a4e831af51,omb,said our community board is located in sub-districts without an identified need for seats,claude-sonnet
+1c550557b923,omb,said the Long Island Expressway is the responsibility of the New York State Department of Transportation,hand-written
 219827c62486,omb,said the agency works with NYPD to evaluate locations for security infrastructure,claude-sonnet
+23115cc3003b,omb,said it includes capital funding for facility renovations,hand-written
 23b597e0521f,omb,said the project was funded in a prior fiscal year,claude-sonnet
 25670283e3d5,omb,said work on the project or program was completed in FY2021,claude-sonnet
 2d2615008658,omb,"said it includes capital funding for parks, playgrounds, recreation centers and comfort stations citywide and that agencies will schedule specific allocations for FY2023 after adoption",claude-sonnet
+31a2f9dd802d,omb,said capital funding was provided to carry out this request,hand-written
 31da51d2e612,omb,said it includes baseline funding for inspecting and cleaning catch basins citywide and that the agency will decide on additional priorities for catch basins as more issues are identified,claude-sonnet
 32dc0e49dffa,omb,"said Citywide personnel, program and equipment funds will be decreased in FY2021 and that agencies will schedule specific allocations after adoption",claude-sonnet
 33ddff223aff,omb,said the request should be supported in the agency's capital budget,claude-sonnet
@@ -18,27 +24,37 @@ id,kind,text,labeler
 376ce0bde183,omb,said the project is funded within the agency's lump sum for FY2022 and that we should check the Commitment Plan,claude-sonnet
 3a29333ad8af,omb,said the agency doesn't give priority to funding this request,claude-sonnet
 3c4b623f1a68,omb,said funding for the program was restored,claude-sonnet
+408707393277,omb,"said each Community Board's budget is $248,795 for FY2021",hand-written
+42d6d4c78a86,omb,said the program is funded for FY2022,hand-written
 4338e60ec985,omb,said a new Brooklyn 3 garage is funded,claude-sonnet
 43e6dc087088,omb,said it is currently reviewing the request based on the agency's findings,claude-sonnet
 4422eb3e32be,omb,said work on the project or program was completed in FY2022,claude-sonnet
 49b7ea6056bc,omb,said the agency will try to accommodate the request within existing resources and will pursue any grant funding that becomes available,claude-sonnet
-4ecfed2fe1ea,omb,said the project is included in the Adopted Budget for the out years and that we should check the Adopted Capital Budget for details,claude-sonnet
+4ecfed2fe1ea,omb,said the project is funded in the out years and that we should check the Adopted Capital Budget for details,hand-written
 4ff9826b6d23,omb,said the agency is expanding the number of fire facilities with generators and that the agency will decide on the scheduling of individual locations. It also said the project is currently supported with grant funding,claude-sonnet
+5040b01296f6,omb,said Citywide program funds will be maintained in FY2025 and that groups can apply through the agency's application process,hand-written
 5635c5bda2d2,omb,said we should contact DSF,claude-sonnet
 5d4f2e0e376f,omb,said funding for the project or program is baselined in the agency's expense budget,claude-sonnet
 5f9b450603c1,omb,said Citywide program funds will be maintained in FY2023 and that we should use the agency's application or RFP procedure,claude-sonnet
+622874422fba,omb,"said it includes capital funding for parks, playgrounds, recreation centers and comfort stations Citywide",hand-written
 64819ad5b520,omb,said the agency's fleet already includes vehicles of this type and that the agency decides where to deploy them,claude-sonnet
 665e52615218,omb,said the project is included as a line item for FY2024 and that we should check the Executive Capital Budget for details,claude-sonnet
 69dcf4e262eb,omb,said the project is included as a line item for FY2022 and that we should check the Executive Capital Budget for details,claude-sonnet
 6a09b247fb31,omb,said the project is included as a line item for FY2023 and that we should check the Executive Capital Budget for details,claude-sonnet
 6ad1bb44d983,omb,said our community board is in contact with the agency about this matter and continues working with the agency on the investigation and mitigation in specific areas,claude-sonnet
+6beff40dc292,omb,said it includes baseline funding for communications and IT upgrades,hand-written
 6c6ebeecfe20,omb,"said the agency agrees with the request but the funding decision follows a different budget process, such as an RFP or a local level decision",claude-sonnet
 6d9b93f536ac,omb,said it includes capital funding for facility renovations in an agency lump sum and that agencies will schedule specific allocations for FY2020 after adoption,claude-sonnet
 6dbbc9cf72d8,omb,said our community district is in a borough without an identified need for high school seats and that school locations depend on site and funding availability,claude-sonnet
+71823a0267d0,omb,said it includes baseline funding for inspecting and cleaning catch basins Citywide,hand-written
 76dc72326689,omb,"said each Community Board's budget is $257,507 for FY2023",claude-sonnet
 79937533b543,omb,said the program is funded in FY22,claude-sonnet
+79e5356899b7,omb,said each Community Board's budget is being maintained,hand-written
+79f307a7c762,omb,"said each Community Board's budget is $257,507",hand-written
+7bf6a0103a2f,omb,said the project is included as a line item for FY2021,hand-written
 80b59c63ee90,omb,said funding for Sanitation Enforcement is baselined in the agency's expense budget and that the agency decides how to distribute enforcement staff,claude-sonnet
 8414eb72add4,omb,said approval of the request depends on receiving private funding or funding budgeted through elected officials,claude-sonnet
+85ba10ea26f1,omb,said the project is included as a line item for FY2020,hand-written
 86b8ff05be8f,omb,said each Community Board's budget is being maintained as of FY2025,claude-sonnet
 886da4a80fcb,omb,said the project is included as a line item for FY2020 and that we should check the Executive Capital Budget for details,claude-sonnet
 8c880d45139e,omb,said the Administration is currently reviewing this practice,claude-sonnet
@@ -52,6 +68,7 @@ id,kind,text,labeler
 9fc123c1d4f1,omb,said capital funding will be provided in the Adopted Budget to implement the request,claude-sonnet
 a3982c4e2dc4,omb,said our community district is in a borough with an identified need for high school seats and that school locations depend on site and funding availability,claude-sonnet
 aa31bb1f5b43,omb,said capital funding was provided to implement the request,claude-sonnet
+ae3a6460e966,omb,"said each Community Board's budget is $257,507",hand-written
 b17f67bcdddb,omb,said the project is funded within the agency's lump sum for FY2023 and that we should check the Commitment Plan,claude-sonnet
 b285825edf2b,omb,said the Washington Heights corner project isn't related to NYC Health + Hospitals,claude-sonnet
 b2fed2a7ed49,omb,said limited seat need has been identified in the specified area and that a school's location will depend on site availability,claude-sonnet
@@ -70,10 +87,15 @@ ce9c3254dd01,omb,said IPDVS camera installation is in process and that we should
 ceb12cdc54c5,omb,said the agency's Capital Planning unit has begun preparing a preliminary scope of work and that the agency will provide updates on next steps and the timeframe,claude-sonnet
 cf2e7dac6789,omb,said the Borough President has proposed funding the project in FY2025 from Section 211 funds,claude-sonnet
 d1f1a1ca2b55,omb,said the agency strongly supports the project as requested by the community board but City-funded financial support is needed to undertake the project,claude-sonnet
+d35ac77ca1f9,omb,said restorations will be included in the Community Boards' FY2022 budgets,hand-written
 d674a0f802af,omb,said it includes baseline funding for communications and IT upgrades and that the agency will decide on priorities in rolling out the equipment upgrades,claude-sonnet
+d9246ac5fb21,omb,said the project is included as a line item for FY2023,hand-written
+da1191456dad,omb,said the project is included as a line item for FY2022,hand-written
+dc5274d91593,omb,said the project is included in the budget for later years,hand-written
 ded6ff44486c,omb,said the request is currently being addressed by another agency,claude-sonnet
 e4927feb74e1,omb,said the project is funded within the agency's lump sum for FY2021 and that we should check the Commitment Plan,claude-sonnet
 eba9ffca0538,omb,said Resolution A funding will accommodate air conditioning concerns,claude-sonnet
+ece242af6ad4,omb,said the project is included as a line item for FY2024,hand-written
 ee273e4f9ed5,omb,said the Administration is currently reviewing this policy,claude-sonnet
 f1ed83003d14,omb,"said this isn't a request for NYC Health + Hospitals because the agency doesn't conduct air monitoring surveys, which the Department of Health and Mental Hygiene conducts with enforcement by the Department of Environmental Protection",claude-sonnet
 f24835683a90,omb,said each Community Board's budget is being maintained as of FY2027,claude-sonnet
@@ -81,6 +103,7 @@ f2f5f12c6650,omb,said we should contact the Office of Space Planning,claude-sonn
 f309262acc1b,omb,said funding for Basket Collection is baselined in the agency's expense budget and that the agency decides the frequency of collection and location of litter baskets,claude-sonnet
 f64c0909adee,omb,said it supports the agency's recommendation to fund this request in FY2024,claude-sonnet
 fa9a51b4c0be,omb,said it supports the agency's recommendation to fund this request in FY2026,claude-sonnet
+fafaad6d9e7d,omb,said each Community Board's budget is being maintained,hand-written
 0009234fe708,request,implement tax incentive initiatives for all businesses in our district,claude-sonnet
 000bc1a0cf86,request,"restore parks maintenance staff in our district, including the Division of Forestry and a Greenthumb Crew",claude-sonnet
 0014fa981eda,request,install historic LED lighting and restore deteriorated curbing along Fred Haller's Union Turnpike Mall between Myrtle Avenue and Woodhaven Boulevard,claude-sonnet

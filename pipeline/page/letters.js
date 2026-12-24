@@ -100,7 +100,9 @@
     var d=w.d;
     return {row:w, key:rowKey(w), board:d.board||'', full:boardFull[d.board]||d.board||'the community board',
       boro:boroOf(d.board), pri:val(w,'Priority'), type:val(w,'Type'), agency:val(w,'Agency'),
-      title:val(w,'Title'), expl:val(w,'Explanation'), ar:val(w,'Agency Response'), omb:val(w,'OMB Executive Response'),
+      title:val(w,'Title'), expl:val(w,'Explanation'), ar:val(w,'Agency Response'), omb:(d.os==='e'?d.oe||'':w.omb).trim(),
+      // The budget OMB's answer came with. Letters cite the latest answer that says something.
+      budget:d.os==='a'||d.os==='b'?'Adopted Budget':'Executive Budget',
       action:val(w,'Follow-up'), why:d.why||'', purpose:d.fp||'', named:d.fc||'',
       url:d.fu||'', tc:d.tc||'', dest:d.fa||'',
       cds:(d.cd||'').split('|').filter(Boolean).map(Number), where:d.cw||'',
@@ -135,12 +137,13 @@
     var out=[], a=r.action;
     var wantA=/^(Contact agency|Track with agency)/.test(a)||(a==='Use 311 or another channel'&&!linkOnly(r));
     var wantE=/elected officials$/.test(a);
-    var rank=function(o){ if(o.mine) return -1; if(!reach(o)) return 9; if(o.boards&&o.boards.indexOf(r.board)>-1) return 0;
+    // An office for the other type of request (Cultural Affairs has a capital and an expense contact) stays on the list, unselected.
+    var rank=function(o){ if(o.mine) return -1; if(!reach(o)) return 9; if(o.type&&o.type!==r.type) return 8; if(o.boards&&o.boards.indexOf(r.board)>-1) return 0;
       return {borough:1, liaison:2, head:3}[o.role]||8; };
     function offices(ag){
       var own=(mine[ag]||[]).map(function(m,i){ return {office:'your contact', person:m.name, email:m.email, form:'', phone:'', mine:true, idx:i}; });
       var offs=own.concat((C.agency[ag]||[]).filter(function(o){ return (!o.borough||o.borough===r.boro)&&(reach(o)||o.phone)&&
-        (!o.boards||!o.boards.length||o.boards.indexOf(r.board)>-1); }));
+        (!o.boards||!o.boards.length||o.boards.indexOf(r.board)>-1||o.role==='facility'); }));
       offs.sort(function(x,y){ return rank(x)-rank(y); }); return offs; }
     // A response that sends the board to another agency makes that agency the recipient;
     // the agency that responded stays on the list, unselected.
@@ -260,13 +263,13 @@
       // When only OMB says the request needs study (the letter leaves OMB's note out), the ask says so.
       case 'study': return /stud(y|ies)|review|evaluat|assess|investigat|analy|explor/i.test(r.ar)
         ?'Could you tell us where '+your+' review stands and when '+(own?'you expect':'it expects')+' to finish it? We can provide any information that would help.'
-        :(/stud(y|ies)|review|evaluat|assess|investigat|analy|explor/i.test(r.omb)?'OMB’s Executive Budget response says this request needs further study. ':'')+
+        :(/stud(y|ies)|review|evaluat|assess|investigat|analy|explor/i.test(r.omb)?'OMB’s '+r.budget+' response says this request needs further study. ':'')+
           'Could you tell us whether '+yours+' is studying it and when '+(own?'you expect':'it expects')+' to finish? We can provide any information that would help.';
       // A response that names a contact needs no "whom to contact". A contact that is only a
       // phone number or an email is given, since it names no staff.
       // The contact may come from OMB's response rather than the agency's.
       case 'discuss': if(r.named&&!/[A-Za-z]{3}/.test(r.named.replace(/[\w.+-]+@[\w.-]+|https?:\/\/\S+|www\.\S+/g,'')))
-          return (r.ar.indexOf(r.named)>-1?(own?'Your':'The agency’s')+' response':r.omb.indexOf(r.named)>-1?'OMB’s Executive Budget response':'The City’s response')+
+          return (r.ar.indexOf(r.named)>-1?(own?'Your':'The agency’s')+' response':r.omb.indexOf(r.named)>-1?'OMB’s '+r.budget+' response':'The City’s response')+
             ' gave '+r.named+' as the contact for this request. Could you tell us whom we’ll reach there and when they’re available to discuss it?';
         // A letter that goes to the office the response named asks that office to meet.
         if(own&&r.named&&(to||[]).some(function(x){ return namesOffice(r.named,x); }))
@@ -331,7 +334,7 @@
         :on);
     return joint?'We ask '+who+' to help us '+help[0]+'.':'We’d appreciate '+(you==='you'?'your':'the Borough President’s')+' help '+help[1]+'.';
   }
-  // OMB's Executive Budget response, as the letter reports it. OMB mostly answers in stock
+  // OMB's latest response, as the letter reports it. OMB mostly answers in stock
   // phrases, summarized here in short clauses, at most two, in OMB's order. What OMB says about
   // funding or status goes in every letter; its advice to see elected officials goes only to
   // them. A letter that asks elected officials for the money (money) leaves out OMB's word that
@@ -381,7 +384,7 @@
     if(/sidewalk/.test(t)) parts.push('sidewalks are the responsibility of the adjacent property owner');
     if(/curb/.test(t)&&/curb repair/i.test(o)) parts.push('curb repair locations go to the Borough Commissioner for review');
     if(/ramp/.test(t)&&/pedestrian ramps/i.test(o)) parts.push('the budget includes a citywide allocation for pedestrian ramps');
-    return parts.length?'In the Executive Budget, OMB said '+andList(parts)+'.':''; }
+    return parts.length?'In the '+r.budget+', OMB said '+andList(parts)+'.':''; }
   function ombNote(r,toElected,money){
     var o=(r.omb||'').replace(/\s+/g,' ').trim(), norm=function(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); };
     if(!o||/^OMB (supports the agency.s position|agrees with the agency)/i.test(o)||/^Agency (supports|does not support|will|has|is|cannot)/i.test(o)) return '';
@@ -397,9 +400,9 @@
       if(!got.some(function(g){ return g.c===c; })) got.push({at:m.index, c:c});
     }
     if(found){ got.sort(function(a,b){ return a.at-b.at; });
-      return got.length?'In the Executive Budget, OMB '+got.slice(0,2).map(function(g){ return g.c; }).join(' and ')+'.':''; }
+      return got.length?'In the '+r.budget+', OMB '+got.slice(0,2).map(function(g){ return g.c; }).join(' and ')+'.':''; }
     if(norm(r.ar).indexOf(norm(o).slice(0,60))>-1) return '';
-    return r.od?'In the Executive Budget, OMB '+r.od+'.':'In the Executive Budget, OMB responded, “'+stop(lead(o,2,300))+'”';
+    return r.od?'In the '+r.budget+', OMB '+r.od+'.':'In the '+r.budget+', OMB responded, “'+stop(lead(o,2,300))+'”';
   }
   function signature(full){ return ['Sincerely,', fuName.value.trim()||'[Your name]', fuRole.value.trim()||'[Your title]', full].join('\n'); }
   // What the board asked for, in its description. Without one, the letter quotes the
@@ -418,9 +421,8 @@
       'Priority *# *\\d+(?=[.,;]?\\s*(?:tracking (?:code|number)|$))',
       '[\\[(]?\\s*(?:(?:formerly|previous|prior|refer to:?|part of(?: last year[\'’]s)?) +)?(?:FY ?\\d{4} +)?(?:(?:tr?ack(?:ing)?|PY) (?:codes?|numbers?|no)\\b\\.?(?: was)? *[:;-]? *)?\\b\\d{9}[CE]\\b(?: *Priority *# *\\d+)?\\s*[\\])]?'
     ].join('|')+')', BOOKS=new RegExp('[;,]?\\s*'+BOOK+'(?:\\s*[;,.:–-]?\\s*'+BOOK+')*\\s*([;,.:–-]?)\\s*','gi');
-  function noBooks(s){ s=s||'';
+  function noBooks(s){ s=(s||'').replace(/\bto tracking (?:code |number )?\d{9}[CE]\b/gi,'to this request');
     return s.replace(BOOKS,function(m,end,at){ var was=s.slice(0,at), next=s.slice(at+m.length);
-        if(/\btracking\s*$/i.test(was)) return m;                       // "our response to tracking 212202003C was"
         var over=!was.trim()||/[.!?;,:–-]\s*$/.test(was);
         if(!next) return over||end!=='.'?'':'.';
         if(over) return ' ';
@@ -513,7 +515,7 @@
       var who=own?'Your agency':ag.length&&!el.length&&ag.every(function(x){ return x.ag!==r.agency; })?Cap(agencyPhrase(r.agency)):'The agency';
       var p2=said(r, who, 360); if(p2&&ag.length&&!el.length&&r.dest&&ag.every(function(x){ return x.ag===r.dest&&x.ag!==r.agency; })) p2=toYours(p2,r.dest);
       p2=p2||'We haven’t seen a response from '+agencyPhrase(r.agency)+'.';
-      // When OMB itself answered as the agency, its Executive Budget response says the same.
+      // When OMB itself answered as the agency, its budget responses say the same.
       var o=r.agency==='Office of Management & Budget'?'':ombNote(r,el.length>0,money); if(o) p2+=' '+o;
       parts.push({k:'said', t:p2}); }
     if(ag.length) parts.push({k:'agency', t:agencyAsk(r, !joint, ag.every(function(x){return x.orig;}), false, ag, !joint&&/elected officials$/.test(r.action))});

@@ -6,7 +6,8 @@ follow-up label.
 
 DATA_DIR holds the per-year "CB FY<YEAR> Requests (all boards, detailed, 2-stage).csv"
 files. Requests that got the same agency response and the same OMB response share one
-label, keyed by shared.response_key(). A pair already in pipeline/followup_labels.csv
+label, keyed by shared.response_key(). OMB answers twice, with the Executive and the Adopted
+Budget, and shared.omb_for_label() picks the answer that counts. A pair already in pipeline/followup_labels.csv
 is skipped, so a new fiscal year only labels its new responses. Pairs with no response
 at all need no labeler; assemble.py labels them Contact agency (no_response).
 
@@ -23,7 +24,7 @@ import sys
 import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pipeline"))
-from shared import YEARS, response_key  # noqa: E402
+from shared import YEARS, omb_for_label, response_key  # noqa: E402
 
 LABELS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pipeline", "followup_labels.csv")
 
@@ -38,7 +39,8 @@ def main():
         if not os.path.exists(path):
             continue
         d = pd.read_csv(path, dtype=str).fillna("")
-        for a, o, ag in zip(d["Agency Response"], d["OMB Executive Response"], d["Agency"]):
+        for a, ex, ad, ag in zip(d["Agency Response"], d["OMB Executive Response"], d["OMB Adopted Response"], d["Agency"]):
+            o = omb_for_label(ex, ad)
             if not a.strip() and not o.strip():
                 continue
             k = response_key(a, o)

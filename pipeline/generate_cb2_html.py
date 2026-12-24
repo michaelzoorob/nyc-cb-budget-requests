@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Render one fiscal year's two-stage detailed spreadsheet as a single self-contained
-HTML page. Each request shows the agency's response and OMB's Executive response.
+HTML page. Each request shows the agency's response and OMB's, from the Adopted Budget and,
+where it differs, the Executive Budget.
 Click a column name to sort; click its funnel button to filter. The summary cards and
 a row's type, board, agency, stance and follow-up are buttons that filter the table to
 that value, and clicking one again removes the filter.
@@ -27,9 +28,10 @@ import sys
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from page_data import ATTRS, LABEL, packed, rows_from_page, script_json  # noqa: E402
+from page_data import ATTRS, LABEL, omb_columns, packed, rows_from_page, script_json  # noqa: E402
 from shared import (FOLLOWUP_COLS, LATEST, PDF_YEARS, PUBLICATIONS, YEARS,  # noqa: E402
-                    NO_REQUESTS, SCHOOL_CAPACITY, canonical_body, load_letter_descriptions, load_letter_facts, request_text, site_key, text_key)
+                    NO_REQUESTS, SCHOOL_CAPACITY, canonical_body, load_letter_descriptions, load_letter_facts, omb_latest,
+                    request_text, site_key, text_key)
 
 argv = sys.argv[1:]
 FY = LATEST
@@ -185,13 +187,13 @@ board_checklist = "".join(_chk)
 # request. FY2020 is the site's first year, so its page has nothing earlier to count.
 SHOW_YEARS = FY != min(YEARS)
 DISPLAY = (["Priority", "Type", "Board", "Agency", "Title", "Explanation"] + (["Years Requested"] if SHOW_YEARS else [])
-           + ["Agency Response", "OMB Executive Response", "Agency Stance (MZ added)", "Follow-up"])
-WIDE = {"Title", "Explanation", "Agency Response", "OMB Executive Response"}
+           + ["Agency Response", "OMB Response", "Agency Stance (MZ added)", "Follow-up"])
+WIDE = {"Title", "Explanation", "Agency Response", "OMB Response"}
 PCT = {"Priority": 6, "Type": 6, "Board": 5, "Agency": 8, "Title": 12,
-       "Explanation": 13, "Agency Response": 16.5, "OMB Executive Response": 16.5,
+       "Explanation": 13, "Agency Response": 16.5, "OMB Response": 16.5,
        "Agency Stance (MZ added)": 7.5, "Follow-up": 9.5}
 if SHOW_YEARS:                      # room for Years Requested, from the three long texts
-    PCT.update({"Explanation": 12, "Agency Response": 13.5, "OMB Executive Response": 13.5, "Years Requested": 7})
+    PCT.update({"Explanation": 12, "Agency Response": 13.5, "OMB Response": 13.5, "Years Requested": 7})
 # Each column's filter kind is fixed, so a filter means the same thing on every year's
 # page. (Choosing by the number of distinct values made Priority a checkbox list on
 # FY2027 and a "contains" text box on earlier years.)
@@ -229,6 +231,11 @@ def _ranked_within(keys):
 
 # FY2027 Statements rank a board's requests to each agency separately.
 BY_AGENCY = _ranked_within(["Board", "Type", "Agency"]) > 0.9 and _ranked_within(["Board", "Type"]) < 0.5
+_ex, _ad = PUBLICATIONS[FY][1:]
+_OMB_TIP = (f"OMB's answer in the Adopted Budget ({pub_month(_ad)}). Where its answer in the Executive Budget "
+            f"({pub_month(_ex)}) said something else, the cell shows both. To see only those requests, "
+            "filter this column for \"Adopted Budget:\".") if _ad else (
+            f"OMB's answer in the Executive Budget ({pub_month(_ex)}). Its answer in the Adopted Budget comes in June.")
 if FROM_PDF:
     TOOLTIP = {
         "Priority": (f"The request's priority number in the board's FY{FY} Statement of Community District Needs (PDF)."
@@ -242,11 +249,11 @@ if FROM_PDF:
                   "this is DCP's standard request category." + MIXED),
         "Explanation": "The board's description and justification of the request (from the Statement PDF).",
         "Agency Response": f"The agency's full written response, from the FY{FY} Statement of Community District Needs (PDF)." + MIXED,
-        "OMB Executive Response": "OMB's Executive Budget response, from NYC Open Data's Register of Community Board Budget Requests, "
-                                  f"matched to each request by its text ({100 * n_omb_all / max(1, len(df)):.1f}% of requests matched).",
+        "OMB Response": _OMB_TIP + " From NYC Open Data's Register of Community Board Budget Requests, matched to each request "
+                        f"by its text ({100 * n_omb_all / max(1, len(df)):.1f}% of requests matched).",
     }
 else:
-    _ag, _omb = PUBLICATIONS[FY]
+    _ag = PUBLICATIONS[FY][0]
     TOOLTIP = {
         "Priority": "The board's priority for this request (from NYC Open Data's Register of Community Board Budget Requests).",
         "Type": "Capital or Expense, from the request's tracking code in the Register.",
@@ -255,7 +262,7 @@ else:
         "Title": "DCP's standard category for the request (from the Register). Boards' own titles begin in FY2026.",
         "Explanation": "The board's description and justification of the request (from the Register).",
         "Agency Response": f"The agency's response, from the Register's {pub_month(_ag)} round of agency responses.",
-        "OMB Executive Response": f"OMB's Executive Budget response, from the Register's {pub_month(_omb)} round.",
+        "OMB Response": _OMB_TIP + " From the Register.",
     }
 TOOLTIP["Years Requested"] = (
     f"How many budget years from FY{min(YEARS)} through FY{FY} the board made this request. A request counts as the "
@@ -294,7 +301,8 @@ _kept = {c: list(df[c]) if c in df else [""] * len(df) for c in ("Letter Request
 df["Letter Request"] = [LETTER["request"].get(text_key(request_text(_ws(t), _ws(e))), "") or rule_request(e)
                         for t, e in zip(df["Title"], df["Explanation"])]
 df["Letter Response"] = [LETTER["response"].get(text_key(_ws(a)), "") if _ws(a) else "" for a in df["Agency Response"]]
-df["Letter OMB"] = [LETTER["omb"].get(text_key(_ws(o)), "") if _ws(o) else "" for o in df["OMB Executive Response"]]
+_omb = map(omb_latest, df["OMB Executive Response"], df["OMB Adopted Response"])
+df["Letter OMB"] = [LETTER["omb"].get(text_key(_ws(o)), "") if _ws(o) else "" for o in _omb]
 for _c in ("Letter Request", "Letter Response", "Letter OMB"):   # the letters' apostrophes are curly
     _new = df[_c].str.replace("'", "’", regex=False)
     _only = sum(1 for new, old in zip(_new, _kept[_c]) if old and not new)
@@ -340,7 +348,9 @@ letter_facts = [_letter_facts(k, d, f"{t} {e}", p in ("funding", "advocacy") or 
 
 
 DATA = {"n": len(df),
-        "c": {**{LABEL.get(c, c): packed(map(clean_text, df[c])) for c in DISPLAY if c != "Years Requested"},
+        "c": {**{LABEL.get(c, c): packed(map(clean_text, df[c])) for c in DISPLAY if c not in ("Years Requested", "OMB Response")},
+              **{k: packed(v) for k, v in omb_columns(list(map(clean_text, df["OMB Executive Response"])),
+                                                      list(map(clean_text, df["OMB Adopted Response"]))).items()},
               **{"." + k: packed(map(clean_text, df[c])) for k, c in ATTRS.items() if (df[c].str.strip() != "").any()}},
         "facts": {i: f for i, f in enumerate(letter_facts) if f}}
 
@@ -389,11 +399,14 @@ YEAR_REDIRECT = ("<script>(function(){var p=new URLSearchParams(location.search)
                  "else history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash);})();</script>")
 STMT = f'<a id="stmtLink" href="{REPO_URL}" target="_blank" rel="noopener">FY{FY} Statement PDFs</a>'
 REG = f'<a href="{REG_URL}" target="_blank" rel="noopener">Register of Community Board Budget Requests</a>'
+OMB_NOTE = (f"OMB's answer is the one it gave with the Adopted Budget in {pub_month(_ad)}. Where it had answered "
+            "differently with the Executive Budget, both are shown.") if _ad else (
+            f"OMB's answer is the one it gave with the Executive Budget in {pub_month(_ex)}.")
 if FROM_PDF:
-    SOURCE = (f"The <b>Agency Response</b> comes from each board's {STMT}, and the <b>OMB Executive Response</b> "
-              f"from NYC Open Data's {REG}.")
+    SOURCE = (f"The <b>Agency Response</b> comes from each board's {STMT}, and the <b>OMB Response</b> "
+              f"from NYC Open Data's {REG}. {OMB_NOTE}")
 else:
-    SOURCE = (f"The <b>Agency Response</b> and the <b>OMB Executive Response</b> both come from NYC Open Data's {REG}. "
+    SOURCE = (f"The <b>Agency Response</b> and the <b>OMB Response</b> both come from NYC Open Data's {REG}. {OMB_NOTE} "
               f"Titles are DCP's standard request categories, since boards' own titles begin in FY2026. "
               f"Agencies then mostly answered with standard phrases that take no position, so most stances read "
               f"Neutral/Unclear. For reference, see the {STMT}.")
@@ -410,7 +423,8 @@ def load_contacts():
     office = lambda r: {"borough": r.get("borough", ""), "office": r.get("office", ""), "person": r.get("person", ""),
                         "title": r.get("title", ""), "email": r.get("email", ""), "form": r.get("form_url", ""),
                         "phone": r.get("phone", ""), "src": r.get("source_url", ""), "role": r.get("role", ""),
-                        "boards": [b for b in r.get("boards", "").split("|") if b]}
+                        "boards": [b for b in r.get("boards", "").split("|") if b],
+                        **({"type": r["requests"]} if r.get("requests") else {})}
     out = {"council": {}, "boardCouncil": {}, "bp": {}, "agency": {}, "asOf": ""}
     for r in rd("council_members.csv"):
         out["council"][r["council_district"]] = {"name": r["name"], "salutation": r["salutation"],

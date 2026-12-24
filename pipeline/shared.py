@@ -8,6 +8,7 @@ committee lookup whichever source it came from.
 """
 import difflib
 import hashlib
+import html
 import os
 import re
 
@@ -21,18 +22,25 @@ PDF_YEARS = {"2027", "2026"}
 
 # Register publications for each fiscal year, read off the Register itself
 # (NYC Open Data vn4m-mk4t). Each year has a January agency round (responded_by
-# holds an agency code) and an April/May OMB Executive round. FY2027's agency
+# holds an agency code), an April/May OMB round with the Executive Budget and a June
+# OMB round with the Adopted Budget, which is "" here until it is out. FY2027's agency
 # round is stamped 20270217 in the Register, apparently for 20260217.
-PUBLICATIONS = {  # fiscal year: (agency round, OMB Executive round)
-    "2027": ("20270217", "20260512"),
-    "2026": ("20250116", "20250501"),
-    "2025": ("20240116", "20240424"),
-    "2024": ("20230112", "20230428"),
-    "2023": ("20220216", "20220426"),
-    "2022": ("20210114", "20210426"),
-    "2021": ("20200116", "20200416"),
-    "2020": ("20190207", "20190425"),
+PUBLICATIONS = {  # fiscal year: (agency round, OMB Executive round, OMB Adopted round)
+    "2027": ("20270217", "20260512", "20260630"),
+    "2026": ("20250116", "20250501", "20250630"),
+    "2025": ("20240116", "20240424", "20240630"),
+    "2024": ("20230112", "20230428", "20230630"),
+    "2023": ("20220216", "20220426", "20220614"),
+    "2022": ("20210114", "20210426", "20210630"),
+    "2021": ("20200116", "20200416", "20200701"),
+    "2020": ("20190207", "20190425", "20190619"),
 }
+
+
+def rounds(fy):
+    """The Register publications that are out for a year."""
+    return [p for p in PUBLICATIONS[fy] if p]
+
 
 BORO_ABBR = {"1": "M", "2": "BX", "3": "BK", "4": "Q", "5": "SI"}
 # The open Register codes boroughs ALPHABETICALLY (1=Bronx, 2=Brooklyn, 3=Manhattan,
@@ -228,7 +236,7 @@ def infer_committees(title, expl, ab):
 
 
 # Model-assigned committees, produced by label_committees/ (see its README) and
-# keyed by request_id(). CB2's FY2027 committee form, when supplied, overrides it.
+# keyed by request_id().
 LABELS_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "committee_labels.csv")
 
 
@@ -240,9 +248,58 @@ def request_id(board, title, expl):
 
 def response_key(agency_response, omb_response):
     """Follow-up labels are keyed by the pair of responses: requests that got the same
-    two responses share one label (label_followup/)."""
+    two responses share one label (label_followup/). The OMB response is omb_for_label()'s."""
     t = lambda x: " ".join(str(x).split()).lower()
     return hashlib.sha1(f"{t(agency_response)}||{t(omb_response)}".encode()).hexdigest()[:12]
+
+
+# OMB answers each request twice, with the Executive Budget and with the Adopted Budget, and
+# mostly repeats itself. These make no difference between two of its answers: the lines that
+# back the agency's position, the "remove request" and "resubmit request" that FY2026's
+# Executive answers carried, the name of the budget, and two ways of putting a stock answer.
+_OMB_FORM = [(re.compile(rx, re.I), to) for rx, to in (
+    (r"^OMB supports the agency.s position as follows:|(?<=\S)\s*OMB supports (?:the agency.s position|this)\.?$", " "),
+    (r";\s*(?:remove|resubmit) request\b|\b(?:executive|adopted|preliminary)\b", " "),
+    (r"(?<=\d) for FY ?\d+", " "),
+    (r"further investigation of this request is needed", "further investigation is required"),
+    (r"the agency has stated that they will try to accommodate this request with existing resources",
+     "the agency will try to accommodate this issue within existing resources"))]
+# Lines that say nothing of the request. OMB gave the first to 2,363 FY2026 requests in place of
+# its Executive answer, and that answer still stands beside it.
+_OMB_NOTHING = {"for more information please contact the agency",
+                "please contact the agency directly and promptly for more information"}
+
+
+def omb_core(text):
+    """An OMB answer's substance, to compare two of them."""
+    t = " ".join(html.unescape(str(text)).split())
+    for rx, to in _OMB_FORM:
+        t = rx.sub(to, t)
+    return " ".join(re.sub(r"\W+", " ", t).lower().split())
+
+
+def omb_shown(executive, adopted):
+    """Which of OMB's two answers the page shows and the letters cite:
+    ""   the Executive answer; the Register has no Adopted one
+    "a"  the Adopted answer; the Executive one said the same
+    "b"  both, since they differ; letters cite the Adopted one
+    "e"  both; the Adopted one says nothing of the request, so letters cite the Executive one"""
+    if not str(adopted).strip():
+        return ""
+    if omb_core(adopted) == omb_core(executive) or not str(executive).strip():
+        return "a"
+    return "e" if omb_core(adopted) in _OMB_NOTHING else "b"
+
+
+def omb_latest(executive, adopted):
+    """OMB's latest answer that says something, which the letters cite."""
+    return adopted if omb_shown(executive, adopted) in ("a", "b") else executive
+
+
+def omb_for_label(executive, adopted):
+    """The OMB answer a follow-up label is keyed by. An Adopted answer that says what the
+    Executive one said keeps the Executive one's label."""
+    return adopted if omb_shown(executive, adopted) == "b" or not str(executive).strip() else executive
 
 
 # Plain-language descriptions for the follow-up letters (label_letters/): what a request
@@ -300,6 +357,18 @@ def load_labels():
     return {i: [c for c in (p, s) if c] for i, p, s in zip(lab["id"], lab["primary"], lab["secondary"])}
 
 
+# Committees a board assigned itself: Queens CB2's for FY2027, from the form its committees filed
+# their requests with (label_committees/from_form.py). They override the model's labels, for
+# that year only.
+FORM_COMMITTEES_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)), "form_committees.csv")
+
+
+def load_form_committees(fy):
+    import csv
+    with open(FORM_COMMITTEES_CSV, encoding="utf-8", newline="") as f:
+        return {r["id"]: r["committees"].split("|") for r in csv.DictReader(f) if r["fiscal_year"] == fy}
+
+
 # Hand overrides (MZ's judgment where the standardized leading disposition is
 # misleading). Keyed by (fiscal year, board, normalized title).
 STANCE_OVERRIDE = {
@@ -310,7 +379,8 @@ STANCE_OVERRIDE = {
 }
 
 COLS = ["Priority", "Type", "Board", "Agency", "Title", "Explanation",
-        "Agency Response", "OMB Executive Response", "Agency Stance (MZ added)", "Committees",
+        "Agency Response", "OMB Executive Response", "OMB Adopted Response",
+        "Agency Stance (MZ added)", "Committees",
         # The request id the committee label is keyed by. It is request_id(Board, Title,
         # Explanation) except where a title was restored after the label was assigned
         # (FY2026 Bronx boards), so the labeling scripts read it from here.
@@ -490,7 +560,8 @@ def add_followup(df):
         import pandas as pd
         f = pd.read_csv(FOLLOWUP_CSV, dtype=str).fillna("")
         lab = {r["id"]: r for r in f.to_dict("records")}
-    keys = [response_key(a, o) for a, o in zip(df["Agency Response"], df["OMB Executive Response"])]
+    keys = [response_key(a, omb_for_label(o, ad)) for a, o, ad in
+            zip(df["Agency Response"], df["OMB Executive Response"], df["OMB Adopted Response"])]
     df = df.copy()
     for col, field in zip(FOLLOWUP_COLS, ["action", "purpose", "why", "contact", "url", "agency"]):
         df[col] = [lab[k].get(field, "") if k in lab else "" for k in keys]

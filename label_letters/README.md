@@ -8,7 +8,7 @@ The dashboard's Draft letter button writes a follow-up letter from a community b
 | --- | --- | --- |
 | `request` | Each distinct FY2026 or later request, from its title and explanation | "We asked your agency to {description}." |
 | `response` | Each distinct agency response, from every year | "Your agency {description}." |
-| `omb` | OMB Executive Budget text that a letter would otherwise quote | "In the Executive Budget, OMB {description}." |
+| `omb` | OMB text that a letter would otherwise quote | "In the Adopted Budget, OMB {description}." |
 
 Each row is keyed by `text_key()` in `pipeline/shared.py`, a hash of the text described with whitespace and case normalized. A request's text is its title and explanation joined by ` || `, so identical requests share a description across boards and years.
 
@@ -375,3 +375,11 @@ Other changes in this round:
 A blind comparison of 79 letters, old and new in random order, preferred the new one 67 times.
 The 12 losses led to the last fixes above: the history sentence, subjects cut in mid-phrase, and
 closings that overlooked a yes or a "not ours".
+
+## Adopted Budget answers (December 2026)
+
+The letters used to cite what OMB said with the Executive Budget in April or May. OMB answers
+again with the Adopted Budget in June, and the letters now cite that answer ("In the Adopted
+Budget, OMB said …"). They keep the Executive Budget's answer where the later one is only a
+stock "contact the agency" line. 23 Adopted Budget texts that no phrase in `letters.js` covers
+were described by hand in `hand.json`.

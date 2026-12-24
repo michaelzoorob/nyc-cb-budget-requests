@@ -10,7 +10,7 @@ A letter reads like this, with your text in the braces.
 
 > On behalf of Queens Community Board 2, I am writing to follow up on one of our FY2027 budget requests. We asked your agency to {request}.
 >
-> Your agency {response}. In the Executive Budget, OMB {omb}.
+> Your agency {response}. In the Adopted Budget, OMB {omb}.
 
 "Your agency" may instead be the agency's name ("The Department of Transportation"), and the letter may go to an elected official instead of the agency. Your text must read correctly in all of these.
 
@@ -78,7 +78,7 @@ Examples:
 
 ## OMB text
 
-These are OMB's Executive Budget responses that a letter would otherwise quote. The letter reads "In the Executive Budget, OMB {description}", so here "it" means OMB. Call the agency that responded "the agency" (or name it), and don't repeat "in the Executive Budget". The other rules apply.
+These are OMB's responses, from the Adopted or the Executive Budget, that a letter would otherwise quote. The letter reads "In the Adopted Budget, OMB {description}" (or "In the Executive Budget"), so here "it" means OMB. Call the agency that responded "the agency" (or name it), and don't repeat which budget it is. The other rules apply.
 
 | OMB text | Description |
 | --- | --- |
