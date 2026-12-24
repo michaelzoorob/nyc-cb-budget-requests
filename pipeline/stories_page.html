@@ -54,6 +54,9 @@ td.bar{width:20%;min-width:110px}
 .quote{border-left:3px solid #cbd5e1;padding:2px 0 2px 12px;margin:12px 0}
 .scroll{max-height:560px;overflow:auto;border:1px solid var(--bd);border-radius:10px;background:#fff;padding:2px 14px}
 .wrap.scroll{padding:0}
+main.busy{opacity:.5}
+#loadErr[hidden]{display:none}
+@media print{.scroll{max-height:none;overflow:visible} .btns,.tabs{display:none}}
 .quote .who{font-size:12px;color:var(--mut);margin-bottom:4px}
 .quote .who b{color:var(--ink)}
 .quote p{margin:0 0 6px;font-size:13.5px;line-height:1.55}
@@ -112,6 +115,7 @@ footer p{margin:0}
 <button type="button" role="tab" id="tb-topics" data-tab="topics" aria-controls="tab-topics" aria-selected="false" tabindex="-1">Requests by topic</button>
 <button type="button" role="tab" id="tb-search" data-tab="search" aria-controls="tab-search" aria-selected="false" tabindex="-1">Search over time</button>
 </div>
+<div class="bar-row" id="loadErr" role="alert" style="margin:14px var(--gut) 0" hidden><span></span> <button type="button" class="f" id="retry">Try again</button></div>
 <main>
 <section id="tab-overview" role="tabpanel" aria-labelledby="tb-overview">
 <h2 id="briefHead">Summary</h2>
@@ -245,13 +249,21 @@ function issueAgg(bset, data){
 }
 function trend(t, bs){
   // Boards asking each year (or requests, for one board), FY2020 on, up to the selected year. A
-  // year with no data for any of these boards (Brooklyn CB6 in FY2020) is left out, not counted as 0.
-  return M.allYears.filter(function(y){ return +y <= +S.year && TR[y] && bs.some(function(b){ return TR[y].boards.indexOf(b) >= 0; }); }).map(function(y){
+  // year with no data for one of these boards (Brooklyn CB6 in FY2020 and FY2025) is left out:
+  // counting that board as not asking would show a rise or a dip that is only the gap.
+  return M.allYears.filter(function(y){ return +y <= +S.year && TR[y] && bs.every(function(b){ return TR[y].boards.indexOf(b) >= 0; }); }).map(function(y){
     var d = TR[y], boards = 0, reqs = 0;
     bs.forEach(function(b){ var c = (d.n[b] || {})[t] || 0; reqs += c; if(c) boards++; });
     return {y: y, boards: boards, reqs: reqs};
   });
 }
+// The years the trends leave out, and why.
+function gapNote(bs){
+  var ys = [], who = {};
+  M.allYears.forEach(function(y){ if(+y > +S.year || !TR[y]) return; var no = bs.filter(function(b){ return TR[y].boards.indexOf(b) < 0; }); if(no.length){ ys.push("FY" + y); no.forEach(function(b){ who[B[b].name] = 1; }); } });
+  return ys.length ? " Trends leave out " + andList(ys) + ", which " + (ys.length > 1 ? "have" : "has") + " no published requests for " + andList(Object.keys(who)) + "." : "";
+}
+function everySince(){ return "every year " + (gapNote(scopeBoards()) ? "with data " : "") + "since FY" + FIRST; }
 function spark(vals, title){
   var w = 84, h = 20, mx = Math.max.apply(null, vals.concat([1])), n = vals.length;
   var pts = vals.map(function(v, i){ return [n > 1 ? 2 + i * (w - 4) / (n - 1) : w / 2, h - 3 - (h - 6) * v / mx]; });
@@ -322,7 +334,7 @@ function brief(){
     out.push(s3);
   }
   if(A.r3) out.push((I.one ? who + " had" : "The boards had") + " made " + ofAll(A.r3, A.n, "requests") + (A.r3 === A.n ? "" : " (" + pct(A.r3, A.n) + ")") + " in at least three budget years" +
-    (+S.year - FIRST >= 3 && A.ev ? ", and " + num(A.ev) + " in every year since FY" + FIRST : "") + ".");
+    (+S.year - FIRST >= 3 && A.ev ? ", and " + num(A.ev) + " in " + everySince() : "") + ".");
   return out;
 }
 
@@ -373,7 +385,7 @@ function leads(){
 
   // Rising and falling since the first year with data, counted by boards asking (requests for one board).
   var key = I.one ? "reqs" : "boards", min = I.one ? 5 : Math.max(3, Math.round(bs.length * 0.1)), total = function(y){ var n = 0; bs.forEach(function(b){ var x = TR[y].n[b] || {}; Object.keys(x).forEach(function(t){ n += x[t]; }); }); return n; };
-  var tr = T.map(function(t, i){ var v = trend(i, bs); return {id: i, a: v[0], z: v[v.length - 1]}; }).filter(function(x){ return T[x.id][0] !== "other" && x.a && x.a.y !== x.z.y; });
+  var tr = T.map(function(t, i){ var v = trend(i, bs); return {id: i, a: v[0], z: v[v.length - 1]}; }).filter(function(x){ return T[x.id][0] !== "other" && x.a && x.a.y !== x.z.y && x.z.y === S.year; });
   var moved = function(sign, ratio){ return tr.filter(function(x){ var d = sign * (x.z[key] - x.a[key]); return d >= min && ratio(x.z[key], x.a[key]); }).sort(function(p, q){ return sign * ((q.z[key] - q.a[key]) - (p.z[key] - p.a[key])); })[0]; };
   [[moved(1, function(z, a){ return z >= 1.5 * Math.max(1, a); }), "more", "up"], [moved(-1, function(z, a){ return z <= 0.7 * a; }), "fewer", "down"]].forEach(function(m){ var x = m[0]; if(!x) return;
     var z = x.z[key], a0 = x.a[key], y0 = " in FY" + x.a.y;
@@ -410,9 +422,9 @@ function leads(){
   if(span >= 3){
     var r = A.r3 / A.n, cr = C.r3 / C.n;
     if(!I.city && A.n >= 10 && Math.abs(r - cr) >= 0.2) L.push("<b>" + (r > cr ? "Most" : r < 0.2 ? "Few" : "Fewer") + " of " + their + " requests are repeats" + (r > cr || r < 0.2 ? "" : " than citywide") + ".</b> " + (I.one ? who + " had" : "The boards had") + " made " + (A.r3 === A.n ? "all" : pct(A.r3, A.n)) + " of them in at least three budget years (vs " + pct(C.r3, C.n) + " citywide)" +
-      (r > cr && A.ev ? ", and " + pct(A.ev, A.n) + " in every year since FY" + FIRST + " (vs " + pct(C.ev, C.n) + ")" : "") + ".");
+      (r > cr && A.ev ? ", and " + pct(A.ev, A.n) + " in " + everySince() + " (vs " + pct(C.ev, C.n) + ")" : "") + ".");
     var ev = rows.filter(function(t){ return !used[t.id] && t.ev >= 5 && t.ev / t.n >= Math.max(0.4, 1.4 * A.ev / A.n); }).sort(function(a, b){ return (b.ev - b.n * A.ev / A.n) - (a.ev - a.n * A.ev / A.n); })[0];
-    if(ev) add([ev.id], cap(tn(ev.id)) + ": the same requests, year after year.", (I.one ? who + " has" : "The boards have") + " made " + ofAll(ev.ev, ev.n, "requests") + " about " + tl(ev.id) + " in every year since FY" + FIRST + (ev.ev === ev.n ? "" : " (" + pct(ev.ev, ev.n) + ", vs " + pct(A.ev, A.n) + " of requests on all topics)") + ".");
+    if(ev) add([ev.id], cap(tn(ev.id)) + ": the same requests, year after year.", (I.one ? who + " has" : "The boards have") + " made " + ofAll(ev.ev, ev.n, "requests") + " about " + tl(ev.id) + " in " + everySince() + (ev.ev === ev.n ? "" : " (" + pct(ev.ev, ev.n) + ", vs " + pct(A.ev, A.n) + " of requests on all topics)") + ".");
   }
   return L;
 }
@@ -441,7 +453,7 @@ function renderIssues(){
 var TSORT = ["area", 1];
 function renderTopics(){
   var I = scopeInfo(), bs = scopeBoards(), bset = setOf(bs), A = agg(bset), C = I.city ? A : agg(setOf(B.map(function(b, i){ return i; })));
-  $("topicsNote").textContent = "An AI model (Claude) read each request’s agency, DCP category, title and explanation and assigned it one topic. Click a topic to read its story.";
+  $("topicsNote").textContent = "An AI model (Claude) read each request’s agency, DCP category, title and explanation and assigned it one topic. Click a topic to read its story." + gapNote(bs);
   $("legend").innerHTML = ["can", "cannot", "completed", "alternative", "unclear", "oppose"].map(function(k){ return '<span><i style="background:' + ANS[k][1] + '"></i>' + esc(ANS[k][0]) + "</span>"; }).join("");
   var rows = Object.keys(A.t).map(function(k){ var t = A.t[k], v = trend(+k, bs); return {id: +k, n: t.n, b: Object.keys(t.boards).length, ans: t.ans, r3: t.r3,
     an: t.n - (t.ans.none || 0), tr: v, area: T[+k][2]}; });
@@ -451,7 +463,7 @@ function renderTopics(){
   rows.sort(key === "area" ? function(a, b){ return order.indexOf(a.area) - order.indexOf(b.area) || b.n - a.n; } :
     function(a, b){ return ((a[key] < b[key]) ? -1 : (a[key] > b[key]) ? 1 : 0) * dir || b.n - a.n; });
   var th = function(k, t, cls){ return '<th tabindex="0" data-s="' + k + '"' + (cls ? ' class="' + cls + '"' : "") + ' aria-sort="' + (key === k ? (dir > 0 ? "ascending" : "descending") : "none") + '">' + t + "</th>"; };
-  var trendHead = (I.one ? "Requests, " : "Boards asking, ") + '<span class="nw">FY' + FIRST + "–" + S.year + "</span>";
+  var trendHead = (I.one ? "Requests, " : "Boards asking, ") + '<span class="nw">FY' + (rows.length && rows[0].tr.length ? rows[0].tr[0].y : FIRST) + "–" + S.year + "</span>";
   var html = "<thead><tr>" + th("area", "Topic") + th("n", "Requests") + (I.one ? "" : th("b", "Boards")) + '<th class="bar">Answers</th>' + th("can", "Can accommodate", "opt") + th("cannot", "Can’t accommodate", "opt") + th("oppose", "Don’t support", "opt") + th("r3", "3+\u00a0years", "opt") + '<th class="opt tr">' + trendHead + "</th></tr></thead><tbody>";
   var lastArea = null;
   rows.forEach(function(r){
@@ -517,13 +529,13 @@ function topicStory(t){
     if(x.byBoard[bb[0]] > x.byBoard[bb[1]]) out[0] += " " + esc(B[bb[0]].name) + " made the most (" + x.byBoard[bb[0]] + ")."; }
   out.push(answersText(x.ans, x.n));
   if(x.r3) out.push((I.one ? who + " had" : "The boards had") + " made " + (x.n === 1 ? "this request" : ofAll(x.r3, x.n, "requests")) + " in at least three budget years" +
-    (x.ev && +S.year - FIRST >= 3 ? (x.ev === x.r3 ? ", and in" : ", " + num(x.ev) + " of them in") + " every year since FY" + FIRST : "") + ".");
+    (x.ev && +S.year - FIRST >= 3 ? (x.ev === x.r3 ? ", and in" : ", " + num(x.ev) + " of them in") + " " + everySince() : "") + ".");
   var v = trend(t, bs);
   if(v.length > 1){
     var f = v[0], z = v[v.length - 1];
     if(I.one){ var yrs = v.filter(function(y){ return y.reqs; }).length;
       if(!x.ev || yrs < v.length) out.push(who + " made requests about " + esc(name) + " in " + (yrs === v.length ? "every budget year" : yrs + " of the " + v.length + " budget years") + (v.length < +S.year - +f.y + 1 || +f.y > FIRST ? " with data" : "") + " since FY" + f.y + "."); }
-    else out.push(!f.boards ? "None of these boards asked about it in FY" + f.y + "." : z.boards === f.boards ? "The same number of boards asked about it in FY" + f.y + "." :
+    else if(z.y === S.year) out.push(!f.boards ? "None of these boards asked about it in FY" + f.y + "." : z.boards === f.boards ? "The same number of boards asked about it in FY" + f.y + "." :
       bs.length >= 12 && Math.abs(z.boards - f.boards) < 0.1 * f.boards ? "About as many boards asked about it in FY" + f.y + " (" + f.boards + ")." :
       "That is " + (z.boards > f.boards ? "up" : "down") + " from " + pl(f.boards, "board") + " in FY" + f.y + ".");
   }
@@ -610,7 +622,7 @@ function renderSearch(){
     parts.slice(0, 4).forEach(function(pt){ html += '<div class="quote"><div class="who"><b>' + esc(B[b].name) + "</b> · " + esc(pt[0]) + (pt[2] ? ' · <a href="' + esc(B[b].pdf[S.year]) + '" target="_blank" rel="noopener">Statement, p. ' + pt[2] + "</a>" : "") + "</div>" + pt[1].slice(0, 3).map(function(s){ return "<p>" + hl(s) + "</p>"; }).join("") + "</div>"; });
     if(parts.length > 4) html += '<p class="empty">' + esc(B[b].name) + " mentions it in " + pl(parts.length - 4, "more section") + ".</p>";
   });
-  var rs = Y.requests.filter(function(r){ return bset[r[0]] && qEval(ex, r[7] + " " + r[8] + " " + r[9]) >= 0; });
+  var rs = Y.requests.filter(function(r){ return bset[r[0]] && qEval(ex, r[7] + " " + r[8]) >= 0; });
   var rb = {}; rs.forEach(function(r){ rb[r[0]] = 1; });
   $("hits").innerHTML = "<h3>In FY" + S.year + "</h3>" + '<p class="sub">“' + esc(s0.label) + "” matches what " + pl(boards, "board") + " wrote in " + (boards === 1 ? "its" : "their") + " FY" + S.year + (boards === 1 ? " Statement" : " Statements") + " and " + pl(rs.length, "request") + " from " + pl(Object.keys(rb).length, "board") + ".</p>" + html + reqTable(rs);
 }
@@ -637,16 +649,16 @@ function ngMissing(){
 }
 var ngBusy = false;
 function ngLoad(){
-  if(ngBusy) return; ngBusy = true; NGFAIL = "";
+  if(ngBusy) return; ngBusy = true; NGFAIL = ""; var dead = false;
   var done = function(){ ngBusy = false; renderNgram(); };
   ngIndex().then(function(){
     var todo = ngMissing(), total = todo.length, left = total;
     if(!total) return;
-    var one = function(){ var c = todo.shift(); if(!c) return Promise.resolve();
+    var one = function(){ var c = dead ? null : todo.shift(); if(!c) return Promise.resolve();
       return getJSON("search/" + c + ".json").then(function(d){ if(c === "requests") NG.R = d; else NG.S[NG.boards.indexOf(c)] = d;
-        left--; if(total > 5 && left) $("ngChart").innerHTML = '<p class="empty">Loading twenty years of Statements… ' + (total - left) + " of " + total + " boards</p>"; return one(); }); };
+        left--; if(total > 5 && left && !dead && ngMissing().length) $("ngChart").innerHTML = '<p class="empty">Loading twenty years of Statements… ' + (total - left) + " of " + total + " boards</p>"; return one(); }); };
     return Promise.all([one(), one(), one(), one(), one(), one(), one(), one()]);
-  }).then(done, function(){ NGFAIL = "The text to search could not be loaded."; done(); });
+  }).then(done, function(){ dead = true; NGFAIL = "The text to search could not be loaded."; done(); });
 }
 // Each entry as [board, years (mask or list), text], for the boards on screen.
 function ngEach(bset, f){
@@ -971,16 +983,18 @@ function loadText(fy){
 }
 function go(){
   var fy = S.year, prev = String(+fy - 1), now = function(){ return S.year === fy; };   // a year picked since then wins
-  TEXTFAIL = false;
+  TEXTFAIL = false; $("loadErr").hidden = true;
+  // Until the year's data arrives nothing is drawn from the year before: the page keeps what it showed, dimmed.
+  Y = TR && CACHE[fy] || null; document.querySelector("main").classList.toggle("busy", !Y);
   Promise.all([load(fy), TR ? null : getJSON("trends.json").then(function(d){ TR = d; })]).then(function(){
     if(!now()) return;
-    Y = CACHE[fy]; render();
+    Y = CACHE[fy]; document.querySelector("main").classList.remove("busy"); render();
     loadText(fy).then(function(){ if(now()){ renderStory(); if(S.tab === "search") renderSearch(); } }, function(){ if(now()){ TEXTFAIL = true; renderStory(); if(S.tab === "search") renderSearch(); } });
     if(M.years.indexOf(prev) >= 0 && !CACHE[prev]) load(prev).then(function(){ if(now()){ renderLeads(); renderIssues(); renderStory(); } }, function(){});
   }).catch(function(e){ if(!now()) return;
-    $("brief").innerHTML = '<p>This page’s data could not be loaded (' + esc(e.message) + '). <button type="button" class="f" id="retry">Try again</button></p>';
-    $("retry").addEventListener("click", go); });
+    $("loadErr").firstChild.textContent = "FY" + fy + "’s data could not be loaded (" + e.message + ")."; $("loadErr").hidden = false; });
 }
+$("retry").addEventListener("click", go);
 document.addEventListener("click", function(e){
   var tl = e.target.closest && e.target.closest("a[data-tab-link]");
   if(tl){ e.preventDefault(); setTab(tl.dataset.tabLink); toTabs(); return; }
@@ -1031,12 +1045,13 @@ $("copyBrief").addEventListener("click", function(){
   copy($("briefHead").textContent + "\n\n" + bt2text() + "\n\n" + SOURCE + "\n" + pageUrl(), this); });
 function bt2text(){ return [].map.call($("brief").querySelectorAll("p"), function(p){ return p.textContent; }).join("\n\n") + "\n\n" + [].map.call($("leads").querySelectorAll("li"), function(li){ return "• " + li.textContent; }).join("\n"); }
 $("copyStory").addEventListener("click", function(){ copy($("story").textContent + "\n\n" + [].map.call($("storyText").querySelectorAll("p"), function(p){ return p.textContent; }).join("\n\n") + "\n\n" + SOURCE + "\n" + pageUrl(), this); });
-$("csv").addEventListener("click", function(){ if(CUR) csv(CUR.rs); });
+$("csv").addEventListener("click", function(){ if(CUR && Y) csv(CUR.rs); });
 [].forEach.call($("ngSrc").querySelectorAll("button"), function(b){ b.addEventListener("click", function(){
   NGSRC = b.dataset.v; NGPICK = null; pressSrc(); renderNgram(); writeURL(); }); });
 function pressSrc(){ [].forEach.call($("ngSrc").querySelectorAll("button"), function(x){ x.setAttribute("aria-pressed", x.dataset.v === NGSRC); }); }
 $("ngMeasure").addEventListener("change", function(){ renderNgram(); });
-window.addEventListener("resize", function(){ if(NG && S.tab === "search" && !$("ng").hidden) renderNgram(); });
+var wide = window.innerWidth;
+window.addEventListener("resize", function(){ if(window.innerWidth === wide) return; wide = window.innerWidth; if(NG && S.tab === "search" && !$("ng").hidden) renderNgram(); });
 var qt = null;
 $("q").addEventListener("input", function(){ S.q = this.value; clearTimeout(qt); qt = setTimeout(function(){ renderSearch(); writeURL(); }, 250); });
 M.years.forEach(function(y){ var o = document.createElement("option"); o.value = y; o.textContent = "FY" + y; $("year").appendChild(o); });

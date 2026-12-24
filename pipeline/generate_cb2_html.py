@@ -29,7 +29,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from page_data import ATTRS, LABEL, packed, rows_from_page, script_json  # noqa: E402
 from shared import (FOLLOWUP_COLS, LATEST, PDF_YEARS, PUBLICATIONS, YEARS,  # noqa: E402
-                    SCHOOL_CAPACITY, canonical_body, load_letter_descriptions, load_letter_facts, request_text, site_key, text_key)
+                    NO_REQUESTS, SCHOOL_CAPACITY, canonical_body, load_letter_descriptions, load_letter_facts, request_text, site_key, text_key)
 
 argv = sys.argv[1:]
 FY = LATEST
@@ -116,7 +116,7 @@ _STREET = [(r"\bBlvd\b\.?", "Boulevard"), (r"\bPkwy\b\.?", "Parkway"), (r"\bExpw
 
 
 _ABBR = re.compile(r"^(?:\(?[A-Z]\.|(?:[A-Za-z]\.){2,}|(?:St|Ave|Dept|No|Nos|Mr|Ms|Mrs|Dr|Inc|Co|Corp|Jr|Sr|vs|approx"
-                   r"|Blvd|Rd|Pl|Pkwy|Bldg|Fl|Rm|Ste|Div|Mt|Ft)\.)$")
+                   r"|Blvd|Rd|Pl|Pkwy|Bldg|Fl|Rm|Ste|Div|Mt|Ft|bet|btw|btwn|Sq|Gov|incl)\.)$")
 _PREFIX = re.compile(r"(?i)^(?:requests?\s*[:\-–]\s*|please\s+)")
 
 
@@ -496,7 +496,8 @@ parts.append('<script type="application/json" id="cbData">' + script_json(DATA) 
 parts.append('<script>window.pageYear=' + json.dumps(FY) + ';window.boardPdf=' + json.dumps(board_pdf)
              + ';window.repoUrl=' + json.dumps(REPO_URL) + ';window.boardName=' + json.dumps(board_name)
              + ';window.boardFull=' + json.dumps(board_full) + ';window.yearUrl=' + json.dumps(YEAR_URL)
-             + ';window.filterKind=' + json.dumps(FILTER_KIND) + ';window.contacts=' + script_json(load_contacts())
+             + ';window.filterKind=' + json.dumps(FILTER_KIND) + ';window.noRequests=' + json.dumps(NO_REQUESTS)
+             + ';window.contacts=' + script_json(load_contacts())
              + ';</script>')
 parts.append("<script>\n" + asset("table.js") + "</script>")
 parts.append(asset("letter_panel.html"))

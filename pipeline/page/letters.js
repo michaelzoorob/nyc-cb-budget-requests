@@ -35,7 +35,7 @@
   function clip(s,max){ s=(s||'').replace(/\s+/g,' ').trim(); if(s.length<=max) return s;
     var c=s.slice(0,max), d=c.lastIndexOf('. '); return d>max*0.5?c.slice(0,d+1):c.replace(/\s+\S*$/,'')+'…'; }
   // A response's sentences, without breaking at "U.S." or "St." or inside a URL.
-  var ABBR=/^(?:\(?[A-Z]\.|(?:[A-Za-z]\.){2,}|(?:St|Ave|Dept|No|Nos|Mr|Ms|Mrs|Dr|Inc|Co|Corp|Jr|Sr|vs|approx|Blvd|Rd|Pl|Pkwy|Bldg|Fl|Rm|Ste|Div)\.)$/;
+  var ABBR=/^(?:\(?[A-Z]\.|(?:[A-Za-z]\.){2,}|(?:St|Ave|Dept|No|Nos|Mr|Ms|Mrs|Dr|Inc|Co|Corp|Jr|Sr|vs|approx|Blvd|Rd|Pl|Pkwy|Bldg|Fl|Rm|Ste|Div|bet|btw|btwn|Sq|Gov|incl)\.)$/;
   function sentences(s){ s=(s||'').replace(/\s+/g,' ').trim(); var out=[], start=0, re=/[.!?]+(?=\s|$)/g, m;
     while((m=re.exec(s))){ var end=m.index+m[0].length, w=(/\S+$/.exec(s.slice(start,end))||[''])[0];
       if(end<s.length&&ABBR.test(w)) continue; out.push(s.slice(start,end).trim()); start=end; }
@@ -106,7 +106,7 @@
       cds:(d.cd||'').split('|').filter(Boolean).map(Number), where:d.cw||'',
       hist:(d.hy||'').split('|').filter(function(y){ return y&&+y<=+FY; }), prior:d.pr||'',
       // plain-language descriptions (label_letters/): what the board asked for, and what the agency and OMB said
-      rd:d.rd||'', ad:d.ad||'', od:d.od||'', loc:d.loc||'',
+      rd:noBooks(d.rd), ad:d.ad||'', od:d.od||'', loc:d.loc||'',
       // local data from the City's open data (letter_facts.py), each {k, t, s, u}
       facts:factsOf(w)};
   }
@@ -122,11 +122,14 @@
   // "every year since FY2024" when the years run without a gap to this one, and "also in
   // FY2026" when that is only last year.
   function histSentence(r){ var h=r.hist; if(h.length<2) return '';
+    if(h.length===2) return 'We also made this request in FY'+h[0]+'.';
+    // The City published nothing for a few boards in some years (Brooklyn CB6 in FY2020 and
+    // FY2025), so those letters count only the years they can.
+    var none=(window.noRequests||{})[r.board]||[], blank=none.some(function(y){ return +y>+h[0]&&+y<=+FY; });
     var every=+h[h.length-1]===+FY&&h.every(function(y,i){ return !i||+y===+h[i-1]+1; });
-    if(every&&h.length===2) return 'We also made this request in FY'+h[0]+'.';
     // The data starts in FY2020, and many boards had asked for years before that.
-    var since=+h[0]===2020?'at least FY2020':'FY'+h[0];
-    return every?'We’ve made this request every year since '+since+'.':'We’ve made this request in '+h.length+' of the '+(+FY-h[0]+1)+' budget years since FY'+h[0]+'.'; }
+    var since=+h[0]===2020||none.indexOf(String(h[0]-1))>-1?'at least FY'+h[0]:'FY'+h[0];
+    return every?'We’ve made this request every year since '+since+'.':'We’ve made this request in '+(blank?'at least '+h.length:h.length+' of the '+(+FY-h[0]+1))+' budget years since FY'+h[0]+'.'; }
 
   function recipients(r){
     var out=[], a=r.action;
@@ -153,6 +156,9 @@
           label:nm+(o.mine?' (your contact)':''), on:wantA&&main&&o===pick}); });
       if(!offs.length&&main) out.push({kind:'agency', ag:ag, orig:false, o:{office:'', person:'', email:'', form:'', phone:''},
         id:'ag|'+ag, name:ag, label:ag+' (no contact on file)', on:wantA}); });
+    // Two offices under one name (DCAS's budget response contacts) are told apart by address.
+    out.forEach(function(x){ if(x.o.email&&out.some(function(y){ return y!==x&&y.name===x.name; })) x.dup=1; });
+    out.forEach(function(x){ if(x.dup){ x.name+=', '+x.o.email; x.label=x.name; } });
     // Council Members: the member for the request's site when the site is known,
     // otherwise those whose districts cover at least 10% of the board's land.
     var ov=(C.boardCouncil[r.board]||[]).slice(), seen={};
@@ -211,7 +217,7 @@
   // A response that asks the board where the work is needed.
   var LOCATIONS=/(?:provide|submit|send|specif|need|requir|clarif|which|what|identify|more|further)[^.]{0,60}\b(?:locations?|address(?:es)?|intersections?)\b/i;
   // A response that says the request is for someone else, though it names no one.
-  var NOTOURS=/\bnot (?:a request for|for|meant for|under|within|(?:the |a )?(?:appropriate|responsible|right|relevant|applicable))\b[^.]{0,40}\b(?:agency|jurisdiction|purview|DCAS|DOT|DPR|Parks|NYPD|DSNY|DEP|SBS|EDC|HPD|DOB|DCP|DFTA|OTI)\b|(?:outside|beyond)[^.]{0,30}(?:jurisdiction|purview|scope)|does not (?:own|manage|maintain|operate)\b/i;
+  var NOTOURS=/\bnot (?:a request for|for|meant for|under|within|(?:the |a )?(?:appropriate|responsible|right|relevant|applicable))\b[^.]{0,40}\b(?:agency|jurisdiction|purview|DCAS|DOT|DPR|Parks|NYPD|DSNY|DEP|SBS|EDC|HPD|DOB|DCP|DFTA|OTI)\b|(?:outside|beyond)[^.]{0,30}(?:jurisdiction|purview|scope)|does not (?:own|manage|maintain|operate)\b|not (?:a )?part of (?:our|the)\b[^.]*\b(?:system|network|portfolio)\b/i;
   // A response that says yes.
   var YES=/^\W*(?:the )?agency supports and can accommodate/i, NO=/^\W*(?:the )?agency (?:supports but cannot|does not support)/i;
   // A response that calls the request completed.
@@ -317,8 +323,7 @@
       discuss:['set up a meeting with '+ag+' about this request', 'setting up a meeting with '+ag+' about this request'],
       clarify:['set up a meeting with '+ag+' to go over this request', 'setting up a meeting with '+ag+' to go over this request'],
       redirect:['get '+ag+' to take up this request', 'getting '+ag+' to take up this request'],
-      channel:['get '+ag+' to take up this request', 'getting '+ag+' to take up this request']}[r.purpose]
-      ;
+      channel:['get '+ag+' to take up this request', 'getting '+ag+' to take up this request']}[r.purpose];
     var on=['follow up with '+ag+' and move this request forward', 'following up with '+ag+' and moving this request forward'];
     if((r.purpose==='status'&&NO.test(r.ar))||(r.purpose==='channel'&&YES.test(r.ar))) help=on;
     if((r.purpose==='reconsider'&&NOTOURS.test(r.ar))||(r.purpose==='redirect'&&!r.dest)) help=['find the agency that can take up this request', 'finding the agency that can take up this request'];
@@ -404,7 +409,21 @@
   var ASK=/^(?:requests?\s*[:\-–]\s*|please\s+)?(provide|fund|build|construct|reconstruct|install|repair|replace|renovate|upgrade|restore|create|establish|expand|increase|hire|add|allocate|conduct|study|develop|improve|maintain|support|continue|extend|implement|design|acquire|purchase|assign|enhance|rehabilitate|resurface|repave|plant|clean|remove|convert|open|keep|train|complete|reduce|ensure|update|modernize|redesign|investigate|evaluate|assess|reinstate|retain|preserve|protect|enforce|dredge|demolish|relocate|reopen|rebuild|widen|fix|address|resume|prevent|prohibit|expedite)\b/i;
   // The City's text can carry a stray "Explanation:" label, quotation marks lost as "?" and a
   // missing space after a period; a quote is cleaned of them.
-  function cleanQuote(s){ return (s||'').replace(/^\s*(?:Request:\s*)?(?:Explanation:\s*)?/i,'').replace(/([.!?])\s*Explanation:\s*/g,'$1 ').replace(/([^.!?\s])\s*Explanation:\s*/g,'$1. ')
+  // Some boards wrote their own bookkeeping into a request ("; Bronx CB 3 capital budget request
+  // #17; Tracking Code: 103200801C;" or "[formerly Tracking Code 202200006C]"), which a letter
+  // leaves out as it does the City's.
+  var BOOKS=new RegExp('[;,]?\\s*(?:'+[
+      "FY ?['’]? ?\\d{2,4} priority request ?#? ?\\d+",
+      '(?:(?:Bronx|Brooklyn|Manhattan|Queens|Staten Island) +)?(?:CB ?#? ?\\d+ +)?(?:capital|expense) +(?:budget +)?(?:priority +)?(?:requests? *)?# ?\\d+(?: in FY ?\\d+)?(?=\\s*(?:[;,.()]|$))',
+      '[\\[(]?\\s*(?:(?:formerly|part of last year[\'’]s|refer to|FY ?\\d{4}) +)?(?:tr?ack(?:ing)? (?:code|number) *[:;]? *)?\\b\\d{9}[CE]\\b(?: *Priority *# *\\d+)?\\s*[\\])]?'
+    ].join('|')+')\\s*([;,.:–-]?)\\s*','gi');
+  function noBooks(s){ s=s||'';
+    return s.replace(BOOKS,function(m,end,at){ var was=s.slice(0,at), next=s.slice(at+m.length);
+        if(/\btracking\s*$/i.test(was)) return m;                       // "our response to tracking 212202003C was"
+        var over=!was.trim()||/[.!?;,:–-]\s*$/.test(was);
+        return !next?(over||end!=='.'?'':'.'):over?' ':(end==='.'?'. ':'; '); })
+      .replace(/^[\s;,.:–-]+/,'').replace(/\s+/g,' ').trim(); }
+  function cleanQuote(s){ return noBooks(s).replace(/^\s*(?:Request:\s*)?(?:Explanation:\s*)?/i,'').replace(/([.!?])\s*Explanation:\s*/g,'$1 ').replace(/([^.!?\s])\s*Explanation:\s*/g,'$1. ')
     .replace(/\?([A-Z][^?\n]{0,40}?)\?/g,'‘$1’').replace(/([a-z]{2})\.([A-Z][a-z])/g,'$1. $2'); }
   function askQuote(r){ var p=sentences(cleanQuote(r.expl)).filter(function(x){ return /[A-Za-z]{3}/.test(x); }), n=3;
     for(var j=0;j<Math.min(3,p.length);j++) if(ASK.test(p[j])){ n=Math.max(j+1,2); break; }
@@ -434,7 +453,14 @@
   // same on its own ("said it supports the request but doesn't have capital funding for the
   // project"). In a description "it" is the agency, so "because it doesn't ..." loses its "it".
   var NO_MONEY=/but can’t accommodate it because (?:it (?=(?:doesn’t have|does not have|has no|lacks|(?:needs|requires) (?:additional |more |capital )?fund(?:s|ing)|can’t (?:solely )?fund)\b)|(?=(?:(?:capital |additional |more )?funding (?:isn’t|is not|can’t|cannot|is needed|hasn’t|has not)|there(?:’s| is) no (?:capital )?funding)\b))/;
-  function plainSaid(d){ return d.replace(NO_MONEY,'but ').replace(/but can’t accommodate it without more funding/,'but would need more funding to do it'); }
+  // An agency's reference number for its own file ("case number DOT-729008-R4D2") tells the reader
+  // of a letter nothing. The panel's copy of the response still has it.
+  var FILE='[A-Z]{2,5}-\\d{5,6}-\\w{4}\\b';
+  function noFiles(d){ return d.replace(new RegExp('\\b(duplicate of) request '+FILE,'g'),'$1 another request')
+    .replace(new RegExp(',? ?(?:\\b(?:under|with) )?(?:\\b(?:tracking|reference|case) (?:number|code) |\\bcase |\\bcode )?\\b'+FILE,'g'),'')
+    .replace(/,? ?(?:\b(?:under|with) )?\b(?:tracking|reference|case) (?:number|code) (?!\d{9}[A-Z])[\w-]*\d[\w-]*,?/g,'')
+    .replace(/\b(space request) \d{2}-\d{4}\b/gi,'$1'); }
+  function plainSaid(d){ return noFiles(d).replace(NO_MONEY,'but ').replace(/but can’t accommodate it without more funding/,'but would need more funding to do it'); }
   // A response that cites another of the board's requests by its tracking code ("a duplicate of
   // 209202726C") names it by what it asks instead, up to its first comma, and a code that is the
   // request's own reads "this same request".
@@ -491,7 +517,7 @@
   // A DCP category title's "(i.e. ...)" list is dropped. A title still too long loses its
   // other asides, then a closing list of examples ("such as ...", "e.g. ..."), before any cut,
   // and a cut never leaves a parenthesis open.
-  function shortTitle(t,max){ t=(t||'').replace(/\s*\((?:i\.e\.|e\.g\.)[^)]*\)?/gi,'').replace(/\s+/g,' ').trim().replace(/[\s.,;:]+$/,'').replace(/\s+(?:and|or|of|to|the|for|with|&)$/i,'');
+  function shortTitle(t,max){ t=noBooks(t).replace(/\s*\((?:i\.e\.|e\.g\.)[^)]*\)?/gi,'').replace(/\s+/g,' ').trim().replace(/[\s.,;:]+$/,'').replace(/\s+(?:and|or|of|to|the|for|with|&)$/i,'');
     t=t.replace(/\(([^)]*)$/,'$1').replace(/\s+/g,' ');          // a parenthesis the title never closes
     if((t.match(/"/g)||[]).length%2) t=t.replace(/"([^"]*)$/,'$1');  // and a quotation mark
     if(t.length>max) t=t.replace(/\s*\([^)]*\)/g,'').trim();
@@ -609,14 +635,44 @@
   // A request can have a letter to each of several recipients. Its mark lists everyone a letter
   // went to, and a letter counts as sent when its own recipients are all on the list. (A mark
   // from before names were kept counts for every letter.)
+  // Each change starts from what the browser has saved, since the page may be open in two tabs.
   function letterSent(rows,to){ return rows.length>0&&rows.every(function(r){ var m=sent[r.key]; return !!m&&(!m.to||!m.to.length||to.every(function(n){ return m.to.indexOf(n)>-1; })); }); }
-  function markSent(rows,to){ var d=today(); rows.forEach(function(r){ var was=sent[r.key]&&sent[r.key].to||[];
-      sent[r.key]={d:d, to:was.concat(to.filter(function(n){ return was.indexOf(n)<0; }))}; paintSent(r.row); }); save('cbFollowupSent',sent); renderCards(); }
-  function unmark(rows,to){ rows.forEach(function(r){ var m=sent[r.key]; if(!m) return; var left=(m.to||[]).filter(function(n){ return to.indexOf(n)<0; });
-      if(left.length) m.to=left; else delete sent[r.key]; paintSent(r.row); }); save('cbFollowupSent',sent); renderCards(); }
+  function sentOn(m,n){ return m.on&&m.on[n]||m.d; }
+  function saveSent(rows){ save('cbFollowupSent',sent); marksChanged=true; rows.forEach(function(r){ paintSent(r.row); }); renderCards(); }
+  // Marks each request as sent to each name, today unless it already has a date for that name.
+  // Returns the marks this added, so that undoing it leaves the earlier ones.
+  function markSent(rows,to){ var d=today(), added=[]; sent=load('cbFollowupSent',sent); rows.forEach(function(r){
+      if(sent[r.key]&&!(sent[r.key].to||[]).length) return;
+      var m=sent[r.key]||{to:[]}, on={}; m.to=m.to||[]; m.to.forEach(function(n){ on[n]=sentOn(m,n); });
+      to.forEach(function(n){ if(!on[n]){ on[n]=d; m.to.push(n); added.push(r.key+'|'+n); } });
+      sent[r.key]={d:lastDate(on)||d, to:m.to, on:on}; }); saveSent(rows); return added; }
+  function unmark(rows,to,only){ sent=load('cbFollowupSent',sent); rows.forEach(function(r){ var m=sent[r.key]; if(!m) return; var on={};
+      var left=(m.to||[]).filter(function(n){ return to.indexOf(n)<0||(only&&only.indexOf(r.key+'|'+n)<0); });
+      left.forEach(function(n){ on[n]=sentOn(m,n); });
+      if(left.length) sent[r.key]={d:lastDate(on), to:left, on:on}; else delete sent[r.key]; }); saveSent(rows); }
+  function lastDate(on){ return Object.keys(on).map(function(n){ return on[n]; }).sort().pop(); }
+  // "Oct 1, 2026 to Council Member Julie Won; Nov 15, 2026 to ...", one date at a time.
+  function sentText(m,fmt){ if(!m.to||!m.to.length) return fmt(m.d); var by={}; m.to.forEach(function(n){ var d=sentOn(m,n); (by[d]||(by[d]=[])).push(n); });
+    return Object.keys(by).sort().map(function(d){ return fmt(d)+' to '+andList(by[d]); }).join('; '); }
+  var marksChanged=false, justSent={};
+  // An edited letter whose draft has since changed (another recipient, a box checked) takes in the
+  // change: each paragraph of the old draft still in the letter gives way to its new version, and
+  // paragraphs added or dropped go in or out. What the user wrote stays.
+  function rebase(text,was,now){ var A=was.split('\n\n'), B=now.split('\n\n'), P=text.split('\n\n'), i=0, j=0, last=-1;
+    var at=function(p){ return P.indexOf(p); }, keep=function(p){ return B.indexOf(p)>-1; }, had=function(p){ return A.indexOf(p)>-1; };
+    while(i<A.length||j<B.length){
+      if(i<A.length&&j<B.length&&A[i]===B[j]){ if(at(A[i])>-1) last=at(A[i]); i++; j++; }
+      else if(i<A.length&&!keep(A[i])){ var k=at(A[i]), swap=j<B.length&&!had(B[j]);
+        if(k>-1){ if(swap){ P[k]=B[j]; last=k; } else { P.splice(k,1); last=k-1; } }
+        else for(var q=0;q<P.length;q++) if(P[q].indexOf(A[i])>-1){ P[q]=P[q].replace(A[i],swap?B[j]:'').replace(/ {2,}/g,' ').trim(); last=q; break; }
+        i++; if(swap) j++; }
+      else if(j<B.length&&!had(B[j])){ P.splice(++last,0,B[j]); j++; }
+      else { i++; j++; } }
+    return P.join('\n\n'); }
   // One letter card. key keeps a user's edits while the page is open, through redraws and when the
-  // panel is closed and opened again: the text under key, the subject under key|s and the
-  // signature the text ended with under key|g. sig is the signature in the text.
+  // panel is closed and opened again: the text under key, the subject under key|s, the
+  // signature the text ended with under key|g and the draft it was edited from under key|b.
+  // sig is the signature in the text.
   function letterCard(key,toLabel,xs,subj,body,rows,full){
     var emails=xs.map(function(x){return x.o.email;}).filter(Boolean), forms=xs.filter(function(x){return !x.o.email&&x.o.form;});
     var w=document.createElement('div'); w.className='fu-letter';
@@ -630,13 +686,14 @@
     var subjEl=w.querySelector('.fu-subj'), bodyEl=w.querySelector('.fu-body');
     var sig=signature(full), first=body+'\n\n'+sig, was=edits[key+'|g'];
     if(edits[key]!=null&&was&&was!==sig&&edits[key].slice(-was.length)===was) edits[key]=edits[key].slice(0,-was.length)+sig;   // a name typed since
-    if(edits[key]!=null) edits[key+'|g']=sig;
+    if(edits[key]!=null&&edits[key+'|b']!==body) edits[key]=rebase(edits[key],edits[key+'|b'],body);
+    if(edits[key]!=null){ edits[key+'|g']=sig; edits[key+'|b']=body; }
     var text=edits[key]!=null?edits[key]:first;
     subjEl.value=edits[key+'|s']!=null?edits[key+'|s']:subj; bodyEl.value=text; w.dataset.sig=sig; w.dataset.full=full; w.dataset.key=key;
-    bodyEl.addEventListener('input',function(){ edits[key]=bodyEl.value; edits[key+'|g']=w.dataset.sig; warn(); });
+    bodyEl.addEventListener('input',function(){ edits[key]=bodyEl.value; edits[key+'|g']=w.dataset.sig; edits[key+'|b']=body; warn(); });
     subjEl.addEventListener('input',function(){ edits[key+'|s']=subjEl.value; warn(); });
     var undo=w.querySelector('.fu-undo');
-    undo.addEventListener('click',function(){ delete edits[key]; delete edits[key+'|s']; delete edits[key+'|g'];
+    undo.addEventListener('click',function(){ delete edits[key]; delete edits[key+'|s']; delete edits[key+'|g']; delete edits[key+'|b'];
       subjEl.value=subj; bodyEl.value=body+'\n\n'+w.dataset.sig; warn(); bodyEl.focus(); });
     function warn(){ undo.hidden=edits[key]==null&&edits[key+'|s']==null; var n=mailHref(emails,subjEl.value,bodyEl.value).length, el=w.querySelector('.fu-warn');
       el.hidden=!(emails.length&&n>1900); el.textContent='This letter is long for an email link. If your email program cuts it off, use Copy letter.'; }
@@ -648,10 +705,10 @@
     var m=w.querySelector('.fu-mail');
     if(m) m.addEventListener('click',function(e){ e.preventDefault(); location.href=mailHref(emails,subjEl.value,bodyEl.value); });
     w.querySelector('.fu-sentbtn').addEventListener('click',function(){
-      if(letterSent(rows,names)) unmark(rows,names); else markSent(rows,names);
-      var now=letterSent(rows,names);
-      this.textContent=now?'Sent ✓ (undo)':(rows.length>1?'Mark these '+rows.length+' requests sent':'Mark as sent'); });
-    return w;
+      if(letterSent(rows,names)){ unmark(rows,names,justSent[key]); delete justSent[key]; } else justSent[key]=markSent(rows,names);
+      paintBtn(); });
+    function paintBtn(){ w.querySelector('.fu-sentbtn').textContent=letterSent(rows,names)?'Sent ✓ (undo)':(rows.length>1?'Mark these '+rows.length+' requests sent':'Mark as sent'); }
+    w.repaint=paintBtn; return w;
   }
   // A new name or title updates each letter's signature in place, keeping any edits.
   function updateSignatures(){
@@ -663,9 +720,9 @@
     });
   }
   // Adding or removing a contact keeps the recipients already chosen. A contact just added is chosen.
-  function relist(added){ var on={}; list.forEach(function(x){ on[x.id]=x.on; });
+  function relist(added,quiet){ var on={}; list.forEach(function(x){ on[x.id]=x.on; });
     list=recipients(cur); list.forEach(function(x){ if(x.id in on) x.on=on[x.id]; else if(added!==undefined) x.on=!!x.o.mine&&x.o.email===added; });
-    renderRecips(); renderLetters(); var s=document.querySelector('#fuRecips summary'); if(s) s.focus(); }
+    renderRecips(); renderLetters(); var s=document.querySelector('#fuRecips summary'); if(s&&!quiet) s.focus(); }
   function renderRecips(){
     var box=document.getElementById('fuRecips'); box.innerHTML='';
     var heads={agency:'Agency',council:'Council Members',bp:'Borough President'}, last='', agencies=[];
@@ -676,7 +733,7 @@
       l.innerHTML='<input type="checkbox" data-i="'+i+'"'+(x.on?' checked':'')+'><span><b>'+esc(x.label)+'</b><br><small>'+(contactBits(x.o)||'no email or form on file')+'</small></span>';
       box.appendChild(l);
       [].forEach.call(l.querySelectorAll('[data-forget]'),function(b){ b.addEventListener('click',function(e){ e.preventDefault();
-        mine[x.ag].splice(+b.dataset.forget,1); if(!mine[x.ag].length) delete mine[x.ag]; save('cbFollowupContacts',mine); relist(); }); });
+        mine=load('cbFollowupContacts',mine); mine[x.ag]=(mine[x.ag]||[]).filter(function(m){ return m.email!==x.o.email||m.name!==x.o.person; }); if(!mine[x.ag].length) delete mine[x.ag]; save('cbFollowupContacts',mine); relist(); }); });
     });
     var ag=cur.dest||cur.agency;
     if(ag&&ag!=='Other'){
@@ -688,7 +745,7 @@
         var n=f.querySelector('[data-f=name]').value.trim(), e=f.querySelector('[data-f=email]').value.trim();
         var em=f.querySelector('[data-f=email]'), ok=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
         em.setCustomValidity(ok?'':'Enter an email address, such as name@agency.nyc.gov.'); if(!ok){ em.reportValidity(); return; }
-        (mine[ag]=mine[ag]||[]).push({name:n, email:e}); save('cbFollowupContacts',mine);
+        mine=load('cbFollowupContacts',mine); (mine[ag]=mine[ag]||[]).push({name:n, email:e}); save('cbFollowupContacts',mine);
         relist(e); });
       f.querySelector('[data-f=email]').addEventListener('input',function(){ this.setCustomValidity(''); });
       box.appendChild(f);
@@ -703,7 +760,7 @@
     if(!sel.length){ box.innerHTML='<p class="fu-empty">Select at least one recipient to draft a letter.</p>'; return; }
     var groups=mode==='joint'?[sel]:sel.map(function(x){return [x];});
     groups.forEach(function(g){
-      var key=cur.key+'|one|'+g.map(function(x){return x.label;}).join(';');
+      var key=cur.key+(mode==='joint'?'|joint':'|one|'+g[0].id);
       box.appendChild(letterCard(key, g.map(function(x){return x.name;}).join('; '), g, subject(cur,g), letterBody(cur,g), [cur], cur.full));
     });
   }
@@ -725,7 +782,7 @@
       else meta+='<div class="fu-small">The response names another process or program. The letter below asks the agency about it.</div>'; }
     else if(cur.url) meta+='<div class="fu-small">The response links to <a href="'+esc(href(cur.url))+'" target="_blank" rel="noopener">'+esc(clip(cur.url,80))+'</a></div>';
     if(cur.action==='No follow-up needed') meta+='<div class="fu-small">No follow-up is needed. Select a recipient to draft a letter anyway.</div>';
-    var st=sent[cur.key]; if(st) meta+='<div class="fu-small fu-sentnote">Marked sent '+esc(niceDate(st.d))+(st.to&&st.to.length?' to '+esc(st.to.join('; ')):'')+'.</div>';
+    var st=sent[cur.key]; if(st) meta+='<div class="fu-small fu-sentnote">Marked sent '+esc(sentText(st,niceDate))+'.</div>';
     document.getElementById('fuMeta').innerHTML=meta;
     document.getElementById('fuAsOf').textContent=C.asOf?'council contacts as of '+C.asOf:'as published';
     document.getElementById('fuFactSec').hidden=!cur.facts.length;
@@ -770,8 +827,10 @@
     });
   }
   // A list of sent or unsent letters takes in what was marked while the panel was open.
-  function close(){ dlg.hidden=true; document.body.classList.remove('fu-lock'); if(window.cbRowFilter) T.apply();
-    if(lastFocus&&lastFocus.isConnected) lastFocus.focus(); else { var q=document.getElementById('q'); if(q) q.focus({preventScroll:true}); } }
+  // The request, or the one that takes its place, stays where it was on the screen.
+  function close(){ dlg.hidden=true; document.body.classList.remove('fu-lock'); var f=lastFocus;
+    if(window.cbRowFilter&&marksChanged){ var r=cur&&T.hold(cur.row,function(){ T.apply(); }); if(!cur) T.apply(); if(!f||!f.isConnected) f=r&&r.el.querySelector('.fu-btn'); }
+    marksChanged=false; if(!f||!f.isConnected) f=document.getElementById('q'); if(f) f.focus({preventScroll:true}); }
 
   // ---- the table: sent marks, counts, the Follow-up menu ----
   // The date of a sent letter shows in the row's Follow-up cell. The table script calls this for
@@ -779,7 +838,7 @@
   function paintSent(w){ var cell=w.el&&w.el.querySelector('.fu-cell'); if(!cell) return; var b=cell.querySelector('.fu-sent'), s=sent[rowKey(w)];
     if(s){ if(!b){ b=document.createElement('span'); b.className='fu-sent'; cell.insertBefore(b,cell.querySelector('.fu-btn')); } b.textContent='Sent '+niceDate(s.d).replace(/, \d{4}$/,''); }
     else if(b) b.remove(); }
-  function unsent(w){ return !sent[rowKey(w)]; }
+  function unsent(w){ var a=val(w,'Follow-up'); return !!a&&a!=='No follow-up needed'&&!sent[rowKey(w)]; }
   function isSent(w){ return !!sent[rowKey(w)]; }
   var fuSel=document.getElementById('fuSel'), cards=document.getElementById('fuCards');
   function renderCards(){
@@ -814,24 +873,17 @@
   window.cbUrlExtras=function(p){ if(window.cbRowFilter===unsent) p.set('fu','unsent'); else if(window.cbRowFilter===isSent) p.set('fu','sent'); };
   window.cbCsvExtras={cols:['Tracking Code','Follow-up Agency','Follow-up Why','Requested In','Letter Sent','Letter Sent To'],
     values:function(w){ var s=sent[rowKey(w)];
-      return [w.d.tc||'', w.d.fa||'', w.d.why||'', (w.d.hy||'').split('|').filter(function(y){ return y&&+y<=+FY; }).map(function(y){return 'FY'+y;}).join(', '), s?s.d:'', s&&s.to?s.to.join('; '):'']; }};
+      return [w.d.tc||'', w.d.fa||'', w.d.why||'', (w.d.hy||'').split('|').filter(function(y){ return y&&+y<=+FY; }).map(function(y){return 'FY'+y;}).join(', '), s?s.d:'', s&&s.to?s.to.map(function(n){ return n+(sentOn(s,n)===s.d?'':' ('+sentOn(s,n)+')'); }).join('; '):'']; }};
   document.addEventListener('cb:applied',function(){ renderCards(); syncSel(); });
 
   [fuName,fuRole].forEach(function(el){ el.addEventListener('input',updateSignatures); });
   document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.fu-btn'); if(b) open(T.rowOf(b.closest('tr'))); });
   document.getElementById('fuRecips').addEventListener('change',function(e){ var i=e.target.getAttribute('data-i'); if(i===null) return; list[+i].on=e.target.checked; renderLetters(); });
   [].forEach.call(document.querySelectorAll('input[name=fuMode]'),function(r){ r.addEventListener('change',function(){ mode=r.value; renderLetters(); }); });
-  // A letter the user has edited keeps the edits, as when recipients change.
   document.getElementById('fuDisc').addEventListener('change',function(){ askDisc=this.checked; if(cur) renderLetters(); else if(digest) renderDigest(); });
-  // A letter the user has edited keeps the edits: the fact is taken out of it, or put back
-  // after the request's paragraph, where a new letter has it.
-  function dropFact(s,t){ return s.indexOf(t)<0?s:s.replace(t,'').replace(/ {2,}/g,' ').replace(/ +\n/g,'\n').replace(/\n +/g,'\n').replace(/\n{3,}/g,'\n\n'); }
-  function addFact(s,t){ if(s.indexOf(t)>-1) return s; var p=s.split('\n\n'); p.splice(Math.min(2,p.length),0,t); return p.join('\n\n'); }
   document.getElementById('fuFacts').addEventListener('change',function(e){
     var i=e.target.getAttribute('data-fi'); if(i===null||!cur) return;
-    var k=cur.key+'|'+i, t=cur.facts[+i].t;
-    if(e.target.checked) delete factOff[k]; else factOff[k]=1;
-    Object.keys(edits).forEach(function(ek){ if(ek.indexOf(cur.key+'|one|')===0&&!/\|[sg]$/.test(ek)) edits[ek]=e.target.checked?addFact(edits[ek],t):dropFact(edits[ek],t); });
+    var k=cur.key+'|'+i; if(e.target.checked) delete factOff[k]; else factOff[k]=1;
     renderLetters(); });
   dlg.querySelector('.fu-x').addEventListener('click',close);
   // Only a press that also began on the backdrop closes the panel: selecting text can end there.
@@ -842,6 +894,14 @@
     // Tab goes around the panel rather than into the page behind it.
     if(e.key==='Tab'){ var f=[].filter.call(dlg.querySelectorAll('button,a[href],input,textarea,summary'),function(x){ return !x.disabled&&x.getClientRects().length; }), a=f[0], z=f[f.length-1], at=document.activeElement;
       if(!dlg.contains(at)){ e.preventDefault(); a.focus(); } else if(e.shiftKey&&at===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey&&at===z){ e.preventDefault(); a.focus(); } } });
+
+  // What another tab saves shows here too.
+  window.addEventListener('storage',function(e){
+    if(e.key==='cbFollowupContacts'){ mine=load(e.key,{}); if(cur&&!dlg.hidden) relist(undefined,true); }
+    if(e.key==='cbFollowupSent'){ sent=load(e.key,{}); T.rows.forEach(paintSent); renderCards(); [].forEach.call(document.querySelectorAll('#fuLetters .fu-letter'),function(w){ w.repaint(); }); } });
+  // Printing with the panel open prints the letters, each box as tall as its text.
+  window.addEventListener('beforeprint',function(){ if(!dlg.hidden) [].forEach.call(dlg.querySelectorAll('.fu-body'),function(b){ b.style.height='auto'; b.style.height=(b.scrollHeight+40)+'px'; }); });
+  window.addEventListener('afterprint',function(){ [].forEach.call(dlg.querySelectorAll('.fu-body'),function(b){ b.style.height=''; }); });
 
   window.cbOnRow=paintSent; T.rows.forEach(paintSent);
   var fu0=new URLSearchParams(window.cbInitialSearch||'').get('fu');

@@ -26,7 +26,7 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from shared import YEARS, LATEST  # noqa: E402
+from shared import NO_REQUESTS, YEARS, LATEST  # noqa: E402
 from topics import AREAS, TOPICS, topic_of  # noqa: E402
 
 DATA = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/Downloads")
@@ -105,7 +105,9 @@ def requests(fy):
     first = int(min(YEARS))
     ys = d["History Years"].map(lambda h: sorted({int(y) for y in str(h).split("|") if y.strip().isdigit() and int(y) <= int(fy)} | {int(fy)}))
     d["years"] = ys.map(len)
-    d["every"] = ys.map(lambda y: y == list(range(first, int(fy) + 1)))
+    # Every year since the first, leaving out a board's years with no published requests.
+    d["every"] = [y == [n for n in range(first, int(fy) + 1) if str(n) not in NO_REQUESTS.get(b, [])]
+                  for y, b in zip(ys, d["Board"])]
     return d
 
 

@@ -358,7 +358,13 @@ Other changes in this round:
   title three or more boards use. "Reconstruct streets" becomes "Fund the reconstruction and
   widening of Huguenot Avenue".
 - The data starts in FY2020, so a request made every year says "since at least FY2020". One made
-  in some years says "in 7 of the 8 budget years since FY2020".
+  in some years says "in 7 of the 8 budget years since FY2020". The City published nothing for
+  Brooklyn CB6 in FY2020 and FY2025 or for Brooklyn CB12 in FY2025 (`NO_REQUESTS` in
+  `pipeline/shared.py`), so their letters say "in at least 6 budget years since FY2021".
+- No letter repeats a code. An agency's own file number ("case number DOT-729008-R4D2") is left
+  out of what the agency said, and so is the bookkeeping some boards write into a request
+  ("; Bronx CB 3 capital budget request #17; Tracking Code: 103200801C"). The panel still shows
+  the agency's full response. A test in `tests/pages.test.js` checks every year.
 - The City's stock answer and the agency's own words are two sentences ("Your agency said it
   doesn't support the request. It also said that …").
 - A letter to the agency a response pointed to calls it "your agency". A response that points to
