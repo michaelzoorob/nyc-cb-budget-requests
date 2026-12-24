@@ -124,9 +124,10 @@
     updBoard();
   }
   // ?id= shows one request (a link from the stories page). An id this year's page lacks is ignored.
-  var reqId='';
+  var reqId='';                          // one request, by its id or its tracking code
+  function isReq(r){ return r.d.id===reqId||r.d.tc===reqId; }
   function rowOk(r){
-    if(reqId && r.d.id!==reqId) return false;
+    if(reqId && !isReq(r)) return false;
     if(absentReq.length && boardPick.size===0) return false;
     if(boardPick.size && !boardPick.has(r.d.board)) return false;
     if(commFilter && ((r.d.committees||'').split('|').indexOf(commFilter)===-1)) return false;
@@ -144,12 +145,14 @@
     n.textContent=(names.length===1?names[0]+' has':names.join(', ')+' have')+' no FY'+FY+' requests in NYC Open Data\'s Register or in DCP\'s Statement PDFs.';
     n.style.display='block';
   }
+  // Clearing a chip moves the focus to the chip that takes its place, or to the search box.
+  function chipFocus(i){ var xs=document.querySelectorAll('#chips .chip button[aria-label]'); (xs[Math.min(i,xs.length-1)]||q).focus({preventScroll:true}); }
   function renderChips(){
     var box=document.getElementById('chips'); if(!box) return;
     box.innerHTML='';
-    if(reqId){ var one=rows.filter(function(r){return r.d.id===reqId;})[0], c1=document.createElement('span'), x1=document.createElement('button');
+    if(reqId){ var one=rows.filter(isReq)[0], c1=document.createElement('span'), x1=document.createElement('button');
       c1.className='chip'; c1.innerHTML='<span><b>Request:</b> '+esc(one.v[LABELS.indexOf('Title')].slice(0,80))+'</span>';
-      x1.type='button'; x1.title='Show the other requests'; x1.setAttribute('aria-label','Clear the single request'); x1.textContent='×'; x1.onclick=function(){reqId=''; apply();};
+      x1.type='button'; x1.title='Show the other requests'; x1.setAttribute('aria-label','Clear the single request'); x1.textContent='×'; x1.onclick=function(){reqId=''; apply(); chipFocus(0);};
       c1.appendChild(x1); box.appendChild(c1); }
     Object.keys(filters).forEach(function(ci){
       var f=filters[ci], lab=ths[ci].dataset.label||'', txt;
@@ -164,7 +167,7 @@
         if(menu.style.display==='block'&&menu.dataset.ci==ci){menu.style.display='none'; return;}
         menu.dataset.ci=ci; openMenu(+ci,ed);};
       var x=document.createElement('button'); x.type='button'; x.title='Clear this filter'; x.setAttribute('aria-label','Clear '+lab+' filter'); x.textContent='×';
-      x.onclick=function(){delete filters[ci]; apply();};
+      x.onclick=function(){var i=[].indexOf.call(document.querySelectorAll('#chips .chip button[aria-label]'),x); delete filters[ci]; apply(); chipFocus(i);};
       s.appendChild(x); box.appendChild(s);
     });
   }
@@ -199,11 +202,11 @@
     try{ document.dispatchEvent(new CustomEvent('cb:applied')); }catch(e){}
     if(fi>-1&&!fc.contains(document.activeElement)){var nb=fc.querySelectorAll('button')[fi]; if(nb) nb.focus();}
   }
-  // Coming Back to this page draws as many rows as it had, so the browser can return to the
+  // Coming Back to this page, or reloading it, draws as many rows as it had, so the browser can return to the
   // same place in it.
   var firstDraw=0, BACK='cbDrawn:'+location.pathname;
   try{ var nav=performance.getEntriesByType('navigation')[0];
-    if(nav&&nav.type==='back_forward') firstDraw=+sessionStorage.getItem(BACK)||0; }catch(e){}
+    if(nav&&(nav.type==='back_forward'||nav.type==='reload')) firstDraw=+sessionStorage.getItem(BACK)||0; }catch(e){}
   window.addEventListener('pagehide',function(){ try{ sessionStorage.setItem(BACK,drawn); }catch(e){} });
   // For the follow-up controls and letters: the rows, a row's value by column name, the row a
   // <tr> shows, and to read and set a column's checkbox filter and count a column's values over
@@ -241,6 +244,15 @@
   var menu=document.createElement('div'); menu.className='colmenu'; menu.style.display='none';
   document.body.appendChild(menu);
   menu.addEventListener('click',function(e){e.stopPropagation();});
+  // Escape, or Tab past either end, closes the menu and returns to the button that opened it.
+  var opener=null;
+  function closeMenu(){ if(menu.style.display!=='block') return; menu.style.display='none';
+    var o=opener; opener=null; if(o&&!o.isConnected&&o.dataset.label) o=[].filter.call(document.querySelectorAll('.chip-edit'),function(b){return b.dataset.label===o.dataset.label;})[0];
+    if(o&&o.isConnected) o.focus(); }
+  menu.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){ e.stopPropagation(); closeMenu(); }
+    if(e.key==='Tab'){ var f=[].filter.call(menu.querySelectorAll('button,input'),function(x){return x.getClientRects().length;});
+      if(document.activeElement===(e.shiftKey?f[0]:f[f.length-1])){ e.preventDefault(); closeMenu(); } } });
   document.addEventListener('click',function(){menu.style.display='none'; var bp=document.getElementById('boardPanel'); if(bp)bp.style.display='none';});
   function mkBtn(txt,cls,fn){var b=document.createElement('button'); b.type='button'; b.className=cls; b.textContent=txt; b.onclick=fn; return b;}
   function openMenu(ci,thEl){
@@ -281,7 +293,7 @@
       var inp=document.createElement('input'); inp.className='cm-search'; inp.placeholder='contains…';
       inp.value=(has(filters,ci)&&filters[ci].type==='text')?filters[ci].q:'';
       inp.oninput=function(){var t=inp.value.trim().toLowerCase(); if(t)filters[ci]={type:'text',q:t}; else delete filters[ci]; apply();};
-      menu.appendChild(inp); setTimeout(function(){inp.focus();},0);
+      menu.appendChild(inp);
     }
     menu.appendChild(mkBtn('Clear column filter','cm-clear',function(){delete filters[ci]; apply(); menu.style.display='none';}));
     var r=thEl.getBoundingClientRect();
@@ -289,6 +301,10 @@
     var maxL=window.scrollX+document.documentElement.clientWidth-menu.offsetWidth-8;
     menu.style.left=Math.max(8,Math.min(r.left+window.scrollX,maxL))+'px';
     menu.style.top=(r.bottom+window.scrollY+2)+'px';
+    // On a phone the value search would bring up the keyboard over the list, so focus skips it there.
+    opener=thEl.querySelector('.th-funnel')||thEl;
+    var touch=window.matchMedia&&matchMedia('(pointer:coarse)').matches, to=menu.querySelector(touch&&kindOf(ci)==='set'?'button':'input,button');
+    if(to) to.focus({preventScroll:true});
   }
   function toggleSort(ci){ doSort(ci,(sortCol===ci&&sortDir===1)?-1:1); }
   ths.forEach(function(thEl,ci){
@@ -310,9 +326,12 @@
     b.title=ci===boardCol?(on?(prevBoards?'Show the boards selected before':'Show all boards'):'Show only '+(boardName[v]||v))
       :(on?'Remove the '+ths[ci].dataset.label+' filter':'Show only '+v); }
   tbody.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.cf'); if(!b) return;
-    var td=b.closest('td'), ci=td.cellIndex, v=cell(cbTable.rowOf(td.parentNode),ci);
+    var td=b.closest('td'), ci=td.cellIndex, tr=td.parentNode, r=cbTable.rowOf(tr), v=cell(r,ci), top=tr.getBoundingClientRect().top;
     if(ci===boardCol) toggleBoard(v);
     else { if(ths[ci].dataset.label==='Follow-up') window.cbRowFilter=null; toggleVal(ci,v); }
+    // The row stays where it was on the screen, drawn if it is now far down, with the focus on it.
+    var at=view.indexOf(r); if(at>=drawn) draw(at+20-drawn);
+    if(tr.isConnected){ window.scrollBy(0,tr.getBoundingClientRect().top-top); b.focus({preventScroll:true}); }
     cfTitle(b); });
   ['mouseover','focusin'].forEach(function(ev){ tbody.addEventListener(ev,function(e){
     var b=e.target.closest&&e.target.closest('.cf'); if(b) cfTitle(b); }); });
@@ -370,6 +389,7 @@
   var bBtn=document.getElementById('boardBtn');
   if(bBtn) bBtn.addEventListener('click',function(e){e.stopPropagation(); var pp=document.getElementById('boardPanel'); pp.style.display=pp.style.display==='none'?'block':'none';});
   var bPanel=document.getElementById('boardPanel'); if(bPanel) bPanel.addEventListener('click',function(e){e.stopPropagation();});
+  if(bPanel&&bBtn) [bPanel,bBtn].forEach(function(x){ x.addEventListener('keydown',function(e){ if(e.key==='Escape'&&bPanel.style.display!=='none'){ bPanel.style.display='none'; bBtn.focus(); } }); });
   function csvCell(s){s=(s==null?'':String(s)).replace(/\s+/g,' ').trim();
     if(/^[=+\-@]/.test(s)) s="'"+s;                      // keep spreadsheets from reading text as a formula
     return /[",]/.test(s)?('"'+s.replace(/"/g,'""')+'"'):s;}
@@ -433,7 +453,7 @@
       boxes.forEach(function(c){c.checked=boardPick.has(c.value);});
     }
     if(p.has('q')){ rawTerm=p.get('q').trim(); term=norm(rawTerm); q.value=rawTerm; }
-    if(p.has('id')){ var rid=p.get('id'); if(rid&&rows.some(function(r){return r.d.id===rid;})) reqId=rid; }
+    if(p.has('id')){ var rid=p.get('id'); reqId=rid||''; if(!rows.some(isReq)) reqId=''; }
     if(p.has('committee')&&commSel){ var want=p.get('committee').toLowerCase();
       [].forEach.call(commSel.options,function(o){ if(o.value&&o.value.toLowerCase()===want){commFilter=o.value; commSel.value=o.value;} }); }
     var slug2ci={}; ths.forEach(function(t,i){slug2ci[colKey(i)]=i;});

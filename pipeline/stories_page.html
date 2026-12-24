@@ -71,7 +71,7 @@ td.bar{width:20%;min-width:110px}
 mark{background:#fef08a;padding:0 1px}
 .hits .quote p{font-size:13px}
 .empty{color:var(--mut);font-size:13px}
-#story{scroll-margin-top:56px}
+#story{scroll-margin-top:56px;outline:0}
 .tabs{position:sticky;top:0;z-index:5;display:flex;gap:2px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--bd);padding:0 var(--gut);scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{font:inherit;font-size:14px;font-weight:600;color:var(--mut);background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:10px 14px 8px;cursor:pointer;white-space:nowrap}
@@ -145,7 +145,7 @@ footer p{margin:0}
 <div id="hits" class="hits"></div>
 </section>
 <div id="storyBox" hidden>
-<h2 id="story"></h2>
+<h2 id="story" tabindex="-1"></h2>
 <div class="card prose" id="storyText"></div>
 <div class="btns"><button type="button" class="f" id="copyStory">Copy this story</button><button type="button" class="f" id="csv">Download these requests (CSV)</button></div>
 <div id="quotes"></div>
@@ -654,10 +654,17 @@ function ngEach(bset, f){
   NG.boards.forEach(function(c, k){ if(bset[NG.map[k]] && NG.S[k]) NG.S[k].forEach(function(e){ f([k, e[0], e[1]]); }); });
 }
 function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+// What comes before a match: anything but a letter. Safari before 16.4 can't look behind, so it
+// uses a plain word boundary there.
+var BEFORE = (function(){ try { new RegExp("(?<!a)b"); return function(x, W){ return "(?<!" + W + ")"; }; } catch(e){ return function(x){ return /^\w/.test(x) ? "\\b" : ""; }; } })();
 function termRx(t){
   t = t.trim(); var star = /\*$/.test(t), toks = t.replace(/\*+$/, "").toLowerCase().split(/[\s\-]+/).filter(Boolean);
   if(!toks.length || toks.join("").length < 2) return null;
-  return new RegExp("\\b" + toks.map(function(x){ return escRe(x).replace(/['’‘]/g, "['’‘]"); }).join("[\\s\\-]*") + (star ? "\\w*" : "(?:e?s)?\\b"), "gi");
+  var W = "[\\wÀ-ɏ]", last = toks.length - 1;                // a letter with an accent is part of its word
+  return new RegExp(BEFORE(toks[0], W) + toks.map(function(x, i){
+    // "library" finds "libraries" too, and "cafe" finds "café".
+    var ies = !star && i === last && /[b-df-hj-np-tv-z]y$/.test(x), y = escRe(ies ? x.slice(0, -1) : x).replace(/['’‘]/g, "['’‘]").replace(/[aàáâä]/g, "[aàáâä]").replace(/[eèéêë]/g, "[eèéêë]").replace(/[iíîï]/g, "[iíîï]").replace(/[oóôö]/g, "[oóôö]").replace(/[uúûü]/g, "[uúûü]").replace(/[nñ]/g, "[nñ]").replace(/[cç]/g, "[cç]");
+    return ies ? y + "(?:y|ies)" : y; }).join("[\\s\\-]*") + (star ? W + "*" : /\w$/.test(toks[last]) ? "(?:e?s)?(?!" + W + ")" : ""), "gi");
 }
 // Each search is a small boolean expression over phrases. | (also + or OR) means either, & (also AND)
 // means both in the same sentence or request, - (also NOT) before a phrase leaves it out, and
@@ -820,7 +827,12 @@ function drawNgram(series, C){
   var I = scopeInfo();
   $("ngNote").textContent = (NGSRC === "s"
     ? "Each point counts what the boards" + (I.city ? "" : " here") + " wrote in that year’s Statement, outside DCP’s template and request tables. Boards without a Statement that year are left out (DCP has 23 for FY2014). Older Statements are partly scans read by OCR, which can miss words, and FY2021’s PDFs drop the letters “ti” from many words (most are put back). DCP changed the format in FY2017 and FY2026."
-    : "Each point counts the explanations of that year’s budget requests, cut at 800 characters as the Register cuts them before FY2026.") + " Click a year to read the mentions.";
+    : "Each point counts the explanations of that year’s budget requests, cut at 800 characters as the Register cuts them before FY2026.") + " Click a year, or pick one here, to read the mentions: ";
+  // The same choice for a keyboard or a screen reader, with each year's numbers.
+  var sel = document.createElement("select"); sel.setAttribute("aria-label", "Year to read"); sel.id = "ngPick";
+  sel.innerHTML = '<option value="">Pick a year</option>' + C.years.map(function(y, i){ return '<option value="' + i + '"' + (NGPICK === i ? " selected" : "") + ">FY" + y + " (" + series.map(function(s, k){ return (series.length > 1 ? esc(s.label) + ": " : "") + esc(ngLabel(C, k, i, m)); }).join("; ") + ")</option>"; }).join("");
+  sel.addEventListener("change", function(){ NGPICK = this.value === "" ? null : +this.value; drawNgram(series, C); ngYear(series, C); $("ngPick").focus(); });
+  $("ngNote").appendChild(sel);
 }
 function ngYear(series, C){
   if(NGPICK == null){ $("ngYear").innerHTML = ""; return; }
@@ -904,7 +916,7 @@ function writeURL(){
   [].forEach.call(document.querySelectorAll("a[data-tab-link]"), function(a){ var u = new URLSearchParams(base); u.set("tab", a.dataset.tabLink); a.href = "?" + u.toString(); });
   if(S.tab !== "overview") p.set("tab", S.tab);
   var sp = storyParam(); if(sp && S.tab === storyTab()) p.set(sp[0], sp[1]);
-  if(S.q.trim() && S.tab === "search") p.set("q", S.q.trim());
+  if(S.q.trim() && S.tab === "search"){ p.set("q", S.q.trim()); if(NGSRC === "r") p.set("in", "requests"); }
   try { history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p.toString() : "")); } catch(e){}
 }
 function readURL(){
@@ -920,7 +932,7 @@ function readURL(){
   if(t) T.forEach(function(x, j){ if(x[0] === t) S.story = {k: "t", id: j}; });
   if(i) M.issues.forEach(function(x, j){ if(slug(x[0]) === i) S.story = {k: "i", id: j}; });
   if(k) M.picks.forEach(function(x, j){ if(PICKSLUG[j] === k || slug(x[1]) === k) S.story = {k: "p", id: j}; });
-  S.q = p.get("q") || "";
+  S.q = p.get("q") || ""; if(p.get("in") === "requests") NGSRC = "r";
   var tb = p.get("tab");
   S.tab = TABS.indexOf(tb) >= 0 ? tb : S.q ? "search" : (i || k) ? "issues" : t ? "topics" : "overview";
 }
@@ -936,7 +948,8 @@ function render(){
   syncStory(); renderIssues(); renderTopics(); renderStory(); showTab(); if(S.tab === "search") renderSearch();
   var one = bs.length === 1 ? B[bs[0]].code : null;
   $("dashLink").href = M.yearUrl[S.year] + "?board=" + (one || (S.scope === "all" ? "all" : bs.map(function(b){ return B[b].code; }).join(",")));
-  $("sumLink").href = "/summary/" + (S.year !== M.latest ? "?year=" + S.year : "");
+  var sq = (S.year !== M.latest ? ["year=" + S.year] : []).concat(one ? ["board=" + one] : []);
+  $("sumLink").href = "/summary/" + (sq.length ? "?" + sq.join("&") : "");
   $("planLink").href = "/plan/" + (one ? "?board=" + one : "");
   writeURL();
 }
@@ -972,7 +985,8 @@ document.addEventListener("click", function(e){
   var tl = e.target.closest && e.target.closest("a[data-tab-link]");
   if(tl){ e.preventDefault(); setTab(tl.dataset.tabLink); toTabs(); return; }
   var a = e.target.closest && e.target.closest("a.lk[data-k]"); if(!a || e.ctrlKey || e.metaKey || e.shiftKey || !Y) return;
-  e.preventDefault(); if(S.story) LAST[storyTab()] = S.story; S.story = {k: a.dataset.k, id: +a.dataset.id}; S.tab = storyTab(); render(); $("story").scrollIntoView({behavior: "smooth", block: "start"});
+  e.preventDefault(); mark(); if(S.story) LAST[storyTab()] = S.story; S.story = {k: a.dataset.k, id: +a.dataset.id}; S.tab = storyTab(); render();
+  $("story").focus({preventScroll: true}); $("story").scrollIntoView({behavior: "smooth", block: "start"});
 });
 // ---- tabs ---------------------------------------------------------------------
 // Topic stories open under Requests by topic; issue and pick stories under Issues.
@@ -996,9 +1010,12 @@ function showTab(){
   var sb = $("storyBox"), on = S.tab === storyTab();
   if(on) $("tab-" + S.tab).appendChild(sb);
   sb.hidden = !on;
+  // On a phone the tabs scroll sideways; the open one stays in view.
+  var bar = $("tabs"), cur = $("tb-" + S.tab); if(bar.scrollWidth > bar.clientWidth) bar.scrollLeft = cur.offsetLeft - bar.offsetLeft - 16;
 }
 function setTab(t, focus){
   if(TABS.indexOf(t) < 0) return;
+  if(t !== S.tab) mark();
   S.tab = t; if(Y && syncStory()){ renderIssues(); renderTopics(); renderStory(); }
   showTab(); if(t === "search") renderSearch(); writeURL();
   if(focus) $("tb-" + t).focus();
@@ -1016,7 +1033,8 @@ function bt2text(){ return [].map.call($("brief").querySelectorAll("p"), functio
 $("copyStory").addEventListener("click", function(){ copy($("story").textContent + "\n\n" + [].map.call($("storyText").querySelectorAll("p"), function(p){ return p.textContent; }).join("\n\n") + "\n\n" + SOURCE + "\n" + pageUrl(), this); });
 $("csv").addEventListener("click", function(){ if(CUR) csv(CUR.rs); });
 [].forEach.call($("ngSrc").querySelectorAll("button"), function(b){ b.addEventListener("click", function(){
-  NGSRC = b.dataset.v; NGPICK = null; [].forEach.call($("ngSrc").querySelectorAll("button"), function(x){ x.setAttribute("aria-pressed", x === b); }); renderNgram(); }); });
+  NGSRC = b.dataset.v; NGPICK = null; pressSrc(); renderNgram(); writeURL(); }); });
+function pressSrc(){ [].forEach.call($("ngSrc").querySelectorAll("button"), function(x){ x.setAttribute("aria-pressed", x.dataset.v === NGSRC); }); }
 $("ngMeasure").addEventListener("change", function(){ renderNgram(); });
 window.addEventListener("resize", function(){ if(NG && S.tab === "search" && !$("ng").hidden) renderNgram(); });
 var qt = null;
@@ -1030,14 +1048,18 @@ M.years.forEach(function(y){ var o = document.createElement("option"); o.value =
   g = og("Council district"); Object.keys(M.cds).forEach(function(k){ opt(g, "cd:" + k, "District " + k + (M.cds[k].name ? " (" + M.cds[k].name + ")" : "")); });
   M.boros.forEach(function(bo){ var gg = og(bo[1] + " boards"); B.forEach(function(b){ if(b.boro === bo[0]) opt(gg, "bd:" + b.code, b.name + (b.area ? " (" + b.area + ")" : "")); }); });
 })();
-$("year").addEventListener("change", function(){ S.year = this.value; go(); });
-$("scope").addEventListener("change", function(){ S.scope = this.value; S.story = null; LAST = {}; go(); });
+$("year").addEventListener("change", function(){ mark(); S.year = this.value; $("yearNote").hidden = true; go(); });
+$("scope").addEventListener("change", function(){ mark(); S.scope = this.value; S.story = null; LAST = {}; go(); });
+// Each story, tab, area and year opened is a step Back returns to. Typing a search is not.
+function mark(){ writeURL(); try { history.pushState(null, "", location.href); } catch(e){} }
+function controls(){ $("year").value = S.year; $("scope").value = S.scope; $("q").value = S.q; pressSrc(); }
+window.addEventListener("popstate", function(){ S.year = M.latest; S.scope = "all"; S.story = null; LAST = {}; NGSRC = "s"; NGPICK = null; $("yearNote").hidden = true; readURL(); controls(); showTab(); go(); });
 $("foot").innerHTML = "<p>Issues and quotes come from each board’s Statement of Community District Needs for the year, which DCP publishes as a PDF (" +
   '<a href="https://github.com/NYCPlanning/labs-cd-needs-statements" target="_blank" rel="noopener">all Statements</a>). Requests and answers are the same as on the dashboard. ' +
   'An AI model (Claude) <a href="https://github.com/michaelzoorob/nyc-cb-budget-requests/tree/main/label_topics" target="_blank" rel="noopener">assigned each request a topic</a> after reading its agency, DCP category, title and explanation. ' +
   "A second model labeled a random sample of 200 requests without seeing those topics and chose the same topic for most of them (94%), so topics are approximate. " +
   "One board can file many requests on one topic, so the trends count boards asking as well as requests. A council district here includes every board with at least a tenth of its area in the district.</p>";
-readURL(); showTab(); $("year").value = S.year; $("scope").value = S.scope; $("q").value = S.q;
+readURL(); showTab(); controls();
 go();
 </script>
 </body></html>

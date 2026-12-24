@@ -454,19 +454,27 @@ BODY_ALIASES = {
     "department of records": "Department of Records and Information Services",
     "mayor's office of people with disabilities": "Mayor's Office for People with Disabilities",
     "office of technology & innovation": "Office of Technology & Innovation (DoITT)",   # the data's own name
+    "sla/atap": "NYS Liquor Authority",
+    "department of transportation and economic development corporation": "Department of Transportation",
 }
+# Labels that describe an agency without naming one ("the appropriate agency"). A letter can't be
+# addressed to them, so it goes to the agency that responded and asks which agency to write to.
+UNNAMED_BODY = re.compile(r"^(?:the )?(?:(?:appropriate|responsible|relevant|another|other|individual) (?:city )?agenc(?:y|ies)"
+                          r"|relevant agency/covered organization|city agency that owns the property"
+                          r"|agency with jurisdiction over the property|state and federal agencies|federal government"
+                          r"|new york state|community councils|private ferry operators|business improvement district)$", re.I)
 
 
 def canonical_body(name):
     """'Port Authority of New York and New Jersey (PANYNJ)' -> 'Port Authority of New York
     and New Jersey'; 'HCR' -> 'NYS Homes and Community Renewal'. Of several bodies joined
-    by ';', the first is kept."""
+    by ';', the first is kept. A label that names no one ("the appropriate agency") gives ''."""
     first = str(name).split(";")[0]
     acronym = re.search(r"\(([A-Za-z&.]{2,})\)", first)
     if acronym and acronym.group(1).lower() in BODY_ALIASES:
         return BODY_ALIASES[acronym.group(1).lower()]
     n = re.sub(r"\s*\([^)]*\)", "", first).strip()
-    return BODY_ALIASES.get(n.lower(), n)
+    return "" if UNNAMED_BODY.match(n) else BODY_ALIASES.get(n.lower(), n)
 
 
 def add_followup(df):

@@ -126,7 +126,7 @@
     if(every&&h.length===2) return 'We also made this request in FY'+h[0]+'.';
     // The data starts in FY2020, and many boards had asked for years before that.
     var since=+h[0]===2020?'at least FY2020':'FY'+h[0];
-    return every?'We’ve made this request every year since '+since+'.':'We’ve made this request in '+h.length+' budget years since '+since+'.'; }
+    return every?'We’ve made this request every year since '+since+'.':'We’ve made this request in '+h.length+' of the '+(+FY-h[0]+1)+' budget years since FY'+h[0]+'.'; }
 
   function recipients(r){
     var out=[], a=r.action;
@@ -183,7 +183,8 @@
   // The agency has said how to report single problems (311, a web form). A board's request is for
   // more than one report, so the letter asks the agency to take up the request itself.
   var FORM=/contact-form|\b311\b|portal|\bform\b|apply|submit/i;
-  function channelText(r,own){ var ag=own?'your agency':'the agency', still=', but we’d still like '+ag+' to take up the request itself. Could you tell us whether it will, and whom we should contact about it?';
+  function channelText(r,own){ var ag=own?'your agency':'the agency', still=YES.test(r.ar)?'. Is there anything else '+(own?'you need':'it needs')+' from us to move this request forward, and whom should we contact about it?'
+      :', but we’d still like '+ag+' to take up the request itself. Could you tell us whether it will, and whom we should contact about it?';
     return r.url&&OTHERS.test(r.ar+' '+r.omb)
       ?'We’d like to share '+r.url+' with '+shareWith(r)+' in our district. Could someone from '+(own?'your office':'the agency')+' tell us who can use it and how?'
     :says311(r)?'We can report specific problems through 311'+still
@@ -209,6 +210,10 @@
     return nw.length>0&&nw.every(function(w){ return rw.indexOf(w)>-1; }); }
   // A response that asks the board where the work is needed.
   var LOCATIONS=/(?:provide|submit|send|specif|need|requir|clarif|which|what|identify|more|further)[^.]{0,60}\b(?:locations?|address(?:es)?|intersections?)\b/i;
+  // A response that says the request is for someone else, though it names no one.
+  var NOTOURS=/\bnot (?:a request for|for|meant for|under|within|(?:the |a )?(?:appropriate|responsible|right|relevant|applicable))\b[^.]{0,40}\b(?:agency|jurisdiction|purview|DCAS|DOT|DPR|Parks|NYPD|DSNY|DEP|SBS|EDC|HPD|DOB|DCP|DFTA|OTI)\b|(?:outside|beyond)[^.]{0,30}(?:jurisdiction|purview|scope)|does not (?:own|manage|maintain|operate)\b/i;
+  // A response that says yes.
+  var YES=/^\W*(?:the )?agency supports and can accommodate/i, NO=/^\W*(?:the )?agency (?:supports but cannot|does not support)/i;
   // A response that calls the request completed.
   var DONE=/already been completed|has been completed|is (?:now )?complete\b/i;
   // A response that names the State, the federal government or their laws as what must act.
@@ -229,7 +234,8 @@
       (withElected?' We’re also asking our elected officials to support it.':''); }
   function agencyAsk(r,own,orig,short,to,withElected){
     var your=own?'your':'the agency’s', yours=own?'your agency':'the agency';
-    if(r.purpose==='redirect'&&r.dest) return orig
+    if(r.purpose==='redirect'&&!r.dest) return short?'Could you tell us which agency can take it up?':'Could you tell us which agency can take up this request, and whom we should contact there?';
+    if(r.purpose==='redirect') return orig
       ?(short?'We’re bringing it to '+agencyPhrase(r.dest)+'. Could you tell us whom there we should contact?'
         :'We’re bringing this request to '+agencyPhrase(r.dest)+'. Could you tell us whom there we should contact, or whether your agency can take on any part of it?')
       :(short?'Could you tell us whether your agency can consider it?'
@@ -242,7 +248,8 @@
       no_response:'Could you tell us your agency’s position on it?'})[r.purpose]||'Could you tell us its current status?';
     switch(r.purpose){
       // A meeting works whether or not the response says what it needs.
-      case 'clarify': if(LOCATIONS.test(r.ar)) return 'We’d like to send '+yours+' the locations it asked about. Could you tell us whom to send them to, or suggest a time for board members to go over them with the right staff?';
+      case 'clarify': if(LOCATIONS.test(r.ar)&&(r.where||/^\s*Location:/i.test(r.expl))) return 'Our request gives its location. Could you tell us what else '+yours+' needs to know, or suggest a time for board members to go over it with the right staff?';
+        if(LOCATIONS.test(r.ar)) return 'We’d like to send '+yours+' the locations it asked about. Could you tell us whom to send them to, or suggest a time for board members to go over them with the right staff?';
         return 'We’d like to give '+yours+' the information it needs. Could you suggest a time for board members to meet with the right staff, or tell us what to send?';
       // When only OMB says the request needs study (the letter leaves OMB's note out), the ask says so.
       case 'study': return /stud(y|ies)|review|evaluat|assess|investigat|analy|explor/i.test(r.ar)
@@ -260,7 +267,8 @@
           return 'We’d like to discuss this request with your office. Could you tell us when staff are available to meet with us?';
         return r.named?'We’d like to discuss this request with the staff '+(own?'your':'the agency’s')+' response named. Could you put us in touch and tell us when they’re available?'
         :'We’d like to discuss this request with the right staff. Could you tell us whom to contact and when they’re available?';
-      case 'reconsider': return 'This request is still a priority for our district, and we ask '+(own?'you':'the agency')+' to reconsider it for the next fiscal year’s budget. If '+(own?'you':'it')+' can’t, could you tell us what would need to change?';
+      case 'reconsider': if(NOTOURS.test(r.ar)) return 'This request is still a priority for our district. Could you tell us which agency can take it up, and whom we should contact there?';
+        return 'This request is still a priority for our district, and we ask '+(own?'you':'the agency')+' to reconsider it for the next fiscal year’s budget. If '+(own?'you':'it')+' can’t, could you tell us '+(/no reason|without (?:giving )?a reason/.test(r.ad)?'why, and ':'')+'what would need to change?';
       case 'funding': return fundingAsk(r,own,false,withElected);
       // A response that already names the level of government that must act is not asked which one.
       case 'advocacy': return LEVEL.test(r.ar+' '+r.omb)?'Could you tell us what the board can do to help move this request forward?'
@@ -310,8 +318,12 @@
       clarify:['set up a meeting with '+ag+' to go over this request', 'setting up a meeting with '+ag+' to go over this request'],
       redirect:['get '+ag+' to take up this request', 'getting '+ag+' to take up this request'],
       channel:['get '+ag+' to take up this request', 'getting '+ag+' to take up this request']}[r.purpose]
-      ||(done?['find out from '+ag+' what has been done and what remains', 'finding out from '+ag+' what has been done and what remains']
-        :['follow up with '+ag+' and move this request forward', 'following up with '+ag+' and moving this request forward']);
+      ;
+    var on=['follow up with '+ag+' and move this request forward', 'following up with '+ag+' and moving this request forward'];
+    if((r.purpose==='status'&&NO.test(r.ar))||(r.purpose==='channel'&&YES.test(r.ar))) help=on;
+    if((r.purpose==='reconsider'&&NOTOURS.test(r.ar))||(r.purpose==='redirect'&&!r.dest)) help=['find the agency that can take up this request', 'finding the agency that can take up this request'];
+    help=help||(done?['find out from '+ag+' what has been done and what remains', 'finding out from '+ag+' what has been done and what remains']
+        :on);
     return joint?'We ask '+who+' to help us '+help[0]+'.':'We’d appreciate '+(you==='you'?'your':'the Borough President’s')+' help '+help[1]+'.';
   }
   // OMB's Executive Budget response, as the letter reports it. OMB mostly answers in stock
@@ -428,7 +440,7 @@
   // request's own reads "this same request".
   var CODE=/\b(?:(?:tracking code|tracking number|[Rr]equest) )?(\d{9}[A-Z]{1,2})\b(, which is this request’s own code)?/g;
   function codeRefs(d,r){ return d.replace(CODE,function(m,c){
-    if(c===r.tc) return 'this same request';
+    if(c===r.tc) return /duplicat/i.test(d)?'another of our requests':'this same request';
     var t=T.rows.filter(function(w){ return w.d.tc===c&&w.d.board===r.board; })[0], rd=t&&t.d.rd||'', k=rd.indexOf(', ');
     rd=k>0?rd.slice(0,k):rd;
     return rd&&rd.length<=120?'our request to '+rd:'another of our requests'; }); }
@@ -436,9 +448,13 @@
   // later says when an answer that speaks of "this spring" or "next year" was given.
   var DATED=/\b(?:this|next|last|coming|current) (?:fiscal |calendar |school )?(?:year|spring|summer|fall|winter|month)\b/i;
   function dated(who,text){ return DATED.test(text)?'In its '+(+FY-1)+' response, '+who.replace(/^(The|Your) /,function(m){ return m.toLowerCase(); }):who; }
+  // "It supports the request but can't accommodate it and that ..." is the City's stock answer with
+  // the agency's own words after it, so they get a sentence of their own.
+  var STOCK=/^(said (?:it (?:supports|doesn’t support) the request(?: and can accommodate it| but can’t accommodate it)?|it doesn’t understand the request as written(?: and needs more detail)?|the request has already been completed)),? and that /;
+  function twoSentences(t){ return /It also said/.test(t)?t:t.replace(STOCK,'$1. It also said that '); }
   // What the agency said: its description, or the response quoted when it has none.
   function said(r,who,max){
-    if(r.ad) return dated(who,r.ad)+' '+codeRefs(plainSaid(r.ad),r)+'.';
+    if(r.ad) return dated(who,r.ad)+' '+codeRefs(twoSentences(plainSaid(r.ad)),r)+'.';
     var q=stop(quote(r.ar,r,max));
     return q?dated(who,q)+' responded, “'+q+'”':'';
   }
@@ -448,7 +464,7 @@
     names.forEach(function(n){ var rx=n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/ (?:&|and) /g,' (?:&|and) ').replace(/ \\\+ /g,' (?:\\+|and|&) ');
       t=t.replace(new RegExp('\\ban? (?:NYC |New York City )?'+rx+' (?=[a-z])','g'),'your agency’s ');   // "a Department of Transportation project"
       t=t.replace(new RegExp('\\b(?:the )?(?:NYC |New York City )?'+rx+'(?![\\w’])','g'),'your agency'); });
-    return t; }
+    var k=t.indexOf('your agency'); return k<0?t:t.slice(0,k+11)+t.slice(k+11).replace(/\bthat (?:agency|department|office)\b/g,'you'); }
   function letterBody(r,xs){
     var ag=xs.filter(function(x){return x.kind==='agency';}), el=xs.filter(function(x){return x.kind!=='agency';});
     // A letter to the agency that responded calls it "your agency".
@@ -523,8 +539,10 @@
     var d=Cap(r.rd.replace(/\s+/g,' ').trim()), c=d.indexOf(', '), m=CLAUSE.exec(d);
     if(d.length<=100&&!/\b(its|it|they|their|them)\b/i.test(d)) return d;
     var t=c>=25&&c<=90&&!DANGLES.test(d.slice(0,c))?d.slice(0,c):m&&m.index>=25&&m.index<=90?d.slice(0,m.index):phraseCut(d,90);
-    // A longer line beats one cut short, and a cut that ends on a whole word needs no "…".
-    if(/…$/.test(t)) t=phraseCut(d,130).replace(/(?:,? and(?: \w+)?)?…$/,function(m){ return /^,? and \w+/.test(m)&&!(new RegExp(' and (?:'+VERBS+'|ensure)…$')).test(m)?m.slice(0,-1):''; });
+    // A longer line beats one cut short. One still too long ends before its last phrase
+    // ("... for LGBTQ, transgender and gender" ends at "Club"), so it reads whole.
+    if(/…$/.test(t)){ t=phraseCut(d,130).replace(/…$/,'\u0000');
+      if(/\u0000$/.test(t)){ t=t.slice(0,-1); var PH=/,? (?:to|for|with|at|in|on|from|by|through|near|along|that|which|while|where|including|and)(?= )/g, q, last=-1; while((q=PH.exec(t))) if(q.index>=45&&!DANGLES.test(t.slice(0,q.index))) last=q.index; if(last>0) t=t.slice(0,last); } }
     // "its Housing Connect program" is the agency's; "exceeded its lifespan" is not.
     if(/\b(?:exceeded|outlived|past|beyond|reached|due to|because of) its\b/i.test(t)) return Cap(shortTitle(egTitle(r),90));
     t=t.replace(/\bits\b/g,'the').replace(/^Its\b/,'The');
@@ -585,16 +603,24 @@
     if(o.mine) b.push('<button type="button" class="fu-link" data-forget="'+esc(o.idx)+'">remove</button>');
     return b.join(' · ');
   }
+  // A response can give a link without its "https://", which the browser would look for on this site.
+  function href(u){ return /^[a-z][a-z0-9+.-]*:/i.test(u)?u:'https://'+u.replace(/^\/+/,''); }
   function mailHref(to,subj,body){ return 'mailto:'+to.join(',')+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body.replace(/\n/g,'\r\n')); }
-  function markSent(rows,to){ var d=today(); rows.forEach(function(r){ sent[r.key]={d:d, to:to}; paintSent(r.row); }); save('cbFollowupSent',sent); renderCards(); }
-  function unmark(rows){ rows.forEach(function(r){ delete sent[r.key]; paintSent(r.row); }); save('cbFollowupSent',sent); renderCards(); }
+  // A request can have a letter to each of several recipients. Its mark lists everyone a letter
+  // went to, and a letter counts as sent when its own recipients are all on the list. (A mark
+  // from before names were kept counts for every letter.)
+  function letterSent(rows,to){ return rows.length>0&&rows.every(function(r){ var m=sent[r.key]; return !!m&&(!m.to||!m.to.length||to.every(function(n){ return m.to.indexOf(n)>-1; })); }); }
+  function markSent(rows,to){ var d=today(); rows.forEach(function(r){ var was=sent[r.key]&&sent[r.key].to||[];
+      sent[r.key]={d:d, to:was.concat(to.filter(function(n){ return was.indexOf(n)<0; }))}; paintSent(r.row); }); save('cbFollowupSent',sent); renderCards(); }
+  function unmark(rows,to){ rows.forEach(function(r){ var m=sent[r.key]; if(!m) return; var left=(m.to||[]).filter(function(n){ return to.indexOf(n)<0; });
+      if(left.length) m.to=left; else delete sent[r.key]; paintSent(r.row); }); save('cbFollowupSent',sent); renderCards(); }
   // One letter card. key keeps a user's edits while the page is open, through redraws and when the
   // panel is closed and opened again: the text under key, the subject under key|s and the
   // signature the text ended with under key|g. sig is the signature in the text.
   function letterCard(key,toLabel,xs,subj,body,rows,full){
     var emails=xs.map(function(x){return x.o.email;}).filter(Boolean), forms=xs.filter(function(x){return !x.o.email&&x.o.form;});
     var w=document.createElement('div'); w.className='fu-letter';
-    var isSent=rows.length&&rows.every(function(r){ return sent[r.key]; });
+    var names=xs.map(function(x){ return x.name; }), isSent=letterSent(rows,names);
     w.innerHTML='<div class="fu-to"><b>To</b> '+esc(toLabel)+'</div><input class="fu-subj fu-in" aria-label="Subject">'+
       '<textarea class="fu-body" rows="14" aria-label="Letter"></textarea><div class="fu-acts">'+
       '<button type="button" class="fu-act fu-copy">Copy letter</button>'+(emails.length?'<a class="fu-act fu-mail" href="#">Open in email</a>':'')+
@@ -622,9 +648,8 @@
     var m=w.querySelector('.fu-mail');
     if(m) m.addEventListener('click',function(e){ e.preventDefault(); location.href=mailHref(emails,subjEl.value,bodyEl.value); });
     w.querySelector('.fu-sentbtn').addEventListener('click',function(){
-      var all=rows.every(function(r){ return sent[r.key]; });
-      if(all) unmark(rows); else markSent(rows, xs.map(function(x){ return x.name; }));
-      var now=rows.every(function(r){ return sent[r.key]; });
+      if(letterSent(rows,names)) unmark(rows,names); else markSent(rows,names);
+      var now=letterSent(rows,names);
       this.textContent=now?'Sent ✓ (undo)':(rows.length>1?'Mark these '+rows.length+' requests sent':'Mark as sent'); });
     return w;
   }
@@ -637,6 +662,10 @@
         if(edits[w.dataset.key]!=null){ edits[w.dataset.key]=b.value; edits[w.dataset.key+'|g']=neu; } }
     });
   }
+  // Adding or removing a contact keeps the recipients already chosen. A contact just added is chosen.
+  function relist(added){ var on={}; list.forEach(function(x){ on[x.id]=x.on; });
+    list=recipients(cur); list.forEach(function(x){ if(x.id in on) x.on=on[x.id]; else if(added!==undefined) x.on=!!x.o.mine&&x.o.email===added; });
+    renderRecips(); renderLetters(); var s=document.querySelector('#fuRecips summary'); if(s) s.focus(); }
   function renderRecips(){
     var box=document.getElementById('fuRecips'); box.innerHTML='';
     var heads={agency:'Agency',council:'Council Members',bp:'Borough President'}, last='', agencies=[];
@@ -647,7 +676,7 @@
       l.innerHTML='<input type="checkbox" data-i="'+i+'"'+(x.on?' checked':'')+'><span><b>'+esc(x.label)+'</b><br><small>'+(contactBits(x.o)||'no email or form on file')+'</small></span>';
       box.appendChild(l);
       [].forEach.call(l.querySelectorAll('[data-forget]'),function(b){ b.addEventListener('click',function(e){ e.preventDefault();
-        mine[x.ag].splice(+b.dataset.forget,1); if(!mine[x.ag].length) delete mine[x.ag]; save('cbFollowupContacts',mine); list=recipients(cur); renderRecips(); renderLetters(); }); });
+        mine[x.ag].splice(+b.dataset.forget,1); if(!mine[x.ag].length) delete mine[x.ag]; save('cbFollowupContacts',mine); relist(); }); });
     });
     var ag=cur.dest||cur.agency;
     if(ag&&ag!=='Other'){
@@ -657,9 +686,11 @@
         '<button type="button" class="fu-act fu-copy">Save</button></div><small>Saved in this browser and offered first for '+esc(ag)+' requests.</small></details>';
       f.querySelector('button').addEventListener('click',function(){
         var n=f.querySelector('[data-f=name]').value.trim(), e=f.querySelector('[data-f=email]').value.trim();
-        if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return;
+        var em=f.querySelector('[data-f=email]'), ok=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
+        em.setCustomValidity(ok?'':'Enter an email address, such as name@agency.nyc.gov.'); if(!ok){ em.reportValidity(); return; }
         (mine[ag]=mine[ag]||[]).push({name:n, email:e}); save('cbFollowupContacts',mine);
-        list=recipients(cur); renderRecips(); renderLetters(); });
+        relist(e); });
+      f.querySelector('[data-f=email]').addEventListener('input',function(){ this.setCustomValidity(''); });
       box.appendChild(f);
     }
   }
@@ -689,10 +720,10 @@
     if(cur.dest) meta+='<div class="fu-small">The response points to '+esc(agencyPhrase(cur.dest))+(C.agency[cur.dest]?'.':'. No contact for it is on file, so add one below or add its address yourself.')+'</div>';
     else if(cur.named) meta+='<div class="fu-small">The response names this contact: '+esc(cur.named)+'</div>';
     if(cur.action==='Use 311 or another channel'){
-      if(cur.url) meta+='<div class="fu-small"><a href="'+esc(cur.url)+'" target="_blank" rel="noopener">Open the link the response gives</a></div>';
+      if(cur.url) meta+='<div class="fu-small"><a href="'+esc(href(cur.url))+'" target="_blank" rel="noopener">Open the link the response gives</a></div>';
       else if(says311(cur)) meta+='<div class="fu-small"><a href="https://portal.311.nyc.gov/" target="_blank" rel="noopener">Open 311</a></div>';
       else meta+='<div class="fu-small">The response names another process or program. The letter below asks the agency about it.</div>'; }
-    else if(cur.url) meta+='<div class="fu-small">The response links to <a href="'+esc(cur.url)+'" target="_blank" rel="noopener">'+esc(clip(cur.url,80))+'</a></div>';
+    else if(cur.url) meta+='<div class="fu-small">The response links to <a href="'+esc(href(cur.url))+'" target="_blank" rel="noopener">'+esc(clip(cur.url,80))+'</a></div>';
     if(cur.action==='No follow-up needed') meta+='<div class="fu-small">No follow-up is needed. Select a recipient to draft a letter anyway.</div>';
     var st=sent[cur.key]; if(st) meta+='<div class="fu-small fu-sentnote">Marked sent '+esc(niceDate(st.d))+(st.to&&st.to.length?' to '+esc(st.to.join('; ')):'')+'.</div>';
     document.getElementById('fuMeta').innerHTML=meta;
@@ -738,7 +769,9 @@
       box.appendChild(letterCard('dig|'+g.board+'|'+g.x.id+'|'+g.reqs.map(function(r){return r.key;}).join(), g.x.name+' · '+g.reqs.length+' request'+(g.reqs.length>1?'s':''), [g.x], subj, digestBody(g), g.reqs, g.full));
     });
   }
-  function close(){ dlg.hidden=true; document.body.classList.remove('fu-lock'); if(lastFocus&&lastFocus.focus) lastFocus.focus(); }
+  // A list of sent or unsent letters takes in what was marked while the panel was open.
+  function close(){ dlg.hidden=true; document.body.classList.remove('fu-lock'); if(window.cbRowFilter) T.apply();
+    if(lastFocus&&lastFocus.isConnected) lastFocus.focus(); else { var q=document.getElementById('q'); if(q) q.focus({preventScroll:true}); } }
 
   // ---- the table: sent marks, counts, the Follow-up menu ----
   // The date of a sent letter shows in the row's Follow-up cell. The table script calls this for
@@ -801,7 +834,9 @@
     Object.keys(edits).forEach(function(ek){ if(ek.indexOf(cur.key+'|one|')===0&&!/\|[sg]$/.test(ek)) edits[ek]=e.target.checked?addFact(edits[ek],t):dropFact(edits[ek],t); });
     renderLetters(); });
   dlg.querySelector('.fu-x').addEventListener('click',close);
-  dlg.addEventListener('click',function(e){ if(e.target===dlg) close(); });
+  // Only a press that also began on the backdrop closes the panel: selecting text can end there.
+  var pressedOn=null; dlg.addEventListener('mousedown',function(e){ pressedOn=e.target; });
+  dlg.addEventListener('click',function(e){ if(e.target===dlg&&pressedOn===dlg) close(); });
   document.addEventListener('keydown',function(e){ if(dlg.hidden) return;
     if(e.key==='Escape') close();
     // Tab goes around the panel rather than into the page behind it.

@@ -138,7 +138,7 @@ trends = {}
 for fy in sorted(YEARS):
     path = os.path.join(DATA, f"CB FY{fy} Requests (all boards, detailed, 2-stage).csv")
     if not os.path.exists(path):
-        continue
+        raise SystemExit(f"no requests for FY{fy} in {DATA}; the trends would lose that year")
     d = requests(fy)
     t = {}
     for (b, top), g in d.groupby(["Board", "topic"]):

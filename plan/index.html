@@ -65,6 +65,8 @@ tr.need td.nm{min-width:150px}
 .req{margin:8px 0;padding:8px 10px;background:#fff;border:1px solid var(--bd);border-radius:8px}
 .req .meta{font-size:11.5px;color:var(--mut);margin-bottom:3px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+/* A need's details stay as wide as the screen while the table under them scrolls sideways. */
+@media (max-width:860px){tr.detail .cols{position:sticky;left:12px;width:calc(100vw - 94px);max-width:100%}}
 @media (max-width:860px){.cols{grid-template-columns:1fr}}
 h3{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:#475569;margin:0 0 6px}
 .meter{display:inline-block;width:70px;height:8px;background:#f1f5f9;border-radius:4px;vertical-align:middle;margin-right:6px;overflow:hidden}
@@ -122,10 +124,7 @@ function yearRange(ys){
   });
   return runs.join(", ");
 }
-function dashLink(code, expl){
-  var q = String(expl || "").replace(/\s+/g, " ").trim().split(" ").slice(0, 6).join(" ");
-  return "/dashboard/?board=" + encodeURIComponent(code) + (q ? "&q=" + encodeURIComponent(q) : "");
-}
+function dashLink(code, x){ return "/dashboard/?board=" + encodeURIComponent(code) + "&id=" + encodeURIComponent(x.trackingCode); }
 
 // ---- classification ------------------------------------------------------------
 function classify(n){
@@ -328,7 +327,7 @@ function detail(n, code){
     return '<div class="req"><div class="meta">' + stancePill(x.stance) + " " + esc(x.type) + (x.priority && /^\d+$/.test(x.priority) ? " · priority " + x.priority : "") +
       " · " + esc(x.agency) + (x.matchedBy === "keyword" ? ' · <span data-tip="The explanation mentions this need; the category is something else.">mentions it</span>' : "") +
       '</div><div class="nm">' + esc(x.category) + '</div><div>' + esc(x.explanation) + (x.explanation.length >= 300 ? "…" : "") + "</div>" +
-      '<div class="small" style="margin-top:4px">Agency: “' + esc(x.response) + '” · <a href="' + dashLink(code, x.explanation) + '">Open in dashboard</a></div></div>';
+      '<div class="small" style="margin-top:4px">Agency: “' + esc(x.response) + '” · <a href="' + dashLink(code, x) + '">Open in dashboard</a></div></div>';
   }).join("") : '<p>No FY' + D.latestFy + " request addresses this." +
     (n.d.yearsRequested.length ? " The board asked for it in " + yearRange(n.d.yearsRequested) + "." : " The board hasn’t asked for it since at least FY2020.") + "</p>";
   return '<div class="cols"><div><h3>Your FY' + D.latestFy + " requests</h3>" + (n.c.why ? '<p class="small">' + esc(n.c.why) + "</p>" : "") + reqs +

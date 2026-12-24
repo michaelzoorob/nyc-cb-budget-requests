@@ -84,9 +84,11 @@ def year_data(fy):
             "boards": [r[:3] + r[4:] for r in boards], "byBoard": by_board}
 
 
+_missing = [fy for fy in YEARS if not os.path.exists(os.path.join(DATA, f"CB FY{fy} Requests (all boards, detailed, 2-stage).csv"))]
+if _missing:
+    raise SystemExit(f"no requests for {', '.join('FY' + fy for fy in _missing)} in {DATA}; the page would lose those years")
 DATA_JS = {"years": YEARS, "latest": LATEST, "yearUrl": YEAR_URL,
-           "data": {fy: year_data(fy) for fy in YEARS
-                    if os.path.exists(os.path.join(DATA, f"CB FY{fy} Requests (all boards, detailed, 2-stage).csv"))}}
+           "data": {fy: year_data(fy) for fy in YEARS}}
 
 PAGE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,">

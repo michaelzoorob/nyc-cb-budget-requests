@@ -92,6 +92,21 @@ test('the CSV holds the filtered rows in order', async t => {
   assert.match(text, /^\ufeffPriority,Type,Board,Agency,Title,/);
 });
 
+test('column menus work from the keyboard', async t => {
+  const p = await open(t, '/dashboard/?board=QCB2'), f = p.locator('th', { hasText: 'Agency' }).first().locator('.th-funnel');
+  await f.focus(); await p.keyboard.press('Enter'); assert.ok(await p.evaluate(() => !!document.activeElement.closest('.colmenu')));
+  await p.keyboard.press('Escape'); assert.ok(!(await p.isVisible('.colmenu'))); assert.ok(await f.evaluate(e => e === document.activeElement));
+});
+
+test('reloading keeps the place, and so does filtering from a row', async t => {
+  const p = await open(t, '/dashboard/');
+  await p.waitForFunction(() => { scrollTo(0, 60000); return scrollY > 59000; }, null, { polling: 60 }); await p.reload();
+  await p.waitForFunction(() => scrollY > 59000, null, { timeout: 5000 });
+  const [before, after, held] = await p.evaluate(() => { const r = [...document.querySelectorAll('tbody tr')].find(x => x.getBoundingClientRect().top > 100 && [...x.querySelectorAll('.cf')].some(c => c.textContent === 'Support'));
+    const c = [...r.querySelectorAll('.cf')].find(x => x.textContent === 'Support'), a = r.getBoundingClientRect().top; c.click(); return [a, r.getBoundingClientRect().top, document.activeElement === c]; });
+  assert.ok(Math.abs(before - after) < 3); assert.ok(held);
+});
+
 // ---- letters -------------------------------------------------------------------------------
 test('Sabba Park: the letters a board would send', async t => {
   const p = await open(t, SABBA); await p.click('.fu-btn');
@@ -172,6 +187,52 @@ test('a mark saved under the old shared key is kept for every copy', async t => 
   assert.equal(await p.locator('.fu-sent').count(), await p.locator('tbody tr').count());
 });
 
+test('each recipient’s letter has its own sent mark', async t => {
+  const p = await open(t, SABBA); await p.click('.fu-btn'); const b = p.locator('.fu-sentbtn');
+  const names = () => p.evaluate(() => Object.values(JSON.parse(localStorage.getItem('cbFollowupSent'))).map(m => m.to.length));
+  await b.nth(0).click(); assert.deepEqual(await b.allInnerTexts(), ['Sent ✓ (undo)', 'Mark as sent']);
+  await b.nth(1).click(); assert.deepEqual(await names(), [2]);
+  await b.nth(0).click(); assert.deepEqual(await names(), [1]); assert.deepEqual(await b.allInnerTexts(), ['Mark as sent', 'Sent ✓ (undo)']);
+});
+
+test('marking every letter in a digest marks every request, and the unsent view follows', async t => {
+  const p = await open(t, '/dashboard/?board=QCB2&fu=unsent'), n = parseInt(await count(p));
+  await p.locator('.fu-btn').first().click(); await p.locator('.fu-sentbtn').first().click(); await p.keyboard.press('Escape');
+  assert.equal(parseInt(await count(p)), n - 1);
+  await p.goto(base + '/dashboard/?board=QCB2'); await p.click('.fu-digest');
+  for (const b of await p.locator('.fu-sentbtn', { hasText: 'Mark' }).all().then(x => x.reverse())) await b.click();
+  assert.deepEqual([...new Set(await p.locator('.fu-sentbtn').allInnerTexts())], ['Sent ✓ (undo)']);
+});
+
+test('no letter is addressed to an agency the City never named', async t => {
+  const p = await open(t); 
+  for (const y of YEARS) { await p.goto(`${base}/${y}/`);
+    assert.deepEqual(await p.evaluate(() => [...new Set(window.cbTable.rows.map(r => r.d.fa))].filter(a => /\b(appropriate|relevant|responsible|another|other|individual) (city )?agenc|covered organization|jurisdiction|federal agencies/i.test(a))), [], y); }
+  await p.goto(base + '/dashboard/?board=MCB1&id=1415678d9b2f'); await p.click('.fu-btn');
+  assert.match((await letters(p))[0].body, /Could you tell us which agency can take up this request/);
+});
+
+test('a link without https:// still leaves the site', async t => {
+  const p = await open(t, '/dashboard/?board=MCB2&id=d370cb74aa83'); await p.click('.fu-btn');
+  assert.equal(await p.getAttribute('#fuMeta a', 'href'), 'https://www.nycpedramps.info');
+});
+
+test('adding a contact checks the address and keeps the recipients chosen', async t => {
+  const p = await open(t, SABBA); await p.click('.fu-btn');
+  await p.locator('#fuRecips label', { hasText: 'Won' }).locator('input').uncheck(); await p.click('#fuRecips summary');
+  await p.fill('[data-f=email]', 'pat@parks'); await p.click('.fu-add button');
+  assert.match(await p.$eval('[data-f=email]', e => e.validationMessage), /Enter an email address/);
+  await p.fill('[data-f=email]', 'pat@parks.nyc.gov'); await p.click('.fu-add button');
+  const on = await p.$$eval('#fuRecips input:checked', x => x.map(e => e.closest('label').innerText));
+  assert.ok(on.some(x => /pat@parks/.test(x))); assert.ok(!on.some(x => /Won/.test(x)));
+});
+
+test('dragging a selection out of the letter leaves the panel open', async t => {
+  const p = await open(t, SABBA); await p.click('.fu-btn'); const b = await p.locator('.fu-body').first().boundingBox();
+  await p.mouse.move(b.x + 60, b.y + 60); await p.mouse.down(); await p.mouse.move(5, b.y + 60, { steps: 4 }); await p.mouse.up();
+  assert.ok(await p.isVisible('#fuModal')); await p.mouse.click(5, 300); assert.ok(!(await p.isVisible('#fuModal')));
+});
+
 test('one letter per official lists the board’s requests', async t => {
   const p = await open(t, '/dashboard/?board=QCB2&c_followup=Contact%20elected%20officials'); await p.click('.fu-digest');
   const l = (await letters(p)).find(x => /Council Member/.test(x.to));
@@ -231,6 +292,34 @@ test('stories: the year picked last wins, however slowly the first one loads', a
 test('stories says so when data cannot load, and recovers', async t => {
   const p = await open(t); await p.route('**/trends.json', r => r.abort()); await p.goto(base + '/stories/');
   await p.waitForSelector('#retry'); await p.unroute('**/trends.json'); await p.click('#retry'); await said(p);
+});
+
+test('stories: Back returns through stories, and a story takes the focus', async t => {
+  const p = await open(t, '/stories/?area=QCB2'); await p.waitForSelector('#leads li');
+  await p.locator('#brief a.lk').first().focus(); await p.keyboard.press('Enter');
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'story'); assert.match(p.url(), /tab=issues&issue=/);
+  await p.goBack(); assert.ok(p.url().endsWith('/stories/?area=QCB2')); await p.waitForFunction(() => document.getElementById('tb-overview').getAttribute('aria-selected') === 'true');
+});
+
+test('stories: search takes symbols, accents and plurals, and its years open without a mouse', async t => {
+  const p = await open(t, '/stories/?tab=search&q=library&area=QCB2&in=requests'); await p.waitForSelector('#ngPick');
+  assert.equal(await p.getAttribute('#ngSrc [data-v=r]', 'aria-pressed'), 'true');
+  const hit = (q, text) => p.evaluate(([q, x]) => { const r = termRx(q); return r.test(x); }, [q, text]);
+  for (const [q, x] of [['library', 'two libraries'], ['facility', 'new facilities.'], ['$1 million', 'about $1 million for'], ['u.s.', 'the U.S. law'], ['cafe', 'a café in'], ['café', 'a café in'], ['park', 'parks']]) assert.ok(await hit(q, x), q);
+  for (const [q, x] of [['park', 'parking'], ['bus', 'business'], ['art', 'start']]) assert.ok(!(await hit(q, x)), q);
+  await p.selectOption('#ngPick', { index: 2 }); assert.match(await p.text('#ngYear h3'), /^FY20\d\d: /);
+});
+
+test('stories: the year note goes when the year changes, and the summary link keeps the board', async t => {
+  const p = await open(t, '/stories/?year=2022&area=QCB2'); await p.waitForSelector('#leads li'); assert.ok(await p.isVisible('#yearNote'));
+  await p.selectOption('#year', '2026'); assert.ok(!(await p.isVisible('#yearNote')));
+  await p.waitForFunction(() => /year=2026&board=QCB2/.test(document.getElementById('sumLink').href));
+});
+
+test('planner: a request opens alone on the dashboard', async t => {
+  const p = await open(t, '/plan/?board=MCB2'); await p.waitForSelector('.need-b');
+  const href = await p.locator('a', { hasText: 'Open in dashboard' }).first().getAttribute('href');
+  await p.goto(base + href); assert.equal(parseInt(await count(p)), 1);
 });
 
 test('stories links open one request on the dashboard', async t => {

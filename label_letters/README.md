@@ -334,3 +334,38 @@ Register or silently read a sheet left from an earlier run.
 5. Check the year's descriptions against their sources with `verify_rubric.md`, and put the
    corrections in `WORK_DIR/out/fix_request_*.json` and `fix_response_*.json`, which
    replace the first descriptions. Run `assemble.py WORK_DIR` again, then rebuild the pages.
+
+## Closings that fit the answer (December 2026)
+
+One closing used to follow every kind of answer: a letter to a Council Member asked for help
+"following up … and moving this request forward" after a yes, a no, a study or a referral. A
+reader who compared 110 FY2027 letters with their sources ranked that first among the
+problems. `pipeline/page/letters.js` now matches the ask to the answer.
+
+| The agency said | To a Council Member or Borough President | To the agency |
+| --- | --- | --- |
+| Yes | Help getting a clear timeline | Where it stands, next steps and timeline (as before) |
+| No | Help persuading the agency to reconsider for the next fiscal year's budget | Reconsider it, and if not, what would need to change |
+| Not ours, naming no one | Help finding the agency that can take it up | Which agency can |
+| It needs study | Help getting the study done and the results shared | Where the review stands (as before) |
+| Contact us, or unclear | Help setting up a meeting | A meeting, or an offer of the locations it asked about |
+| Already completed | Help finding out what was done and what remains | What was done in the district, and what is planned |
+| Use 311 or a web form | Help getting the agency to take up the request | The board can report single problems there, and still wants the request itself taken up |
+
+Other changes in this round:
+
+- A subject names the request when its title is one of the City's menu categories, that is, a
+  title three or more boards use. "Reconstruct streets" becomes "Fund the reconstruction and
+  widening of Huguenot Avenue".
+- The data starts in FY2020, so a request made every year says "since at least FY2020". One made
+  in some years says "in 7 of the 8 budget years since FY2020".
+- The City's stock answer and the agency's own words are two sentences ("Your agency said it
+  doesn't support the request. It also said that …").
+- A letter to the agency a response pointed to calls it "your agency". A response that points to
+  "the appropriate agency" names no one, so the letter goes to the agency that answered.
+- An answer that speaks of "this spring" or "next year" is dated ("In its 2026 response, …").
+- 15 descriptions were corrected against their sources in `hand.json`.
+
+A blind comparison of 79 letters, old and new in random order, preferred the new one 67 times.
+The 12 losses led to the last fixes above: the history sentence, subjects cut in mid-phrase, and
+closings that overlooked a yes or a "not ours".
