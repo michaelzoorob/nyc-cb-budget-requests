@@ -29,7 +29,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from page_data import ATTRS, LABEL, packed, rows_from_page, script_json  # noqa: E402
 from shared import (FOLLOWUP_COLS, LATEST, PDF_YEARS, PUBLICATIONS, YEARS,  # noqa: E402
-                    SCHOOL_CAPACITY, load_letter_descriptions, load_letter_facts, request_text, site_key, text_key)
+                    SCHOOL_CAPACITY, canonical_body, load_letter_descriptions, load_letter_facts, request_text, site_key, text_key)
 
 argv = sys.argv[1:]
 FY = LATEST
@@ -102,6 +102,8 @@ for _c in FOLLOWUP_COLS + ["Tracking Code", "Label ID", "History Years", "Prior 
 # request from before FY2026, whose title is only DCP's category, is described by the
 # board's own first sentence when that sentence starts with what the board asked for.
 LETTER = load_letter_descriptions()
+if "Follow-up Agency" in df:                    # a page's data may predate a change in the names
+    df["Follow-up Agency"] = [canonical_body(a) if a else "" for a in df["Follow-up Agency"]]
 _ASK_VERB = re.compile(r"(?i)^(provide|fund|build|construct|reconstruct|install|repair|replace|renovate|upgrade|restore|"
                        r"create|establish|expand|increase|hire|add|allocate|conduct|study|develop|improve|maintain|"
                        r"support|continue|extend|implement|design|acquire|purchase|assign|enhance|rehabilitate|"
@@ -294,7 +296,11 @@ df["Letter Request"] = [LETTER["request"].get(text_key(request_text(_ws(t), _ws(
 df["Letter Response"] = [LETTER["response"].get(text_key(_ws(a)), "") if _ws(a) else "" for a in df["Agency Response"]]
 df["Letter OMB"] = [LETTER["omb"].get(text_key(_ws(o)), "") if _ws(o) else "" for o in df["OMB Executive Response"]]
 for _c in ("Letter Request", "Letter Response", "Letter OMB"):   # the letters' apostrophes are curly
-    df[_c] = [new or old for new, old in zip(df[_c].str.replace("'", "’", regex=False), _kept[_c])]
+    _new = df[_c].str.replace("'", "’", regex=False)
+    _only = sum(1 for new, old in zip(_new, _kept[_c]) if old and not new)
+    if _only:
+        print(f"  {_c}: {_only} kept from the page, with none in letter_descriptions.csv")
+    df[_c] = [new or old for new, old in zip(_new, _kept[_c])]
 
 
 # Local data for the letters (letter_facts.py): a sentence or two from the City's open data
