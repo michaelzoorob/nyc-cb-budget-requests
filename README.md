@@ -219,7 +219,7 @@ the form for a new year is done.
 
 ## Committees
 
-Every request is assigned to one of Queens CB2's seven committees, defined in
+Every request is assigned to one of Queens CB2's eight committees, defined in
 `label_committees/rubric.md`. CB2's own FY2027 requests take theirs from CB2's
 committee form (`pipeline/form_committees.csv`). Everything else is labeled by a model following the rubric, and
 `label_committees/README.md` describes the method and its validation. A request with

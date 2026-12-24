@@ -8,6 +8,8 @@ Requests to Budget Committee". FORM_CSV is its responses, and SHEET_CSV is the y
 FY<YEAR> Requests (all boards, detailed, 2-stage).csv". Each of the board's requests takes the
 committee of the response with the same explanation or title, or nearly the same. A request
 filed without the form takes the committee that filed most of the form's requests to its agency.
+The FY2027 form came before Small Business and Local Economy. A request it gave to Land Use goes
+to that committee when committee_labels.csv puts it there (add_small_business.py).
 
 Writes the board's rows of pipeline/form_committees.csv: the year, the request's id, its title
 and its committees. The form also names the members who filed it. They are not read or written.
@@ -21,8 +23,9 @@ import sys
 import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pipeline"))
-from shared import AGENCY_ABBR, AGENCY_COMMITTEE, EI_KEYWORDS, FORM_COMMITTEES_CSV, norm  # noqa: E402
+from shared import AGENCY_ABBR, AGENCY_COMMITTEE, EI_KEYWORDS, FORM_COMMITTEES_CSV, load_labels, norm  # noqa: E402
 
+NEW = "Small Business and Local Economy"
 FIELDS = {"committee": 2, "agency": 5, "explanation": 6, "title": 13}     # the form's columns
 
 
@@ -65,8 +68,12 @@ def main():
 
     d = pd.read_csv(sheet_csv, dtype=str).fillna("")
     d = d[d["Board"] == board]
-    rows = [{"fiscal_year": fy, "id": i, "title": t, "committees": "|".join(committees(t, e, AGENCY_ABBR.get(a, "")))}
-            for i, t, e, a in zip(d["Label ID"], d["Title"], d["Explanation"], d["Agency"])]
+    rows, labels = [], load_labels()
+    for i, t, e, a in zip(d["Label ID"], d["Title"], d["Explanation"], d["Agency"]):
+        c = committees(t, e, AGENCY_ABBR.get(a, ""))
+        if fy == "2027" and c == ["Land Use"] and labels.get(i, [""])[0] == NEW:
+            c = [NEW]
+        rows.append({"fiscal_year": fy, "id": i, "title": t, "committees": "|".join(c)})
     old = []
     if os.path.exists(FORM_COMMITTEES_CSV):
         with open(FORM_COMMITTEES_CSV, encoding="utf-8", newline="") as f:

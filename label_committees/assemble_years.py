@@ -6,7 +6,7 @@
 Reads WORK_DIR/chunks/*.jsonl, WORK_DIR/out/labels_*.json, keymap.json and reuse.csv.
 Each label is written once for every request id its text stands for. Rows already in
 committee_labels.csv are kept as they are. Nothing is written if any record is missing,
-duplicated, unknown or labeled with a committee outside the seven.
+duplicated, unknown or labeled with a committee outside the eight.
 """
 import glob
 import json
@@ -15,9 +15,8 @@ import sys
 
 import pandas as pd
 
-COMMITTEES = {"Land Use", "Transportation", "Parks and Environment", "Health and Human Services",
-              "Arts and Culture", "Engagement and Inclusion", "City Services"}
-DEST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pipeline", "committee_labels.csv")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pipeline"))
+from shared import COMMITTEES, LABELS_CSV as DEST  # noqa: E402
 
 
 def main():

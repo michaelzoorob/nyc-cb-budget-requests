@@ -30,7 +30,8 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from page_data import ATTRS, LABEL, omb_columns, packed, rows_from_page, script_json  # noqa: E402
 from shared import (FOLLOWUP_COLS, LATEST, PDF_YEARS, PUBLICATIONS, YEARS,  # noqa: E402
-                    NO_REQUESTS, SCHOOL_CAPACITY, canonical_body, load_letter_descriptions, load_letter_facts, omb_latest,
+                    NO_REQUESTS, SCHOOL_CAPACITY, canonical_body, load_form_committees, load_labels,
+                    load_letter_descriptions, load_letter_facts, omb_latest,
                     request_text, site_key, text_key)
 
 argv = sys.argv[1:]
@@ -96,6 +97,9 @@ def _bk(b):
 
 
 df = rows_from_page(PAGE) if FROM_PAGE else pd.read_csv(CSV, dtype=str).fillna("")
+if FROM_PAGE:       # committee labels changed since the page was built
+    _lab = {**load_labels(), **load_form_committees(FY)}
+    df["Committees"] = ["|".join(_lab.get(i) or [c]) for i, c in zip(df["Label ID"], df["Committees"])]
 for _c in FOLLOWUP_COLS + ["Tracking Code", "Label ID", "History Years", "Prior Response",
                            "Location Districts", "Location Match", "Location"]:   # older CSVs lack some of these
     if _c not in df:
@@ -477,9 +481,8 @@ parts.append('<div class="bsel"><button id="boardBtn" class="commsel boardbtn" t
              '<button type="button" class="cm-mini" data-act="none">None</button></div>'
              '<div class="cm-list" id="boardList">' + board_checklist + '</div></div></div>')
 parts.append('<select id="commSel" class="commsel" '
-             'title="Filter by committee (CB2 taxonomy). Queens CB2 FY2027: as submitted via '
-             'CB2\'s committee form. Everything else: assigned by a model following CB2\'s '
-             'committee definitions.">'
+             'title="Filter by Queens CB2\'s committees. CB2\'s own FY2027 requests follow its '
+             'committee form. A model assigned the rest from what each committee covers.">'
              '<option value="">All committees</option>'
              + "".join(f'<option value="{html.escape(c)}">{html.escape(c)}</option>' for c in committees_list)
              + '</select>')
