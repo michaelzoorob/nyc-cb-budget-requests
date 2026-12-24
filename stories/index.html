@@ -476,7 +476,7 @@ function renderTopics(){
       '<td class="opt">' + shortPct(r.r3, r.n) + '</td><td class="opt">' + spark(sv, r.tr.map(function(x){ return "FY" + x.y + " " + (I.one ? x.reqs : x.boards); }).join(" · ")) + "</td></tr>";
   });
   $("topics").innerHTML = html + "</tbody>";
-  [].forEach.call($("topics").querySelectorAll("th[data-s]"), function(h){ h.addEventListener("click", function(){
+  [].forEach.call($("topics").querySelectorAll("th[data-s]"), function(h){ h.addEventListener("click", function(){ if(!Y) return;
     var k = h.dataset.s, back = document.activeElement === h; TSORT = [k, TSORT[0] === k ? -TSORT[1] : (k === "area" ? 1 : -1)]; renderTopics();
     if(back) $("topics").querySelector('th[data-s="' + k + '"]').focus(); });
     h.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); h.click(); } }); });
@@ -606,7 +606,7 @@ function renderSearch(){
   renderNgram();
   // The list for one year follows the first search, with the same matching as the chart.
   var q = S.q.trim(), s0 = parseSeries(q)[0];
-  if(q.length >= 3 && s0 && !(Y && Y.full)){ $("hits").innerHTML = '<p class="empty">' + (TEXTFAIL ? "FY" + S.year + "’s text could not be loaded. Reload the page to try again." : "Loading FY" + S.year + "’s text…") + "</p>"; return; }
+  if(q.length >= 3 && s0 && !(Y && Y.full)){ $("hits").innerHTML = !$("loadErr").hidden ? "" : '<p class="empty">' + (TEXTFAIL ? "FY" + S.year + "’s text could not be loaded. Reload the page to try again." : "Loading FY" + S.year + "’s text…") + "</p>"; return; }
   if(q.length < 3 || !s0){ $("hits").innerHTML = q ? '<p class="empty">' + (q.length < 3 ? "Type at least three letters." : "Type a word to look for.") + "</p>" : ""; return; }
   var bs = scopeBoards(), bset = setOf(bs), ex = s0.ex;
   var hl = function(s){ return hlText(s, s0.rx); };
@@ -632,7 +632,7 @@ function renderSearch(){
 // one file per board with its Statement sentences ([year bit mask, sentence], FY2008 on), and
 // requests.json ([board, [year index per request], explanation], FY2020 on). Only the files the
 // search needs are loaded: one board's for that board, all 59 for the city.
-var NG = null, NGP = null, NGSRC = "s", NGPICK = null, NGFAIL = "";
+var NG = null, NGP = null, NGSRC = "s", NGPICK = null, NGFAIL = "", NGBAD = "";
 var NGCOL = ["#2563eb", "#dc2626", "#16a34a", "#9333ea", "#ea580c"];
 function ngIndex(){
   if(!NGP) NGP = getJSON("search/index.json").then(function(d){
@@ -649,13 +649,13 @@ function ngMissing(){
 }
 var ngBusy = false;
 function ngLoad(){
-  if(ngBusy) return; ngBusy = true; NGFAIL = ""; var dead = false;
+  if(ngBusy) return; ngBusy = true; NGFAIL = ""; NGBAD = "index"; var dead = false;
   var done = function(){ ngBusy = false; renderNgram(); };
   ngIndex().then(function(){
     var todo = ngMissing(), total = todo.length, left = total;
     if(!total) return;
     var one = function(){ var c = dead ? null : todo.shift(); if(!c) return Promise.resolve();
-      return getJSON("search/" + c + ".json").then(function(d){ if(c === "requests") NG.R = d; else NG.S[NG.boards.indexOf(c)] = d;
+      return getJSON("search/" + c + ".json").catch(function(e){ if(!dead) NGBAD = c; throw e; }).then(function(d){ if(c === "requests") NG.R = d; else NG.S[NG.boards.indexOf(c)] = d;
         left--; if(total > 5 && left && !dead && ngMissing().length) $("ngChart").innerHTML = '<p class="empty">Loading twenty years of Statements… ' + (total - left) + " of " + total + " boards</p>"; return one(); }); };
     return Promise.all([one(), one(), one(), one(), one(), one(), one(), one()]);
   }).then(done, function(){ dead = true; NGFAIL = "The text to search could not be loaded."; done(); });
@@ -876,7 +876,8 @@ function renderNgram(){
   var series = parseSeries(S.q);
   if(!series.length || S.q.trim().length < 3){ $("ng").hidden = true; $("ngYear").innerHTML = ""; return; }
   $("ng").hidden = false;
-  if(ngMissing().length){
+  var need = ngMissing(); if(need.indexOf(NGBAD) < 0) NGFAIL = "";     // another area, without the file that failed
+  if(need.length){
     $("ngLegend").innerHTML = ""; $("ngNote").textContent = ""; $("ngYear").innerHTML = "";
     $("ngChart").innerHTML = '<p class="empty">' + (NGFAIL ? esc(NGFAIL) + ' <button type="button" class="f" id="ngRetry">Try again</button>' : NGSRC === "r" ? "Loading the budget requests…" : "Loading twenty years of Statements…") + "</p>";
     if(NGFAIL) $("ngRetry").addEventListener("click", function(){ NGFAIL = ""; renderNgram(); }); else ngLoad();
@@ -985,15 +986,17 @@ function go(){
   var fy = S.year, prev = String(+fy - 1), now = function(){ return S.year === fy; };   // a year picked since then wins
   TEXTFAIL = false; $("loadErr").hidden = true;
   // Until the year's data arrives nothing is drawn from the year before: the page keeps what it showed, dimmed.
-  Y = TR && CACHE[fy] || null; document.querySelector("main").classList.toggle("busy", !Y);
+  Y = TR && CACHE[fy] || null; waiting(!Y);
   Promise.all([load(fy), TR ? null : getJSON("trends.json").then(function(d){ TR = d; })]).then(function(){
     if(!now()) return;
-    Y = CACHE[fy]; document.querySelector("main").classList.remove("busy"); render();
+    Y = CACHE[fy]; waiting(false); render();
     loadText(fy).then(function(){ if(now()){ renderStory(); if(S.tab === "search") renderSearch(); } }, function(){ if(now()){ TEXTFAIL = true; renderStory(); if(S.tab === "search") renderSearch(); } });
     if(M.years.indexOf(prev) >= 0 && !CACHE[prev]) load(prev).then(function(){ if(now()){ renderLeads(); renderIssues(); renderStory(); } }, function(){});
   }).catch(function(e){ if(!now()) return;
-    $("loadErr").firstChild.textContent = "FY" + fy + "’s data could not be loaded (" + e.message + ")."; $("loadErr").hidden = false; });
+    $("loadErr").firstChild.textContent = "FY" + fy + "’s data could not be loaded (" + e.message + ")."; $("loadErr").hidden = false; if(S.tab === "search") renderSearch(); });
 }
+// Nothing on a page kept from the year before can be copied, downloaded or sorted as this year's.
+function waiting(on){ document.querySelector("main").classList.toggle("busy", on); ["copyBrief", "copyStory", "csv"].forEach(function(id){ $(id).disabled = on; }); }
 $("retry").addEventListener("click", go);
 document.addEventListener("click", function(e){
   var tl = e.target.closest && e.target.closest("a[data-tab-link]");

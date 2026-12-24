@@ -207,7 +207,7 @@
   // A filter, search or sort made from far down the table shows its results from the first one.
   function toTop(){
     if(document.readyState==='loading') return;
-    var c=document.querySelector('.controls'), low=c&&getComputedStyle(c).position==='sticky'?c.getBoundingClientRect().bottom:0, d=table.getBoundingClientRect().top-low;
+    var c=document.querySelector('.controls'), low=c&&getComputedStyle(c).position==='sticky'?c.offsetHeight:0, d=table.getBoundingClientRect().top-low;
     if(d<-1){ window.scrollBy(0,d); if(menu.style.display==='block') placeMenu(); } }
   // Coming Back to this page, or reloading it, draws as many rows as it had, so the browser can
   // return to the same place in it.

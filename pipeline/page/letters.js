@@ -114,7 +114,7 @@
   var factInit={};
   function factsOf(w){ var f=w.facts||[];
     var key=rowKey(w); f.forEach(function(x,i){ var k=key+'|'+i; if(x.d===0&&!factInit[k]) factOff[k]=1; factInit[k]=1; }); return f; }
-  function factText(r){ return (r.facts||[]).filter(function(f,i){ return !factOff[r.key+'|'+i]; }).map(function(f){ return f.t; }).join(' '); }
+  function factsOn(r){ return (r.facts||[]).filter(function(f,i){ return !factOff[r.key+'|'+i]; }).map(function(f){ return f.t; }); }
   function says311(r){ return /\b311\b/.test(r.ar+' '+r.omb+' '+r.why+' '+r.named); }
   // "Use 311 or another channel" needs no letter when the response gives a link or 311;
   // a named process ("Submit a space request") is a question for the agency.
@@ -412,19 +412,25 @@
   // Some boards wrote their own bookkeeping into a request ("; Bronx CB 3 capital budget request
   // #17; Tracking Code: 103200801C;" or "[formerly Tracking Code 202200006C]"), which a letter
   // leaves out as it does the City's.
-  var BOOKS=new RegExp('[;,]?\\s*(?:'+[
+  var BOOK='(?:'+[
       "FY ?['’]? ?\\d{2,4} priority request ?#? ?\\d+",
-      '(?:(?:Bronx|Brooklyn|Manhattan|Queens|Staten Island) +)?(?:CB ?#? ?\\d+ +)?(?:capital|expense) +(?:budget +)?(?:priority +)?(?:requests? *)?# ?\\d+(?: in FY ?\\d+)?(?=\\s*(?:[;,.()]|$))',
-      '[\\[(]?\\s*(?:(?:formerly|part of last year[\'’]s|refer to|FY ?\\d{4}) +)?(?:tr?ack(?:ing)? (?:code|number) *[:;]? *)?\\b\\d{9}[CE]\\b(?: *Priority *# *\\d+)?\\s*[\\])]?'
-    ].join('|')+')\\s*([;,.:–-]?)\\s*','gi');
+      '(?:(?:Bronx|Brooklyn|Manhattan|Queens|Staten Island) +)?(?:CB ?#? ?\\d+ +(?:[A-Z]{2,5} +)?)?(?:capital|expense) +(?:budget +)?(?:priority +)?(?:requests? *)?# ?\\d+(?: in FY ?\\d+)?(?=\\s*(?:[;,.()]|$))',
+      'Priority *# *\\d+(?=[.,;]?\\s*(?:tracking (?:code|number)|$))',
+      '[\\[(]?\\s*(?:(?:formerly|previous|prior|refer to:?|part of(?: last year[\'’]s)?) +)?(?:FY ?\\d{4} +)?(?:(?:tr?ack(?:ing)?|PY) (?:codes?|numbers?|no)\\b\\.?(?: was)? *[:;-]? *)?\\b\\d{9}[CE]\\b(?: *Priority *# *\\d+)?\\s*[\\])]?'
+    ].join('|')+')', BOOKS=new RegExp('[;,]?\\s*'+BOOK+'(?:\\s*[;,.:–-]?\\s*'+BOOK+')*\\s*([;,.:–-]?)\\s*','gi');
   function noBooks(s){ s=s||'';
     return s.replace(BOOKS,function(m,end,at){ var was=s.slice(0,at), next=s.slice(at+m.length);
         if(/\btracking\s*$/i.test(was)) return m;                       // "our response to tracking 212202003C was"
         var over=!was.trim()||/[.!?;,:–-]\s*$/.test(was);
-        return !next?(over||end!=='.'?'':'.'):over?' ':(end==='.'?'. ':'; '); })
+        if(!next) return over||end!=='.'?'':'.';
+        if(over) return ' ';
+        if(end==='.') return '. ';
+        // "responded (212202003E) saying ..." is one sentence.
+        return /^\s*\(/.test(m)&&/^[a-z]/.test(next)?(end===','?', ':' '):'; '; })
       .replace(/^[\s;,.:–-]+/,'').replace(/\s+/g,' ').trim(); }
   function cleanQuote(s){ return noBooks(s).replace(/^\s*(?:Request:\s*)?(?:Explanation:\s*)?/i,'').replace(/([.!?])\s*Explanation:\s*/g,'$1 ').replace(/([^.!?\s])\s*Explanation:\s*/g,'$1. ')
-    .replace(/\?([A-Z][^?\n]{0,40}?)\?/g,'‘$1’').replace(/([a-z]{2})\.([A-Z][a-z])/g,'$1. $2'); }
+    .replace(/\?([A-Z][^?\n]{0,40}?)\?/g,'‘$1’').replace(/([a-z]{2})\.([A-Z][a-z])/g,'$1. $2')
+    .replace(/\s+([,;])\s*/g,'$1 ').replace(/([^.])\.\.(?!\.)/g,'$1.'); }           // "the park ,and", "the park.."
   function askQuote(r){ var p=sentences(cleanQuote(r.expl)).filter(function(x){ return /[A-Za-z]{3}/.test(x); }), n=3;
     for(var j=0;j<Math.min(3,p.length);j++) if(ASK.test(p[j])){ n=Math.max(j+1,2); break; }
     return stop(clip((p.length?p:[r.title||'']).slice(0,n).join(' '),420)); }
@@ -491,6 +497,7 @@
       t=t.replace(new RegExp('\\ban? (?:NYC |New York City )?'+rx+' (?=[a-z])','g'),'your agency’s ');   // "a Department of Transportation project"
       t=t.replace(new RegExp('\\b(?:the )?(?:NYC |New York City )?'+rx+'(?![\\w’])','g'),'your agency'); });
     var k=t.indexOf('your agency'); return k<0?t:t.slice(0,k+11)+t.slice(k+11).replace(/\bthat (?:agency|department|office)\b/g,'you'); }
+  // The letter's paragraphs in order, each with its part in the letter (see merge).
   function letterBody(r,xs){
     var ag=xs.filter(function(x){return x.kind==='agency';}), el=xs.filter(function(x){return x.kind!=='agency';});
     // A letter to the agency that responded calls it "your agency".
@@ -499,8 +506,8 @@
     var money=el.length>0&&fundAsk(r);
     var why=money?'to ask for your support in funding':el.length&&!ag.length?'to ask for your help with':own?'to follow up on':'about';
     var p1=opener(r,why)+' '+asked(r, own?'your agency':agencyPhrase(r.agency)), h=histSentence(r); if(h) p1+=' '+h;
-    var parts=['Dear '+andList(xs.map(salute))+',', p1], lf=factText(r);
-    if(lf) parts.push(lf);
+    var parts=[{k:'dear', t:'Dear '+andList(xs.map(salute))+','}, {k:'open', t:p1}], lf=factsOn(r);
+    if(lf.length) parts.push({k:'facts', t:lf.join(' '), u:lf});
     if(r.purpose!=='no_response'){
       // A letter to the agency a response pointed to names the agency that responded.
       var who=own?'Your agency':ag.length&&!el.length&&ag.every(function(x){ return x.ag!==r.agency; })?Cap(agencyPhrase(r.agency)):'The agency';
@@ -508,12 +515,13 @@
       p2=p2||'We haven’t seen a response from '+agencyPhrase(r.agency)+'.';
       // When OMB itself answered as the agency, its Executive Budget response says the same.
       var o=r.agency==='Office of Management & Budget'?'':ombNote(r,el.length>0,money); if(o) p2+=' '+o;
-      parts.push(p2); }
-    if(ag.length) parts.push(agencyAsk(r, !joint, ag.every(function(x){return x.orig;}), false, ag, !joint&&/elected officials$/.test(r.action)));
-    if(el.length) parts.push(electedAsk(r,el,joint));
-    parts.push(el.length?'Thank you for your support.':'Thank you for your attention to this request.');
-    return parts.join('\n\n');
+      parts.push({k:'said', t:p2}); }
+    if(ag.length) parts.push({k:'agency', t:agencyAsk(r, !joint, ag.every(function(x){return x.orig;}), false, ag, !joint&&/elected officials$/.test(r.action))});
+    if(el.length) parts.push({k:'elected', t:electedAsk(r,el,joint)});
+    parts.push({k:'thanks', t:el.length?'Thank you for your support.':'Thank you for your attention to this request.'});
+    return parts;
   }
+  function textOf(parts){ return parts.map(function(p){ return p.t; }).join('\n\n'); }
   // A DCP category title's "(i.e. ...)" list is dropped. A title still too long loses its
   // other asides, then a closing list of examples ("such as ...", "e.g. ..."), before any cut,
   // and a cut never leaves a parenthesis open.
@@ -585,13 +593,14 @@
     // One request reads as an ordinary letter, not a list of one.
     if(g.reqs.length===1) return letterBody(g.reqs[0],[g.x]);
     var x=g.x, rs=g.reqs, lines=[], elected=x.kind!=='agency', n=rs.length, many=n>1, it=many?'them':'it';
-    lines.push('Dear '+salute(x)+',');
+    var push=function(k,t){ lines.push({k:k, t:t}); };
+    push('dear','Dear '+salute(x)+',');
     var intro='On behalf of '+g.full+', I am writing ', these=many?'the '+n+' FY'+FY+' budget requests':'the FY'+FY+' budget request';
     if(elected){
       var you=youFor([x]), yours=you==='you'?'your':'the Borough President’s';
       var money=digestMoney(g);
       var caps=rs.filter(function(r){ return r.type==='Capital'; }).length;
-      lines.push(intro+(money?'to ask for your support in funding ':'to ask for your help with ')+these+' below. '+(money
+      push('open',intro+(money?'to ask for your support in funding ':'to ask for your help with ')+these+' below. '+(money
         ?'We ask that '+you+' advocate for funding '+it+' in the next fiscal year’s '+(caps===n?'capital budget':'budget')+'.'+discAsk(you,false,it)+HELPFUL
         :'We’d appreciate '+yours+' help moving '+it+' forward, through advocacy with the agencies and in the City’s budget.'));
     } else {
@@ -599,7 +608,7 @@
       // that agency is named when there is only one.
       var movedRs=rs.filter(function(r){ return r.dest===x.ag&&r.agency!==x.ag; }), moved=movedRs.length;
       var from=movedRs.map(function(r){ return r.agency; }).filter(function(v,i,a){ return a.indexOf(v)===i; }), who=from.length===1?agencyPhrase(from[0]):'';
-      lines.push(intro+'to follow up on '+these+(moved===n?' below, which '+(who||(many?'other agencies':'another agency'))+' directed to your agency.'
+      push('open',intro+'to follow up on '+these+(moved===n?' below, which '+(who||(many?'other agencies':'another agency'))+' directed to your agency.'
         :moved?' below. Of these, '+(moved===1?'one was made to '+(who||'another agency')+', which directed it':moved+' were made to '+(who||'other agencies')+', which directed them')+' to yours.'
         :' to your agency listed below.'));
     }
@@ -615,10 +624,10 @@
       var h=histSentence(r), resp=said(r, own?'Your agency':'The agency', 260)||'No response was published.';
       var item=head+(h?' '+h:'')+(lf?' '+lf:'')+' '+resp;
       if(!elected) item+=' '+agencyAsk(r,true,x.orig,true);
-      lines.push(item);
+      push(r.key,item);
     });
-    lines.push(elected?'Thank you for your support.':'Thank you for your attention to these requests.');
-    return lines.join('\n\n');
+    push('thanks',elected?'Thank you for your support.':'Thank you for your attention to these requests.');
+    return lines;
   }
 
   // ---- letters on screen ----
@@ -646,7 +655,7 @@
       var m=sent[r.key]||{to:[]}, on={}; m.to=m.to||[]; m.to.forEach(function(n){ on[n]=sentOn(m,n); });
       to.forEach(function(n){ if(!on[n]){ on[n]=d; m.to.push(n); added.push(r.key+'|'+n); } });
       sent[r.key]={d:lastDate(on)||d, to:m.to, on:on}; }); saveSent(rows); return added; }
-  function unmark(rows,to,only){ sent=load('cbFollowupSent',sent); rows.forEach(function(r){ var m=sent[r.key]; if(!m) return; var on={};
+  function unmark(rows,to,only){ sent=load('cbFollowupSent',sent); rows.forEach(function(r){ var m=sent[r.key], on={}; if(!m||(only&&!(m.to||[]).length)) return;
       var left=(m.to||[]).filter(function(n){ return to.indexOf(n)<0||(only&&only.indexOf(r.key+'|'+n)<0); });
       left.forEach(function(n){ on[n]=sentOn(m,n); });
       if(left.length) sent[r.key]={d:lastDate(on), to:left, on:on}; else delete sent[r.key]; }); saveSent(rows); }
@@ -655,25 +664,51 @@
   function sentText(m,fmt){ if(!m.to||!m.to.length) return fmt(m.d); var by={}; m.to.forEach(function(n){ var d=sentOn(m,n); (by[d]||(by[d]=[])).push(n); });
     return Object.keys(by).sort().map(function(d){ return fmt(d)+' to '+andList(by[d]); }).join('; '); }
   var marksChanged=false, justSent={};
-  // An edited letter whose draft has since changed (another recipient, a box checked) takes in the
-  // change: each paragraph of the old draft still in the letter gives way to its new version, and
-  // paragraphs added or dropped go in or out. What the user wrote stays.
-  function rebase(text,was,now){ var A=was.split('\n\n'), B=now.split('\n\n'), P=text.split('\n\n'), i=0, j=0, last=-1;
-    var at=function(p){ return P.indexOf(p); }, keep=function(p){ return B.indexOf(p)>-1; }, had=function(p){ return A.indexOf(p)>-1; };
-    while(i<A.length||j<B.length){
-      if(i<A.length&&j<B.length&&A[i]===B[j]){ if(at(A[i])>-1) last=at(A[i]); i++; j++; }
-      else if(i<A.length&&!keep(A[i])){ var k=at(A[i]), swap=j<B.length&&!had(B[j]);
-        if(k>-1){ if(swap){ P[k]=B[j]; last=k; } else { P.splice(k,1); last=k-1; } }
-        else for(var q=0;q<P.length;q++) if(P[q].indexOf(A[i])>-1){ P[q]=P[q].replace(A[i],swap?B[j]:'').replace(/ {2,}/g,' ').trim(); last=q; break; }
-        i++; if(swap) j++; }
-      else if(j<B.length&&!had(B[j])){ P.splice(++last,0,B[j]); j++; }
-      else { i++; j++; } }
-    return P.join('\n\n'); }
+  // An edited letter whose draft has since changed (another recipient, a fact or an ask checked)
+  // takes in the change and keeps what the user wrote. A draft is a list of paragraphs, each with
+  // its part in the letter (k), its text (t) and, for local facts, its units (u). Each paragraph
+  // of the draft the user started from is matched to the text's paragraph that holds it now, as it
+  // was or reworded. The new draft then changes only the sentences that differ between drafts.
+  function like(a,b){ var W=function(s){ return s.toLowerCase().match(/[\w’']+/g)||[]; }, x=W(a), y=W(b), n=x.length+y.length, c=0;
+    x.forEach(function(w){ var k=y.indexOf(w); if(k>-1){ y.splice(k,1); c++; } }); return n?2*c/n:0; }
+  function units(p){ return p?p.u||sentences(p.t):[]; }
+  // Where a sentence of the draft is in a paragraph: [start, end], found as written, or as the
+  // user's rewording of it, which is never a sentence that belongs to another part of the drafts.
+  function locate(t,u,others){ var k=t.indexOf(u); if(k>-1) return [k,k+u.length];
+    var best=null, top=0.5, from=0; sentences(t).forEach(function(s){ var at=t.indexOf(s,from); if(at<0) return; from=at+s.length;
+      if(others.some(function(o){ return o!==u&&o.indexOf(s)>-1; })) return; var v=like(s,u); if(v>=top){ top=v; best=[at,at+s.length]; } }); return best; }
+  function mergePar(t,a,b){
+    if(b&&t.indexOf(a.t)>-1) return t.replace(a.t,function(){ return b.t; });
+    var A=units(a), B=units(b), all=A.concat(B), gone=A.filter(function(u){ return B.indexOf(u)<0; }), fresh=B.filter(function(u){ return A.indexOf(u)<0; });
+    gone.forEach(function(u){
+      // The same sentence in other words ("We ask that you ..." now "We ask Council Member Won to ...").
+      var to=a.u?null:fresh.filter(function(v){ return like(u,v)>=0.4; })[0], k=t.indexOf(u);
+      if(to!=null){ fresh.splice(fresh.indexOf(to),1); if(k>-1) t=t.slice(0,k)+to+t.slice(k+u.length); return; }
+      (k>-1?[u]:sentences(u)).forEach(function(s){ var at=locate(t,s,all); if(at) t=(t.slice(0,at[0]).replace(/ +$/,'')+' '+t.slice(at[1]).replace(/^ +/,'')).trim(); }); });
+    fresh.forEach(function(u){ var i=B.indexOf(u), k, next=B[i+1], n=next&&fresh.indexOf(next)<0?t.indexOf(next):-1, at=null, p=i;
+      while(!at&&--p>=0) at=locate(t,sentences(B[p]).pop()||B[p],all);       // after the unit before it, all of it
+      k=n>-1?n:at?at[1]:t.length; t=(t.slice(0,k).replace(/ +$/,'')+' '+u+' '+t.slice(k).replace(/^ +/,'')).trim(); });
+    return t; }
+  function merge(text,A,B,sig){ var P=text.split('\n\n').map(function(t){ return {t:t}; }), end={k:'sig',t:sig}, Z=A.concat(end), n=Z.length, m=P.length, S=[], i, j, cell={};
+    // Match the paragraphs in order, for the most words in common.
+    for(i=n;i>=0;i--){ S[i]=[]; for(j=m;j>=0;j--) S[i][j]=i===n||j===m?0:Math.max(S[i+1][j],S[i][j+1],S[i+1][j+1]+score(Z[i].t,P[j].t)); }
+    for(i=j=0;i<n&&j<m;){ if(S[i][j]===S[i+1][j+1]+score(Z[i].t,P[j].t)){ cell[Z[i].k]=P[j]; i++; j++; } else if(S[i][j]===S[i+1][j]) i++; else j++; }
+    function score(a,b){ return b.trim()===a?3:b.indexOf(a)>-1?2:0.05+like(a,b); }
+    var was={}, now={}; A.forEach(function(p){ was[p.k]=p; if(!cell[p.k]||cell[p.k].t.indexOf(p.t)<0) P.forEach(function(c){ if(c.t.indexOf(p.t)>-1) cell[p.k]=c; }); }); B.forEach(function(p){ now[p.k]=p; });
+    A.forEach(function(p){ var c=cell[p.k]; if(now[p.k]||!c) return; c.t=mergePar(c.t,p,null); if(!c.t) P.splice(P.indexOf(c),1); cell[p.k]=null; });
+    B.forEach(function(p,x){ var o=was[p.k], c=cell[p.k]; if(o&&o.t===p.t) return;
+      if(c){ c.t=mergePar(c.t,o,p); return; }
+      // A paragraph the user deleted stays deleted, but for what the new draft adds to it.
+      var t=o?mergePar('',o,p):p.t; if(!t) return; c=cell[p.k]={t:t};
+      for(var y=x-1;y>=0&&!cell[B[y].k];y--); if(y>=0){ P.splice(P.indexOf(cell[B[y].k])+1,0,c); return; }
+      for(y=x+1;y<B.length&&!cell[B[y].k];y++); P.splice(y<B.length?P.indexOf(cell[B[y].k]):0,0,c); });
+    return P.map(function(c){ return c.t; }).join('\n\n'); }
   // One letter card. key keeps a user's edits while the page is open, through redraws and when the
   // panel is closed and opened again: the text under key, the subject under key|s, the
-  // signature the text ended with under key|g and the draft it was edited from under key|b.
-  // sig is the signature in the text.
-  function letterCard(key,toLabel,xs,subj,body,rows,full){
+  // signature the text ended with under key|g and the draft it was edited from (its paragraphs)
+  // under key|b. sig is the signature in the text.
+  function letterCard(key,toLabel,xs,subj,parts,rows,full){
+    var body=textOf(parts);
     var emails=xs.map(function(x){return x.o.email;}).filter(Boolean), forms=xs.filter(function(x){return !x.o.email&&x.o.form;});
     var w=document.createElement('div'); w.className='fu-letter';
     var names=xs.map(function(x){ return x.name; }), isSent=letterSent(rows,names);
@@ -686,11 +721,11 @@
     var subjEl=w.querySelector('.fu-subj'), bodyEl=w.querySelector('.fu-body');
     var sig=signature(full), first=body+'\n\n'+sig, was=edits[key+'|g'];
     if(edits[key]!=null&&was&&was!==sig&&edits[key].slice(-was.length)===was) edits[key]=edits[key].slice(0,-was.length)+sig;   // a name typed since
-    if(edits[key]!=null&&edits[key+'|b']!==body) edits[key]=rebase(edits[key],edits[key+'|b'],body);
-    if(edits[key]!=null){ edits[key+'|g']=sig; edits[key+'|b']=body; }
+    if(edits[key]!=null&&textOf(edits[key+'|b'])!==body) edits[key]=merge(edits[key],edits[key+'|b'],parts,sig);
+    if(edits[key]!=null){ edits[key+'|g']=sig; edits[key+'|b']=parts; }
     var text=edits[key]!=null?edits[key]:first;
     subjEl.value=edits[key+'|s']!=null?edits[key+'|s']:subj; bodyEl.value=text; w.dataset.sig=sig; w.dataset.full=full; w.dataset.key=key;
-    bodyEl.addEventListener('input',function(){ edits[key]=bodyEl.value; edits[key+'|g']=w.dataset.sig; edits[key+'|b']=body; warn(); });
+    bodyEl.addEventListener('input',function(){ edits[key]=bodyEl.value; edits[key+'|g']=w.dataset.sig; edits[key+'|b']=parts; warn(); });
     subjEl.addEventListener('input',function(){ edits[key+'|s']=subjEl.value; warn(); });
     var undo=w.querySelector('.fu-undo');
     undo.addEventListener('click',function(){ delete edits[key]; delete edits[key+'|s']; delete edits[key+'|g']; delete edits[key+'|b'];
@@ -705,7 +740,8 @@
     var m=w.querySelector('.fu-mail');
     if(m) m.addEventListener('click',function(e){ e.preventDefault(); location.href=mailHref(emails,subjEl.value,bodyEl.value); });
     w.querySelector('.fu-sentbtn').addEventListener('click',function(){
-      if(letterSent(rows,names)){ unmark(rows,names,justSent[key]); delete justSent[key]; } else justSent[key]=markSent(rows,names);
+      var k=key+'|'+names.join('|');       // a joint letter's recipients change
+      if(letterSent(rows,names)){ unmark(rows,names,justSent[k]); delete justSent[k]; } else justSent[k]=markSent(rows,names);
       paintBtn(); });
     function paintBtn(){ w.querySelector('.fu-sentbtn').textContent=letterSent(rows,names)?'Sent ✓ (undo)':(rows.length>1?'Mark these '+rows.length+' requests sent':'Mark as sent'); }
     w.repaint=paintBtn; return w;
@@ -719,9 +755,10 @@
         if(edits[w.dataset.key]!=null){ edits[w.dataset.key]=b.value; edits[w.dataset.key+'|g']=neu; } }
     });
   }
-  // Adding or removing a contact keeps the recipients already chosen. A contact just added is chosen.
+  // Adding or removing a contact keeps the recipients already chosen. A contact just added is
+  // chosen, unless it was added in another tab (quiet).
   function relist(added,quiet){ var on={}; list.forEach(function(x){ on[x.id]=x.on; });
-    list=recipients(cur); list.forEach(function(x){ if(x.id in on) x.on=on[x.id]; else if(added!==undefined) x.on=!!x.o.mine&&x.o.email===added; });
+    list=recipients(cur); list.forEach(function(x){ if(x.id in on) x.on=on[x.id]; else if(added!==undefined) x.on=!!x.o.mine&&x.o.email===added; else if(quiet) x.on=false; });
     renderRecips(); renderLetters(); var s=document.querySelector('#fuRecips summary'); if(s&&!quiet) s.focus(); }
   function renderRecips(){
     var box=document.getElementById('fuRecips'); box.innerHTML='';
@@ -899,9 +936,12 @@
   window.addEventListener('storage',function(e){
     if(e.key==='cbFollowupContacts'){ mine=load(e.key,{}); if(cur&&!dlg.hidden) relist(undefined,true); }
     if(e.key==='cbFollowupSent'){ sent=load(e.key,{}); T.rows.forEach(paintSent); renderCards(); [].forEach.call(document.querySelectorAll('#fuLetters .fu-letter'),function(w){ w.repaint(); }); } });
-  // Printing with the panel open prints the letters, each box as tall as its text.
-  window.addEventListener('beforeprint',function(){ if(!dlg.hidden) [].forEach.call(dlg.querySelectorAll('.fu-body'),function(b){ b.style.height='auto'; b.style.height=(b.scrollHeight+40)+'px'; }); });
-  window.addEventListener('afterprint',function(){ [].forEach.call(dlg.querySelectorAll('.fu-body'),function(b){ b.style.height=''; }); });
+  // Printing with the panel open prints the letters, as text that can run over several pages (a
+  // text box can't).
+  window.addEventListener('beforeprint',function(){ if(!dlg.hidden) [].forEach.call(dlg.querySelectorAll('.fu-letter'),function(w){
+      var d=document.createElement('div'); d.className='fu-print'; d.innerHTML='<p><b>'+esc(w.querySelector('.fu-subj').value)+'</b></p>'+
+        w.querySelector('.fu-body').value.split(/\n{2,}/).map(function(p){ return '<p>'+esc(p)+'</p>'; }).join(''); w.appendChild(d); }); });
+  window.addEventListener('afterprint',function(){ [].forEach.call(dlg.querySelectorAll('.fu-print'),function(d){ d.remove(); }); });
 
   window.cbOnRow=paintSent; T.rows.forEach(paintSent);
   var fu0=new URLSearchParams(window.cbInitialSearch||'').get('fu');

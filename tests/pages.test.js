@@ -235,6 +235,7 @@ test('two tabs keep each other’s sent marks and contacts', async t => {
   }
   const mine = await a.evaluate(() => Object.values(JSON.parse(localStorage.getItem('cbFollowupContacts')))[0].map(c => c.email));
   assert.deepEqual(mine, ['a@example.org', 'b@example.org']);
+  assert.ok(!(await a.locator('.fu-to').allInnerTexts()).some(x => /b@example/.test(x)), 'a contact added in one tab is not chosen in the other');
 });
 
 test('each recipient keeps the date their letter was sent, and undoing a digest keeps earlier marks', async t => {
@@ -247,6 +248,10 @@ test('each recipient keeps the date their letter was sent, and undoing a digest 
   const won = p.locator('.fu-letter', { hasText: 'Julie Won' }).first().locator('.fu-sentbtn');
   await won.click(); assert.ok(Object.keys(await sentMarks(p)).length > 5);
   await won.click(); assert.deepEqual(await sentMarks(p), before);
+  // A mark from before names were kept is not this digest's to undo.
+  const old = { '2027|c80cfb62f5b7': { d: '2026-10-01' } }; await p.evaluate(m => localStorage.setItem('cbFollowupSent', JSON.stringify(m)), old);
+  await p.reload(); await p.click('.fu-digest'); const b = p.locator('.fu-letter', { hasText: 'City Planning' }).first().locator('.fu-sentbtn');
+  await b.click(); assert.equal(Object.keys(await sentMarks(p)).length, 4); await b.click(); assert.deepEqual(await sentMarks(p), old);
 });
 
 test('a history with missing years says “at least”', async t => {
@@ -282,12 +287,31 @@ test('closing a letter keeps the place, and new results start in view', async t 
   const was = await r.evaluate(e => e.getBoundingClientRect().top); await p.keyboard.press('Escape');
   assert.ok(Math.abs(await top() - was) < 2, 'the next request takes the marked one’s place');
   await p.fill('#q', 'park');
-  await p.waitForFunction(() => { const y = document.querySelector('tbody tr').getBoundingClientRect().top; return y > 0 && y < innerHeight / 2; });
+  const inView = () => p.waitForFunction(() => { const y = document.querySelector('tbody tr').getBoundingClientRect().top; return y > 0 && y < innerHeight / 2; });
+  await inView(); await p.goto(base + '/dashboard/?board=QCB2'); await p.waitForTimeout(300); await p.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await p.locator('th', { hasText: 'Agency' }).first().locator('.th-funnel').click(); await p.locator('.colmenu .cm-opt input').nth(2).uncheck(); await inView();
 });
 
 test('printing an open letter prints the letters alone', async t => {
   const p = await open(t, SABBA); await p.click('.fu-btn'); await p.emulateMedia({ media: 'print' });
-  assert.ok(await p.isVisible('.fu-body')); for (const s of ['tbody tr', '.controls', '#fuRecips', '.fu-acts']) assert.ok(!(await p.locator(s).first().isVisible()), s);
+  for (const s of ['tbody tr', '.controls', '#fuRecips', '.fu-acts']) assert.ok(!(await p.locator(s).first().isVisible()), s);
+  // The letter is printed as text, which can run over several pages, and goes when printing ends.
+  await p.evaluate(() => dispatchEvent(new Event('beforeprint')));
+  assert.equal((await p.locator('.fu-print').first().innerText()).replace(/\s+/g, ' '), (await letters(p)).map(l => l.subject + ' ' + l.body)[0].replace(/\s+/g, ' '));
+  await p.evaluate(() => dispatchEvent(new Event('afterprint'))); assert.equal(await p.locator('.fu-print').count(), 0);
+});
+
+test('an edited letter takes in facts and recipients in their places', async t => {
+  const p = await open(t, '/dashboard/?board=QCB4&id=66b4b7a18f5a'), body = p.locator('.fu-body').first(), fact = p.locator('#fuFacts input');
+  const paras = async () => (await body.inputValue()).split('\n\n'), say = async (a, b) => body.fill((await body.inputValue()).replace(a, b));
+  await p.click('.fu-btn'); await fact.nth(0).uncheck(); await fact.nth(1).uncheck(); await say('I am writing', 'we are writing'); await fact.nth(0).check();
+  let v = await paras(); assert.match(v[0], /^Dear /); assert.match(v[1], /we are writing/); assert.match(v[2], /^311 received 540 complaints/);
+  await say('540 complaints', 'more than 500 complaints'); await fact.nth(1).check();
+  assert.match((await paras())[2], /^311 received more than 500 complaints .+ Two years earlier the number was 408\. 311 received 12 reports/);
+  await fact.nth(1).uncheck(); assert.doesNotMatch((await paras())[2], /12 reports/);
+  await p.locator('input[name=fuMode][value=joint]').check(); await say(/Thank you for .+\./, 'We hope to hear from you.');
+  const own = (await paras()).length; await p.locator('#fuRecips label', { hasText: 'Council Member' }).first().locator('input').check();
+  v = await paras(); assert.equal(v.length, own + 1); assert.match(v.at(-3), /Council Member/); assert.equal(v.at(-2), 'We hope to hear from you.'); assert.match(v.at(-1), /^Sincerely,/);
 });
 
 test('from the keyboard, the year and board menus wait for Enter', async t => {
@@ -396,13 +420,14 @@ test('stories says so when data cannot load, and recovers', async t => {
 test('stories shows no year’s words under another year when one cannot load', async t => {
   const p = await open(t); await p.route('**/fy2026.json', r => r.abort()); await p.goto(base + '/stories/?area=QCB2'); await p.waitForSelector('#leads li');
   await p.selectOption('#year', '2026'); await p.click('#tb-issues'); await p.waitForSelector('#loadErr:not([hidden])');
-  assert.ok(!(await p.isVisible('#storyText'))); await p.unroute('**/fy2026.json'); await p.click('#retry');
-  await p.waitForFunction(() => /FY2026/.test(document.getElementById('story').textContent)); assert.ok(!(await p.isVisible('#loadErr')));
+  assert.ok(!(await p.isVisible('#storyText'))); assert.ok(await p.isDisabled('#copyStory')); await p.unroute('**/fy2026.json'); await p.click('#retry');
+  await p.waitForFunction(() => /FY2026/.test(document.getElementById('story').textContent)); assert.ok(!(await p.isVisible('#loadErr'))); assert.ok(await p.isEnabled('#copyStory'));
 });
 
 test('stories: search says so when one file cannot load, and recovers', async t => {
   const p = await open(t); await p.route('**/search/QCB2.json', r => r.abort()); await p.goto(base + '/stories/?tab=search&q=basement');
   await p.waitForSelector('#ngRetry'); await p.waitForTimeout(500); assert.ok(await p.isVisible('#ngRetry'));
+  await p.selectOption('#scope', 'bd:QCB3'); await p.waitForSelector('#ngChart svg'); await p.selectOption('#scope', 'bd:QCB2'); await p.waitForSelector('#ngRetry');
   await p.unroute('**/search/QCB2.json'); await p.click('#ngRetry'); await p.waitForSelector('#ngChart svg');
 });
 
