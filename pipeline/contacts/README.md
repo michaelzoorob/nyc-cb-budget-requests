@@ -27,7 +27,7 @@ The School Construction Authority's liaisons serve school districts. A Queens or
 
 `council_members.csv` and `agency_contacts.csv` were checked against their source pages on December 24, 2026. The Register's contacts for Parks, Aging, Health, Youth and Community Development, Fire, Cultural Affairs, Children's Services, Health + Hospitals, the three library systems and NYC Transit were added that day. The Department of Buildings' page gives its liaison for Queens CB7, CB8 and CB10 to CB14 an email that appears to be someone else's, so letters from those boards go to its other Queens liaisons. Names change often, so check these files again before a season of letters.
 
-Of the 761 requests whose responses point to another agency or public body, nearly all go to a body with a contact on file. The rest name bodies that come up once or twice, or that publish no contact.
+Of the 761 requests whose responses point to another agency or public body, 717 go to a body with an email or contact form on file. The rest name bodies that come up once or twice, or that publish no contact.
 
 A letter to a Council Member goes by default to the member whose district holds the request's site, when `locate_requests.py` found it. Otherwise it goes to the members whose districts cover at least 10% of the board's land area. The letter panel lists the others, so a request in a small part of the board can reach the right member. A letter about funding goes to the Borough President's budget office when that office publishes an email or form. Other letters go to the Borough President.
 

@@ -82,15 +82,15 @@ blind Opus check preferred all 14 new labels.
 OMB answers a second time in June, with the Adopted Budget. A label is now keyed by the agency's
 response and OMB's latest answer that says something (`omb_for_label()` in `pipeline/shared.py`).
 An Adopted answer that only rewords the Executive one keeps the old label, which left 458 new
-pairs, for about 700 requests. Sonnet labeled them with the same rubric. Where OMB only backs the
+pairs, for 727 requests. Sonnet labeled them with the same rubric. Where OMB only backs the
 agency's position, or the agency asks the board for more information, the label follows the ones
 already given to the same response.
 
 A blind Opus labeler took a sample of 80. It chose the same action for 74 and the same action and
 purpose for 68. Its label replaced Sonnet's for 7 of the other 12. All 40 changes to FY2027
-requests were then read by hand, and 7 more labels were corrected. Most were cases where OMB's
-stock text on sidewalks had outweighed what the agency said. The next step changed for 24 FY2027
-requests. The file now holds 7,137 pairs, and the table above counts the pairs before this round.
+requests' steps or purposes were then read by hand, and 8 more labels were corrected. Most were cases where OMB's
+stock text on sidewalks had outweighed what the agency said. In the end the next step changed for 23
+FY2027 requests. The file now holds 7,137 pairs, and the table above counts the pairs before this round.
 
 ## Labeling a new fiscal year
 
