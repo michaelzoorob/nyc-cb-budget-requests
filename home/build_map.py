@@ -8,10 +8,11 @@ Socrata GeoJSON endpoint each time this script runs (not committed as raw data,
 same pattern as pipeline/ for the CSV builds). Each district's tooltip also names
 its main neighborhoods, from "2020 Community District Tabulation Areas" (xn3r-zk6y).
 
-Unlike the rest of this site, this page is not fully self-contained: it loads
-Leaflet from a CDN and OpenStreetMap tile images over the network at view time,
-since an offline basemap isn't practical to embed. The district boundaries
-themselves are still embedded inline (no backend, no data fetch for those).
+Unlike the dashboard pages, this page is not self-contained: it loads Leaflet from
+home/leaflet/ (a copy of its published release, so the page needs no CDN) and
+OpenStreetMap tile images over the network at view time, since an offline basemap
+isn't practical to embed. The district boundaries are embedded inline. A menu lists the
+boards too, for a keyboard, a screen reader or a reader who knows the board.
 
     python3 build_map.py [OUT]   # OUT defaults to the repo root's index.html
 """
@@ -20,6 +21,7 @@ import math
 import os
 import sys
 import urllib.request
+from html import escape as html_escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
@@ -29,9 +31,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "index.html")
 SRC_URL = "https://data.cityofnewyork.us/resource/5crt-au7u.geojson?$limit=100"
 SIMPLIFY_EPS = 0.00005          # degrees; ~97k input points -> ~17k after simplifying
 
-LEAFLET_VERSION = "1.9.4"
-LEAFLET_JS_SRI = "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-LEAFLET_CSS_SRI = "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+LEAFLET_VERSION = "1.9.4"          # home/leaflet/leaflet-<version>.js and .css, as unpkg.com/leaflet serves them
 
 BORO = {"1": ("M", "Manhattan"), "2": ("BX", "Bronx"), "3": ("BK", "Brooklyn"),
         "4": ("Q", "Queens"), "5": ("SI", "Staten Island")}
@@ -80,6 +80,17 @@ def dp_simplify(points, eps):
     return [p for p, k in zip(points, keep) if k]
 
 
+def board_options(features):
+    """<option>s for every board by borough: "Queens CB2 · Long Island City, Sunnyside, Woodside"."""
+    out = []
+    for abbr, name in BORO.values():
+        cds = sorted((f["properties"] for f in features if f["properties"]["board"] and f["properties"]["boro"] == abbr),
+                     key=lambda p: int(p["board"].split("CB")[1]))
+        out.append(f'<optgroup label="{name}">' + "".join(
+            f'<option value="{p["board"]}">{name} CB{p["board"].split("CB")[1]} · {html_escape(p["area"])}</option>' for p in cds) + "</optgroup>")
+    return "".join(out)
+
+
 def main():
     print("fetching", SRC_URL, file=sys.stderr)
     data = fetch()
@@ -115,7 +126,7 @@ def main():
             simp_poly = []
             for ring in poly:
                 s = dp_simplify(ring, SIMPLIFY_EPS)
-                simp_poly.append([[round(x, 6), round(y, 6)] for x, y in s])
+                simp_poly.append([[round(x, 5), round(y, 5)] for x, y in s])
                 for x, y in s:
                     minlon, maxlon = min(minlon, x), max(maxlon, x)
                     minlat, maxlat = min(minlat, y), max(maxlat, y)
@@ -137,9 +148,8 @@ def main():
             .replace("__DATA__", json.dumps(fc, separators=(",", ":")))
             .replace("__BOUNDS__", json.dumps(bounds))
             .replace("__BORO_COLOR__", json.dumps(BORO_COLOR))
-            .replace("__LEAFLET_VERSION__", LEAFLET_VERSION)
-            .replace("__LEAFLET_JS_SRI__", LEAFLET_JS_SRI)
-            .replace("__LEAFLET_CSS_SRI__", LEAFLET_CSS_SRI))
+            .replace("__OPTIONS__", board_options(out_features))
+            .replace("__LEAFLET_VERSION__", LEAFLET_VERSION))
     with open(OUT, "w") as f:
         f.write(html)
     print(f"wrote {OUT} ({len(html)/1024:.0f} KB, {len(out_features)} areas)", file=sys.stderr)
@@ -149,10 +159,9 @@ TEMPLATE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>/* The dashboard used to live at "/". Its links (?board=, ?year=, ...) now go to /dashboard/. */
-(function(){var s=location.search;if(/[?&](board|xboard|year|q|committee|sort|fu|c_[a-z0-9]+)=/.test(s))location.replace("/dashboard/"+s+location.hash);})();</script>
+(function(){var s=location.search;if(/[?&](board|xboard|year|q|committee|sort|fu|agency|type|stance|c_[a-z0-9]+)=/.test(s))location.replace("/dashboard/"+s+location.hash);})();</script>
 <title>NYC Community Board Budget Requests</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@__LEAFLET_VERSION__/dist/leaflet.css"
-  integrity="__LEAFLET_CSS_SRI__" crossorigin=""/>
+<link rel="stylesheet" href="/home/leaflet/leaflet-__LEAFLET_VERSION__.css">
 <style>
 :root{--bd:#e2e8f0;--mut:#64748b;--ink:#0f172a;}
 *{box-sizing:border-box}
@@ -162,6 +171,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Ar
 header{padding:16px 24px 12px;background:#fff;border-bottom:1px solid var(--bd);flex:0 0 auto}
 h1{margin:0 0 4px;font-size:19px}
 .sub{color:var(--mut);margin:0;font-size:13px;max-width:900px}
+#pick{margin-top:8px;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:#fff;color:var(--ink);max-width:100%}
 main{position:relative;flex:1 1 auto;min-height:0}
 #map{width:100%;height:100%;background:#eaf2fb}
 .legend{position:absolute;left:16px;bottom:16px;background:rgba(255,255,255,.92);border:1px solid var(--bd);
@@ -176,6 +186,9 @@ main{position:relative;flex:1 1 auto;min-height:0}
 <header>
 <h1>NYC Community Board Budget Requests</h1>
 <p class="sub">Pan and zoom the map, then click a community district to see its budget requests. Or see <a href="/summary/">how the City answered them, by agency and board</a>, and <a href="/stories/">what the boards say and ask for</a>.</p>
+<select id="pick" aria-label="Go to a community board"><option value="">Go to a community board…</option>__OPTIONS__</select>
+<script>(function(){ var s = document.getElementById("pick"); s.addEventListener("change", function(){ if(s.value) location.href = "/dashboard/?board=" + s.value; });
+window.addEventListener("pageshow", function(){ s.value = ""; }); })();</script>
 </header>
 <main>
 <div id="map"></div>
@@ -188,8 +201,7 @@ main{position:relative;flex:1 1 auto;min-height:0}
 <div class="row"><span class="sw" style="background:#94a3b8"></span>Park / airport / no board</div>
 </div>
 </main>
-<script src="https://unpkg.com/leaflet@__LEAFLET_VERSION__/dist/leaflet.js"
-  integrity="__LEAFLET_JS_SRI__" crossorigin=""></script>
+<script src="/home/leaflet/leaflet-__LEAFLET_VERSION__.js"></script>
 <script>
 (function(){
 var BORO_COLOR = __BORO_COLOR__;

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Build stories/ngram.json, the text behind the stories page's phrase trends: what each
+"""Build stories/search/, the text behind the stories page's phrase trends: what each
 board wrote in its Statement of Community District Needs, FY2008 on, and the
 explanations of its budget requests, FY2020 on.
 
-    build_ngram.py [DATA_DIR] [OUT]
+    build_ngram.py [DATA_DIR] [OUT_DIR]
+
+stories_search.py describes the files.
 
 Statements: the board's own narrative only, so that years compare. FY2008-FY2025 text
 comes from DATA_DIR/statement_text/FY<year>_<code>.txt (fetch_statement_text.py). From
@@ -32,9 +34,10 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from shared import YEARS  # noqa: E402
+from stories_search import write_search  # noqa: E402
 
 DATA = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/Downloads")
-OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "..", "stories", "ngram.json")
+OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "..", "stories", "search")
 NARR = json.load(open(os.path.join(HERE, "narratives.json")))
 PARSED = sorted({int(k[:4]) for k in NARR})                       # years read from narratives.json
 S_YEARS = list(range(2008, max(PARSED) + 1))
@@ -258,7 +261,7 @@ for fy in R_YEARS:
 
 out = {"boards": BOARDS, "sy": S_YEARS, "ry": R_YEARS, "parsedFrom": min(PARSED), "filed": filed, "words": words,
        "nreq": nreq, "S": S, "R": R}
-json.dump(out, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
+write_search(OUT, out)
 per_year = {fy: len(filed[i]) for i, fy in enumerate(S_YEARS)}
-print(f"wrote {OUT} ({os.path.getsize(OUT) // 1024} KB): {len(S)} distinct Statement sentences, {len(R)} distinct request texts; "
+print(f"wrote {OUT}: {len(S)} distinct Statement sentences, {len(R)} distinct request texts; "
       f"Statements per year {per_year}", file=sys.stderr)

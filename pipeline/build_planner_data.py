@@ -30,7 +30,7 @@ import urllib.request
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
-from shared import BORO_ABBR, CDTA_URL, PUBLICATIONS, REG_BORO_ABBR, REGISTER_AGENCY_NAMES, area_names, stance
+from shared import BORO_ABBR, CDTA_URL, PUBLICATIONS, REG_BORO_ABBR, REGISTER_AGENCY_NAMES, area_names, stance, statement_issues
 
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 arg = lambda flag, default: sys.argv[sys.argv.index(flag) + 1] if flag in sys.argv else default
@@ -227,13 +227,16 @@ def main():
     # one (Blissville for QCB2). DCP's tabulation-area names lead with the main ones.
     areas = area_names(json.load(open(fetch(CDTA_URL, "nyc_cdta2020.json"))))
     atlas = json.load(open(fetch(ATLAS_URL, "nyc_cd_atlas_profiles.json")))
+    narratives = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "narratives.json")))
     boards = {}
     for p in atlas["profiles"]:
         bc = str(p["borocd"])
         code = f"{BORO_ABBR[bc[0]]}CB{int(bc[1:])}"
         boards[code] = {"code": code, "borocd": p["borocd"], "borough": p["borough"], "name": p["name"],
                         "areaName": areas[code], "neighborhoods": p["neighborhoods"],
-                        "statementIssues": [p[k] for k in ("son_issue_1", "son_issue_2", "son_issue_3") if p.get(k)],
+                        # From the board's latest Statement, as on the stories page. The atlas's
+                        # own (son_issue_1 to 3) come from an older one.
+                        "statementIssues": statement_issues(narratives, code),
                         "sharedPuma": p.get("puma_partner") if p.get("shared_puma") else None,
                         "profile": {}, "needs": {}}
     pop = {c: float(p["pop_acs"]) for c, p in zip(boards, atlas["profiles"])}

@@ -33,8 +33,8 @@ td{padding:8px;border-bottom:1px solid #eef2f7;vertical-align:top}
 td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tr.need{cursor:pointer}
 tr.need:hover td{background:#f8fafc}
-tr.need td:first-child::before{content:"▸ ";color:var(--mut)}
-tr.need.open td:first-child::before{content:"▾ "}
+.need-b::before{content:"▸ ";color:var(--mut)}
+tr.need.open .need-b::before{content:"▾ "}
 tr.detail td{background:#f8fafc;padding:12px 16px 16px}
 tr.detail[hidden]{display:none}
 .nm{font-weight:600}
@@ -58,6 +58,8 @@ tr.need td.nm{min-width:150px}
 .strip rect.me{fill:var(--acc)}
 .strip rect:hover{fill:#64748b}
 .strip rect.me:hover{fill:#1d4ed8}
+.need-b{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+.need-b:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .trend{font-variant-numeric:tabular-nums;white-space:nowrap}
 .up{color:#b42318}.down{color:#166534}
 .req{margin:8px 0;padding:8px 10px;background:#fff;border:1px solid var(--bd);border-radius:8px}
@@ -210,6 +212,7 @@ var FROM = (function(){ try { var u = new URL(document.referrer);
 // ---- pages -----------------------------------------------------------------------
 function renderOverview(){
   $("title").textContent = "Next-cycle planner";
+  $("subtitle").textContent = "What a community board’s district data and the City’s past responses suggest about next year’s budget requests.";
   $("dash").href = "/dashboard/?board=all";
   $("storiesBtn").href = "/stories/";
   $("back").href = FROM || "/dashboard/?board=all";
@@ -249,7 +252,7 @@ function renderBoard(code){
     card("Median household income", "$" + fmt(P.mdn_hh_inc_interp.value), "rank #" + P.mdn_hh_inc_interp.rank + " of 59") +
     card("FY" + D.latestFy + " requests", fmt(b.requestCount), "in the Register") +
     card("Possible gaps", count("gap"), (count("mention") ? count("mention") + " more only mentioned · " : "") + D.needs.length + " needs tracked") +
-    card("Board’s top issues", esc(b.statementIssues.slice(0, 2).join(" · ") || "–"), "from its Statement of Needs");
+    card("Board’s top issues", esc(b.statementIssues.map(function(x){ return x.replace(/\s*\([^)]*\)/g, ""); }).join(" · ") || "–"), "from its latest Statement of Needs");
 
   needs.sort(function(a, b){ return a.c.o - b.c.o || Math.min(a.d.rank, a.d.countRank) - Math.min(b.d.rank, b.d.countRank); });
   var nod = NO_REGISTER[code];
@@ -264,7 +267,7 @@ function renderBoard(code){
   needs.forEach(function(n, i){
     var vals = {}; Object.keys(D.boards).forEach(function(c){ vals[c] = D.boards[c].needs[n.def.id].rate; });
     var med = n.def.medianRate;
-    html += '<tr class="need" data-i="' + i + '"><td class="nm">' + esc(n.def.label) + "</td>" +
+    html += '<tr class="need" data-i="' + i + '"><td class="nm"><button type="button" class="need-b" aria-expanded="false" aria-controls="d' + i + '">' + esc(n.def.label) + "</button></td>" +
       "<td>" + (n.c.label ? '<span class="tag ' + n.c.cls + '" data-tip="' + esc(n.c.why) + '">' + n.c.label + "</span>" : "") + "</td>" +
       '<td class="num">' + fmt(n.d.rate, 1) + '<div class="small">median ' + fmt(med, 1) + "</div></td>" +
       '<td class="num">#' + n.d.rank + '</td><td class="num">#' + n.d.countRank + "</td>" +
@@ -314,7 +317,8 @@ function renderBoard(code){
 
   $("main").innerHTML = html;
   [].forEach.call(document.querySelectorAll("tr.need"), function(tr){
-    tr.addEventListener("click", function(){ var d = $("d" + tr.dataset.i); d.hidden = !d.hidden; tr.classList.toggle("open", !d.hidden); });
+    // The row's button takes the keyboard; its click reaches the row.
+    tr.addEventListener("click", function(){ var d = $("d" + tr.dataset.i); d.hidden = !d.hidden; tr.classList.toggle("open", !d.hidden); tr.querySelector(".need-b").setAttribute("aria-expanded", !d.hidden); });
   });
 }
 
