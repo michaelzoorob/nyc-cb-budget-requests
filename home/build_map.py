@@ -186,9 +186,14 @@ main{position:relative;flex:1 1 auto;min-height:0}
 <header>
 <h1>NYC Community Board Budget Requests</h1>
 <p class="sub">Pan and zoom the map, then click a community district to see its budget requests. Or see <a href="/summary/">how the City answered them, by agency and board</a>, and <a href="/stories/">what the boards say and ask for</a>.</p>
-<select id="pick" aria-label="Go to a community board"><option value="">Go to a community board…</option>__OPTIONS__</select>
-<script>(function(){ var s = document.getElementById("pick"); s.addEventListener("change", function(){ if(s.value) location.href = "/dashboard/?board=" + s.value; });
-window.addEventListener("pageshow", function(){ s.value = ""; }); })();</script>
+<select id="pick" aria-label="Go to a community board"><option value="">Go to a community board…</option>__OPTIONS__</select> <span id="pickHint" role="status" style="font-size:12px"></span>
+<script>(function(){ var s = document.getElementById("pick");
+  // An arrow key or a typed letter changes a closed menu at once, so from the keyboard the choice waits for Enter.
+  var go = function(){ if(s.value) location.href = "/dashboard/?board=" + s.value; }, typed = -1e9, hint = document.getElementById("pickHint");
+  s.addEventListener("keydown", function(e){ if(e.key === "Enter" && hint.textContent){ e.preventDefault(); go(); }
+    typed = /^(Enter| |Tab|Escape)$/.test(e.key) ? -1e9 : performance.now(); });
+  s.addEventListener("change", function(){ if(performance.now() - typed < 150) hint.textContent = s.value ? "Press Enter to open" : ""; else go(); });
+window.addEventListener("pageshow", function(){ s.value = ""; document.getElementById("pickHint").textContent = ""; }); })();</script>
 </header>
 <main>
 <div id="map"></div>

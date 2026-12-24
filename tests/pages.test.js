@@ -139,6 +139,22 @@ test('no letter carries the City’s bookkeeping, a cost question or a broken se
   assert.ok(bad.n > 400); assert.deepEqual(bad.out, []);
 });
 
+// Some requests and answers hold codes in their own text ("Tracking Code: 103200801C",
+// "case number DOT-729008-R4D2"). The letters for them, quotations included, leave the codes out.
+test('no letter in any year repeats a code from a request or an answer', async t => {
+  const p = await open(t);
+  for (const y of YEARS) { await p.goto(`${base}/${y}/?board=all`);
+    const r = await p.evaluate(() => { window.dispatchEvent(new Event('beforeprint'));
+      const CODE = /\b\d{9}[CE]\b|\bDOT-\d{6}|budget request ?#|tracking code/i, out = []; let n = 0;
+      const rows = window.cbTable.rows.filter(x => CODE.test(window.cbTable.value(x, 'Title') + window.cbTable.value(x, 'Explanation') + window.cbTable.value(x, 'Agency Response'))).map(x => x.d.id);
+      const want = new Set(rows);
+      document.querySelectorAll('tbody tr').forEach(tr => { const row = window.cbTable.rowOf(tr), b = tr.querySelector('.fu-btn'); if (!b || !row || !want.has(row.d.id)) return;
+        n++; b.click(); document.querySelectorAll('#fuLetters .fu-letter').forEach(w => { const x = w.querySelector('.fu-subj').value + ' ' + w.querySelector('.fu-body').value.replace(/to tracking 212202003C/, '');
+          const m = CODE.exec(x); if (m) out.push(x.slice(Math.max(0, m.index - 60), m.index + 30)); }); document.querySelector('.fu-x').click(); });
+      return { n, out }; });
+    assert.ok(r.n > 0, y); assert.deepEqual(r.out, [], y); }
+});
+
 test('the ask to a Council Member fits what the agency said', async t => {
   const p = await open(t, '/dashboard/');
   const asks = await p.evaluate(() => {
@@ -202,6 +218,89 @@ test('marking every letter in a digest marks every request, and the unsent view 
   await p.goto(base + '/dashboard/?board=QCB2'); await p.click('.fu-digest');
   for (const b of await p.locator('.fu-sentbtn', { hasText: 'Mark' }).all().then(x => x.reverse())) await b.click();
   assert.deepEqual([...new Set(await p.locator('.fu-sentbtn').allInnerTexts())], ['Sent ✓ (undo)']);
+});
+
+const sentMarks = p => p.evaluate(() => JSON.parse(localStorage.getItem('cbFollowupSent') || '{}'));
+
+test('two tabs keep each other’s sent marks and contacts', async t => {
+  const a = await open(t, SABBA), b = await a.context().newPage(); await b.goto(base + SABBA);
+  await a.click('.fu-btn'); await b.click('.fu-btn');
+  await a.locator('.fu-sentbtn').nth(0).click();
+  await b.waitForFunction(() => /undo/.test(document.querySelector('.fu-sentbtn').textContent));
+  await b.locator('.fu-sentbtn').nth(1).click();
+  assert.deepEqual(Object.values(await sentMarks(a)).map(m => m.to.length), [2]);
+  for (const [p, mail] of [[a, 'a@example.org'], [b, 'b@example.org']]) {
+    if (!(await p.isVisible('[data-f=email]'))) await p.click('#fuRecips summary');
+    await p.fill('[data-f=email]', mail); await p.click('.fu-add button');
+  }
+  const mine = await a.evaluate(() => Object.values(JSON.parse(localStorage.getItem('cbFollowupContacts')))[0].map(c => c.email));
+  assert.deepEqual(mine, ['a@example.org', 'b@example.org']);
+});
+
+test('each recipient keeps the date their letter was sent, and undoing a digest keeps earlier marks', async t => {
+  const p = await open(t); await p.clock.setFixedTime(new Date('2026-10-01T15:00:00Z')); await p.goto(base + SABBA);
+  await p.click('.fu-btn'); await p.locator('.fu-sentbtn').nth(0).click();
+  await p.clock.setFixedTime(new Date('2026-11-15T15:00:00Z')); await p.locator('.fu-sentbtn').nth(1).click();
+  assert.deepEqual(Object.values(Object.values(await sentMarks(p))[0].on), ['2026-10-01', '2026-11-15']);
+  await p.locator('.fu-sentbtn').nth(1).click(); const before = await sentMarks(p);
+  await p.goto(base + '/dashboard/?board=QCB2'); await p.click('.fu-digest');
+  const won = p.locator('.fu-letter', { hasText: 'Julie Won' }).first().locator('.fu-sentbtn');
+  await won.click(); assert.ok(Object.keys(await sentMarks(p)).length > 5);
+  await won.click(); assert.deepEqual(await sentMarks(p), before);
+});
+
+test('a history with missing years says “at least”', async t => {
+  const p = await open(t, '/dashboard/?board=BKCB6&sort=yearsrequested.desc'); await p.locator('.fu-btn').first().click();
+  assert.match((await letters(p))[0].body, /We’ve made this request in at least 6 budget years since FY2021\./);
+});
+
+test('the unsent view and the unsent menu agree', async t => {
+  const p = await open(t, '/dashboard/?board=BKCB1&fu=unsent'), n = await count(p);
+  await p.goto(base + '/dashboard/?board=BKCB1'); await p.selectOption('#fuSel', '__unsent'); assert.equal(await count(p), n);
+  assert.equal(await p.locator('tbody tr', { hasText: 'No follow-up needed' }).count(), 0);
+});
+
+test('an edited joint letter keeps its edits when a recipient or an ask is added', async t => {
+  const p = await open(t, SABBA), body = p.locator('.fu-body').first(); await p.click('.fu-btn');
+  await p.locator('input[name=fuMode][value=joint]').check();
+  await body.fill((await body.inputValue()).replace('Thank you for your support.', 'We met on Tuesday.'));
+  await p.locator('#fuRecips label', { hasText: 'Commissioner' }).first().locator('input').check(); await p.check('#fuDisc');
+  const v = await body.inputValue();
+  assert.match(v, /^Dear Commissioner /); assert.match(v, /We met on Tuesday\./); assert.match(v, /discretionary funds/); assert.doesNotMatch(v, /Thank you for your support/);
+  await p.uncheck('#fuDisc'); assert.doesNotMatch(await body.inputValue(), /discretionary/); assert.match(await body.inputValue(), /Tuesday/);
+});
+
+test('one request opened from a link gives way to another board', async t => {
+  const p = await open(t, SABBA); assert.equal(parseInt(await count(p)), 1);
+  await p.evaluate(() => { document.querySelector('#boardPanel .cm-mini[data-act=none]').click(); document.querySelector('#boardList input[value=BKCB1]').click(); });
+  assert.ok(parseInt(await count(p)) > 50); assert.doesNotMatch(p.url(), /id=/);
+});
+
+test('closing a letter keeps the place, and new results start in view', async t => {
+  const p = await open(t, '/dashboard/?board=QCB2&fu=unsent'), r = p.locator('tbody tr').nth(30), top = () => p.evaluate(() => document.activeElement.closest('tr').getBoundingClientRect().top);
+  await r.scrollIntoViewIfNeeded(); await r.locator('.fu-btn').click(); await p.locator('.fu-sentbtn').first().click();
+  const was = await r.evaluate(e => e.getBoundingClientRect().top); await p.keyboard.press('Escape');
+  assert.ok(Math.abs(await top() - was) < 2, 'the next request takes the marked one’s place');
+  await p.fill('#q', 'park');
+  await p.waitForFunction(() => { const y = document.querySelector('tbody tr').getBoundingClientRect().top; return y > 0 && y < innerHeight / 2; });
+});
+
+test('printing an open letter prints the letters alone', async t => {
+  const p = await open(t, SABBA); await p.click('.fu-btn'); await p.emulateMedia({ media: 'print' });
+  assert.ok(await p.isVisible('.fu-body')); for (const s of ['tbody tr', '.controls', '#fuRecips', '.fu-acts']) assert.ok(!(await p.locator(s).first().isVisible()), s);
+});
+
+test('from the keyboard, the year and board menus wait for Enter', async t => {
+  const p = await open(t, '/dashboard/?board=QCB2'); await p.focus('#yearSel'); await p.keyboard.press('ArrowDown'); await p.waitForTimeout(300);
+  assert.match(p.url(), /\/dashboard\//); await p.keyboard.press('Enter'); await p.waitForURL('**/fy2026/?board=QCB2');
+  await p.goto(base + '/'); await p.focus('#pick'); await p.keyboard.press('ArrowDown'); await p.waitForTimeout(300);
+  assert.equal(p.url(), base + '/'); await p.keyboard.press('Enter'); await p.waitForURL('**/dashboard/?board=MCB1');
+});
+
+test('a year without a board or a column passes the choice on to the next year', async t => {
+  const p = await open(t, '/dashboard/?board=all&xboard=BKCB6');
+  for (const y of ['2025', '2024']) { await p.selectOption('#yearSel', y); await p.waitForURL(`**/fy${y}/**`); }
+  assert.match(p.url(), /xboard=BKCB6/);
 });
 
 test('no letter is addressed to an agency the City never named', async t => {
@@ -292,6 +391,31 @@ test('stories: the year picked last wins, however slowly the first one loads', a
 test('stories says so when data cannot load, and recovers', async t => {
   const p = await open(t); await p.route('**/trends.json', r => r.abort()); await p.goto(base + '/stories/');
   await p.waitForSelector('#retry'); await p.unroute('**/trends.json'); await p.click('#retry'); await said(p);
+});
+
+test('stories shows no year’s words under another year when one cannot load', async t => {
+  const p = await open(t); await p.route('**/fy2026.json', r => r.abort()); await p.goto(base + '/stories/?area=QCB2'); await p.waitForSelector('#leads li');
+  await p.selectOption('#year', '2026'); await p.click('#tb-issues'); await p.waitForSelector('#loadErr:not([hidden])');
+  assert.ok(!(await p.isVisible('#storyText'))); await p.unroute('**/fy2026.json'); await p.click('#retry');
+  await p.waitForFunction(() => /FY2026/.test(document.getElementById('story').textContent)); assert.ok(!(await p.isVisible('#loadErr')));
+});
+
+test('stories: search says so when one file cannot load, and recovers', async t => {
+  const p = await open(t); await p.route('**/search/QCB2.json', r => r.abort()); await p.goto(base + '/stories/?tab=search&q=basement');
+  await p.waitForSelector('#ngRetry'); await p.waitForTimeout(500); assert.ok(await p.isVisible('#ngRetry'));
+  await p.unroute('**/search/QCB2.json'); await p.click('#ngRetry'); await p.waitForSelector('#ngChart svg');
+});
+
+test('stories: search counts what boards wrote, not what agencies answered', async t => {
+  const p = await open(t, '/stories/?tab=search&q=311'); await p.waitForFunction(() => /matches what/.test(document.getElementById('hits').innerText));
+  const n = +(await p.text('#hits .sub')).match(/and (\d+) requests/)[1];
+  assert.equal(n, await p.evaluate(() => { const r = termRx('311'); return Y.requests.filter(q => r.test(q[7] + ' ' + q[8])).length; }));
+});
+
+test('stories: trends leave out a year when any board in the area has no data', async t => {
+  const p = await open(t, '/stories/?area=bk&tab=topics&topic=nycha'); await p.waitForFunction(() => document.getElementById('storyText').innerText.length > 50);
+  assert.match(await p.text('#topicsNote'), /Trends leave out FY2020 and FY2025, which have no published requests for Brooklyn CB6 and Brooklyn CB12\./);
+  assert.match(await p.text('#storyText'), /in FY2021 \(11\)/);
 });
 
 test('stories: Back returns through stories, and a story takes the focus', async t => {

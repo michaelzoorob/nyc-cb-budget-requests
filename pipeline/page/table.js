@@ -176,6 +176,8 @@
     // A value button is pressed when its column's filter keeps only that value.
     var pv=pressed=ths.map(function(t,i){return i===boardCol?onlyBoard():onlyVal(i);});
     view=order.filter(rowOk);
+    // One request opened from a link gives way when another choice (a board, a search) hides it.
+    if(reqId&&!view.length){ reqId=''; view=order.filter(rowOk); }
     view.forEach(function(r){ n++; var ty=cell(r,typeCol),st=cell(r,stanceCol);
       if(ty==='Expense')exp++; else if(ty==='Capital')cap++;
       if(st==='Support')sup++; else if(st==='Oppose')opp++; else neu++; });
@@ -195,15 +197,20 @@
       if(sortCol===i) t.setAttribute('aria-sort',sortDir===1?'ascending':'descending'); else t.removeAttribute('aria-sort');
     });
     renderNotice(); renderChips(); setStick();
-    writeURL();
+    writeURL(); toTop();
     // The follow-up cards are redrawn on cb:applied. Keep the keyboard focus on the same card.
     var fc=document.getElementById('fuCards'), ae=document.activeElement, fi=-1;
     if(fc&&ae&&fc.contains(ae)) fi=[].indexOf.call(fc.querySelectorAll('button'),ae);
     try{ document.dispatchEvent(new CustomEvent('cb:applied')); }catch(e){}
     if(fi>-1&&!fc.contains(document.activeElement)){var nb=fc.querySelectorAll('button')[fi]; if(nb) nb.focus();}
   }
-  // Coming Back to this page, or reloading it, draws as many rows as it had, so the browser can return to the
-  // same place in it.
+  // A filter, search or sort made from far down the table shows its results from the first one.
+  function toTop(){
+    if(document.readyState==='loading') return;
+    var c=document.querySelector('.controls'), low=c&&getComputedStyle(c).position==='sticky'?c.getBoundingClientRect().bottom:0, d=table.getBoundingClientRect().top-low;
+    if(d<-1){ window.scrollBy(0,d); if(menu.style.display==='block') placeMenu(); } }
+  // Coming Back to this page, or reloading it, draws as many rows as it had, so the browser can
+  // return to the same place in it.
   var firstDraw=0, BACK='cbDrawn:'+location.pathname;
   try{ var nav=performance.getEntriesByType('navigation')[0];
     if(nav&&(nav.type==='back_forward'||nav.type==='reload')) firstDraw=+sessionStorage.getItem(BACK)||0; }catch(e){}
@@ -211,8 +218,16 @@
   // For the follow-up controls and letters: the rows, a row's value by column name, the row a
   // <tr> shows, and to read and set a column's checkbox filter and count a column's values over
   // the rows every other filter keeps.
+  // Runs a change and puts the row r, or the row that takes its place when the change hides it,
+  // where r was on the screen, drawing the table down to it. Returns that row.
+  function hold(r,change){
+    var top=r.el&&r.el.isConnected?r.el.getBoundingClientRect().top:null, i=view.indexOf(r); change();
+    var at=view.indexOf(r); if(at<0) at=Math.min(Math.max(i,0),view.length-1); if(at<0) return null;
+    if(at>=drawn) draw(at+20-drawn);
+    if(top!==null) window.scrollBy(0,view[at].el.getBoundingClientRect().top-top);
+    return view[at]; }
   window.cbTable={
-    rows:rows,
+    rows:rows, hold:hold,
     value:function(r,label){ var i=this.col(label); return i<0?'':r.v[i]; },
     rowOf:function(tr){ return rows[+tr.dataset.n]; },
     col:function(label){ for(var i=0;i<ths.length;i++) if(ths[i].dataset.label===label) return i; return -1; },
@@ -296,16 +311,17 @@
       menu.appendChild(inp);
     }
     menu.appendChild(mkBtn('Clear column filter','cm-clear',function(){delete filters[ci]; apply(); menu.style.display='none';}));
-    var r=thEl.getBoundingClientRect();
-    menu.style.display='block';
-    var maxL=window.scrollX+document.documentElement.clientWidth-menu.offsetWidth-8;
-    menu.style.left=Math.max(8,Math.min(r.left+window.scrollX,maxL))+'px';
-    menu.style.top=(r.bottom+window.scrollY+2)+'px';
+    menu.style.display='block'; menuAt=thEl; placeMenu();
     // On a phone the value search would bring up the keyboard over the list, so focus skips it there.
     opener=thEl.querySelector('.th-funnel')||thEl;
     var touch=window.matchMedia&&matchMedia('(pointer:coarse)').matches, to=menu.querySelector(touch&&kindOf(ci)==='set'?'button':'input,button');
     if(to) to.focus({preventScroll:true});
   }
+  var menuAt=null;
+  function placeMenu(){ var el=menuAt&&menuAt.isConnected?menuAt:ths[+menu.dataset.ci], r=el.getBoundingClientRect(),
+      maxL=window.scrollX+document.documentElement.clientWidth-menu.offsetWidth-8;
+    menu.style.left=Math.max(8,Math.min(r.left+window.scrollX,maxL))+'px';
+    menu.style.top=(r.bottom+window.scrollY+2)+'px'; }
   function toggleSort(ci){ doSort(ci,(sortCol===ci&&sortDir===1)?-1:1); }
   ths.forEach(function(thEl,ci){
     var lbl=thEl.querySelector('.th-lbl'), fun=thEl.querySelector('.th-funnel');
@@ -326,12 +342,12 @@
     b.title=ci===boardCol?(on?(prevBoards?'Show the boards selected before':'Show all boards'):'Show only '+(boardName[v]||v))
       :(on?'Remove the '+ths[ci].dataset.label+' filter':'Show only '+v); }
   tbody.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('.cf'); if(!b) return;
-    var td=b.closest('td'), ci=td.cellIndex, tr=td.parentNode, r=cbTable.rowOf(tr), v=cell(r,ci), top=tr.getBoundingClientRect().top;
-    if(ci===boardCol) toggleBoard(v);
-    else { if(ths[ci].dataset.label==='Follow-up') window.cbRowFilter=null; toggleVal(ci,v); }
-    // The row stays where it was on the screen, drawn if it is now far down, with the focus on it.
-    var at=view.indexOf(r); if(at>=drawn) draw(at+20-drawn);
-    if(tr.isConnected){ window.scrollBy(0,tr.getBoundingClientRect().top-top); b.focus({preventScroll:true}); }
+    var td=b.closest('td'), ci=td.cellIndex, r=cbTable.rowOf(td.parentNode), v=cell(r,ci);
+    // The row stays where it was on the screen, with the focus on it.
+    hold(r,function(){
+      if(ci===boardCol) toggleBoard(v);
+      else { if(ths[ci].dataset.label==='Follow-up') window.cbRowFilter=null; toggleVal(ci,v); } });
+    if(b.isConnected) b.focus({preventScroll:true});
     cfTitle(b); });
   ['mouseover','focusin'].forEach(function(ev){ tbody.addEventListener(ev,function(e){
     var b=e.target.closest&&e.target.closest('.cf'); if(b) cfTitle(b); }); });
@@ -340,9 +356,15 @@
   if(commSel) commSel.addEventListener('change',function(){commFilter=commSel.value; apply();});
   var ySel=document.getElementById('yearSel');
   if(ySel){
-    ySel.addEventListener('change',function(){var u=has(window.yearUrl,ySel.value)?window.yearUrl[ySel.value]:null; if(u) location.href=u+location.search;});
+    // An arrow key or a typed letter changes a closed menu at once, so from the keyboard the
+    // choice waits for Enter. (home/build_map.py does the same for its board menu.)
+    var go=function(){var u=has(window.yearUrl,ySel.value)?window.yearUrl[ySel.value]:null; if(u) location.href=u+location.search;}, typed=-1e9;
+    var hint=document.createElement('span'); hint.className='sort-l'; hint.setAttribute('role','status'); ySel.parentNode.insertBefore(hint,ySel.nextSibling);
+    ySel.addEventListener('keydown',function(e){ if(e.key==='Enter'&&hint.textContent){e.preventDefault(); go();}
+      typed=/^(Enter| |Tab|Escape)$/.test(e.key)?-1e9:performance.now(); });
+    ySel.addEventListener('change',function(){ if(performance.now()-typed<150) hint.textContent=ySel.value===FY?'':'Press Enter to open'; else go(); });
     // Coming Back from another year's page restores this page, including a stale menu value.
-    window.addEventListener('pageshow',function(){ySel.value=FY;});
+    window.addEventListener('pageshow',function(){ySel.value=FY; hint.textContent='';});
   }
   var msort=document.getElementById('msort');
   if(msort) msort.addEventListener('change',function(){if(!msort.value)return; var pr=msort.value.split('.'); doSort(+pr[0], pr[1]==='desc'?-1:1);});
@@ -376,10 +398,10 @@
     apply();
   }
   boxes.forEach(function(c){
-    c.addEventListener('change',function(){ absentReq=[]; prevBoards=null; if(c.checked)boardPick.add(c.value); else boardPick.delete(c.value); updBoard(); });
+    c.addEventListener('change',function(){ absentReq=[]; otherOut=[]; prevBoards=null; if(c.checked)boardPick.add(c.value); else boardPick.delete(c.value); updBoard(); });
   });
   [].forEach.call(document.querySelectorAll('#boardPanel .cm-mini'),function(b){
-    b.addEventListener('click',function(){ var on=b.dataset.act==='all'; absentReq=[]; prevBoards=null;
+    b.addEventListener('click',function(){ var on=b.dataset.act==='all'; absentReq=[]; otherOut=[]; prevBoards=null;
       boxes.forEach(function(c){c.checked=on; if(on)boardPick.add(c.value); else boardPick.delete(c.value);});
       updBoard(); });
   });
@@ -415,14 +437,16 @@
   if(window.ResizeObserver){var ctl=document.querySelector('.controls'); if(ctl) new ResizeObserver(setStick).observe(ctl);}
   var urlReady=false;
   function colKey(i){return 'c_'+(ths[i].dataset.label||'').toLowerCase().replace(/[^a-z0-9]+/g,'');}
+  // What the link asks for that this year's page doesn't have (a column, or a board left out of
+  // "all but"), kept so that a switch to another year still finds it.
+  var otherCols=[], otherOut=[];
   function writeURL(){
     if(!urlReady) return;
-    var p=new URLSearchParams();
+    var p=new URLSearchParams(), out=boxes.filter(function(c){return !boardPick.has(c.value);}).map(function(c){return c.value;}).concat(otherOut);
     if(absentReq.length) p.set('board',Array.from(boardPick).concat(absentReq).join(','));
-    else if(boardPick.size===0||boardPick.size===bTotal) p.set('board','all');   // every board, said explicitly in the link
+    else if(boardPick.size===0||(boardPick.size===bTotal&&!otherOut.length)) p.set('board','all');   // every board, said explicitly in the link
     else if(boardPick.size>bTotal/2){          // "all but a few" survives a switch to a year with other boards
-      p.set('board','all');
-      p.set('xboard',boxes.filter(function(c){return !boardPick.has(c.value);}).map(function(c){return c.value;}).join(','));
+      p.set('board','all'); p.set('xboard',out.join(','));
     } else p.set('board',Array.from(boardPick).join(','));
     if(rawTerm) p.set('q',rawTerm);
     if(reqId) p.set('id',reqId);
@@ -431,6 +455,7 @@
       if(f.type==='set'){var v=Object.keys(f.allowed); if(!v.length) p.append(k,'__none__'); v.forEach(function(x){p.append(k,x);});}
       else if(f.type==='text'){p.set(k,f.q);}});
     if(sortCol>=0) p.set('sort',colKey(sortCol).slice(2)+(sortDir===1?'.asc':'.desc'));
+    otherCols.forEach(function(x){ p.append(x[0],x[1]); });
     if(window.cbUrlExtras) window.cbUrlExtras(p);
     var qs=p.toString();
     try{history.replaceState(null,'',(qs?('?'+qs):location.pathname)+location.hash);}catch(e){}
@@ -449,6 +474,7 @@
       if(bv==='ALL'){
         var ex={}; (p.get('xboard')||'').toUpperCase().split(',').forEach(function(s){if(s)ex[s.trim()]=1;});
         boxes.forEach(function(c){if(!has(ex,c.value)) boardPick.add(c.value);});
+        otherOut=Object.keys(ex).filter(function(b){return has(boardName,b)&&!has(present,b);});
       } else req.forEach(function(b){ if(has(present,b)) boardPick.add(b); else if(has(boardName,b)) absentReq.push(b); });
       boxes.forEach(function(c){c.checked=boardPick.has(c.value);});
     }
@@ -457,6 +483,7 @@
     if(p.has('committee')&&commSel){ var want=p.get('committee').toLowerCase();
       [].forEach.call(commSel.options,function(o){ if(o.value&&o.value.toLowerCase()===want){commFilter=o.value; commSel.value=o.value;} }); }
     var slug2ci={}; ths.forEach(function(t,i){slug2ci[colKey(i)]=i;});
+    p.forEach(function(v,k){ if(k==='c_yearsrequested'&&!has(slug2ci,k)) otherCols.push([k,v]); });
     Object.keys(slug2ci).forEach(function(k){ if(!p.has(k)) return;
       var ci=slug2ci[k], vals=p.getAll(k);
       // Agency was a "contains" filter, so an older link's text ("parks") that names no

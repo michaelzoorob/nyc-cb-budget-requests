@@ -465,6 +465,11 @@ UNNAMED_BODY = re.compile(r"^(?:the )?(?:(?:appropriate|responsible|relevant|ano
                           r"|new york state|community councils|private ferry operators|business improvement district)$", re.I)
 
 
+# Years with no requests published for a board, in the Register or in a Statement. A page must not
+# read such a year as one in which the board didn't ask. tests/ checks this against the pages.
+NO_REQUESTS = {"BKCB6": ["2020", "2025"], "BKCB12": ["2025"]}
+
+
 def canonical_body(name):
     """'Port Authority of New York and New Jersey (PANYNJ)' -> 'Port Authority of New York
     and New Jersey'; 'HCR' -> 'NYS Homes and Community Renewal'. Of several bodies joined

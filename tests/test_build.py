@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PIPELINE = os.path.join(ROOT, "pipeline")
 sys.path.insert(0, PIPELINE)
 from page_data import page_path, rows_from_page  # noqa: E402
-from shared import LATEST, YEARS  # noqa: E402
+from shared import LATEST, NO_REQUESTS, YEARS  # noqa: E402
 from topics import TOPICS  # noqa: E402
 
 BOARD = re.compile(r"(M|BX|BK|Q|SI)CB\d+")
@@ -85,6 +85,12 @@ class Data(unittest.TestCase):
                 self.assertTrue((d["Label ID"] != "").all())
                 codes = d["Tracking Code"][d["Tracking Code"] != ""]
                 self.assertEqual(codes.nunique(), len(codes), "a tracking code repeats")
+
+    def test_years_without_requests(self):
+        """shared.NO_REQUESTS lists exactly the boards missing from a year's page."""
+        have = {fy: set(rows_from_page(page_path(fy))["Board"]) for fy in YEARS}
+        gaps = {b: sorted(fy for fy in YEARS if b not in have[fy]) for b in set().union(*have.values())}
+        self.assertEqual({b: g for b, g in gaps.items() if g}, NO_REQUESTS)
 
     def test_latest_letters_have_descriptions(self):
         d = rows_from_page(page_path(LATEST))
