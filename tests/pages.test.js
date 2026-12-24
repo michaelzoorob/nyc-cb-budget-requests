@@ -108,6 +108,40 @@ test('Sabba Park: the letters a board would send', async t => {
   assert.match((await letters(p))[0].body, /We’d also be grateful for your consideration of discretionary funds for it\. Please let us know/);
 });
 
+test('no letter carries the City’s bookkeeping, a cost question or a broken sentence', async t => {
+  const p = await open(t, '/dashboard/');
+  const bad = await p.evaluate(() => {
+    window.dispatchEvent(new Event('beforeprint'));
+    const RULES = { code: /\btracking code\b|\bpriority (?:number )?\d/i, cost: /how much (?:funding|money|it would cost)|estimated cost|what it would cost/i,
+      broken: /undefined|\bNaN\b|\ban? your agency\b|\bthe your\b|\bthe MTA New York| ,|\.\.|\b(\w{3,}) \1\b/, subject: /(?: (?:and|or|of|to|the|with|from|costing)|…)$/ };
+    const out = [], btns = [...document.querySelectorAll('tbody .fu-btn')].filter((b, i) => i % 7 === 0);
+    // The letter's own sentences: a quoted response may say anything.
+    btns.forEach(b => { b.click(); document.querySelectorAll('#fuLetters .fu-letter').forEach(w => {
+      const text = w.querySelector('.fu-body').value.replace(/“[^”]*”/g, '“”'), subj = w.querySelector('.fu-subj').value;
+      for (const k in RULES) if (RULES[k].test(k === 'subject' ? subj.replace(/…$/, m => subj.length > 95 ? '' : m) : text)) out.push(k + ': ' + subj); }); document.querySelector('.fu-x').click(); });
+    return { n: btns.length, out };
+  });
+  assert.ok(bad.n > 400); assert.deepEqual(bad.out, []);
+});
+
+test('the ask to a Council Member fits what the agency said', async t => {
+  const p = await open(t, '/dashboard/');
+  const asks = await p.evaluate(() => {
+    window.dispatchEvent(new Event('beforeprint')); const out = {};
+    for (const w of window.cbTable.rows) { const fp = w.d.fp; if (out[fp] || !w.el || !w.el.querySelector('.fu-btn')) continue;
+      w.el.querySelector('.fu-btn').click();
+      const boxes = [...document.querySelectorAll('#fuRecips input[type=checkbox]')], cm = boxes.findIndex(b => /Council Member/.test(b.closest('label').textContent));
+      if (cm >= 0) { boxes.forEach((b, i) => { if (b.checked !== (i === cm)) b.click(); }); out[fp] = document.querySelector('#fuLetters .fu-body').value.split('\n\n').slice(-3, -2)[0]; }
+      document.querySelector('.fu-x').click(); }
+    return out;
+  });
+  assert.match(asks.status, /getting a clear timeline for this request from /);
+  assert.match(asks.reconsider, /persuading .+ to reconsider this request for the next fiscal year’s budget/);
+  assert.match(asks.study, /to study this request and share the results with us/);
+  assert.match(asks.discuss, /setting up a meeting with /);
+  assert.match(asks.funding, /advocate for funding this (?:project|request) in the next fiscal year’s (?:capital )?budget/);
+});
+
 test('an edited letter survives closing the panel, takes a new name, and can be undone', async t => {
   const p = await open(t, SABBA); await p.click('.fu-btn');
   const body = p.locator('.fu-body').first(), original = await body.inputValue();
@@ -169,6 +203,17 @@ test('stories makes no claim about answers that were never published', async t =
 test('stories does not count years with no data as zero', async t => {
   const p = await open(t, '/stories/?area=BKCB6'); await said(p);
   assert.doesNotMatch(await p.text('#leads'), /vs 0 in FY2020/);
+});
+
+test('stories: every area’s points read cleanly and count enough requests', async t => {
+  const p = await open(t, '/stories/'); await p.waitForSelector('#leads li');
+  const opts = await p.$$eval('#scope option', os => os.map(o => o.value)); assert.ok(opts.length > 100);
+  for (const v of opts.filter((o, i) => i % 6 === 0)) {
+    await p.selectOption('#scope', v); await p.waitForTimeout(30);
+    const text = await p.locator('#leads').innerText() + ' ' + await p.locator('#brief').innerText();
+    assert.doesNotMatch(text, /undefined|NaN|\b0 (?:requests|boards)|\b0%|\b1 (?:requests|boards)\b|\ball 1\b|new yorkers| {2}/, v);
+    for (const m of text.matchAll(/(\d+) of (?:its|their) [\d,]+ requests are about/g)) assert.ok(+m[1] >= 5, v + ': ' + m[0]);
+  }
 });
 
 test('stories searches one board from that board’s file alone', async t => {
