@@ -1,6 +1,6 @@
 # Committee labels
 
-The dashboard assigns every budget request to one of Queens CB2's seven committees. CB2's own FY2027 requests take their committee from CB2's committee form, through `pipeline/form_committees.csv` (`from_form.py` writes it without the members' names). Every other request, in every fiscal year, takes it from `pipeline/committee_labels.csv`, which this folder produces.
+The dashboard assigns every budget request to one of Queens CB2's eight committees. The eighth, Small Business and Local Economy, was added in December 2026 (see below). The sections before that describe the first seven. CB2's own FY2027 requests take their committee from CB2's committee form, through `pipeline/form_committees.csv` (`from_form.py` writes it without the members' names). Every other request, in every fiscal year, takes it from `pipeline/committee_labels.csv`, which this folder produces.
 
 ## The old rule
 
@@ -8,7 +8,7 @@ The old rule chose a committee from the responsible agency. It appended Engageme
 
 ## Method
 
-`rubric.md` defines the seven committees. It follows CB2's FY2027 committee-form assignments and the agency defaults in `pipeline/shared.py`. It is the exact prompt the labelers received.
+`rubric.md` defines the committees. It follows CB2's FY2027 committee-form assignments and the agency defaults in `pipeline/shared.py`. It is the exact prompt the labelers received.
 
 `prepare_chunks.py` splits the requests into chunks. It gives each request the id that the pipeline computes from its board, title and explanation.
 
@@ -46,11 +46,21 @@ Three of the five disagreements were DOT street reconstructions. Across all eigh
 
 A September 2026 audit fixed the PDF parser and rebuilt every year. Fixing a request's title or text changes its id, so 281 such requests were given the label of the same request's old id. Ten new texts were labeled with the same method. They are Brooklyn CB16's FY2025 requests, which come from its Statement, and requests the parser had garbled or dropped.
 
+## Small Business and Local Economy (December 2026)
+
+CB2 now has a Small Business and Local Economy committee, which its [Know Your Community Board brochure](https://www.nyc.gov/assets/queenscb2/downloads/pdf/Queens-CB2-Know-Your-Community-Board.pdf) lists. It came after the FY2027 form, and CB2 publishes no description of it. `rubric.md` defines it from its name and from what boards ask for: help for businesses, business improvement districts, commercial corridors, industrial business zones, street vendors and markets, and jobs and job training for adults. Zoning, development sites, cleaning, policing, streets and youth jobs stay with their own committees.
+
+`add_small_business.py` applied it to the existing labels. It gathered 874 request texts that could belong: those sent to SBS, EDC or DCWP, those in Land Use that mention business, and those with a business topic in the title. Sonnet agents answered one question for each, and 467 belong. A blind Opus agent agreed on 99 of a sample of 100, including all 75 it rated high confidence. Three answers were then changed to match a near-identical request. The new committee took 516 labels from Land Use and 17 from Health and Human Services, for 852 requests across the eight years and 90 in FY2027.
+
+Requests to SBS and EDC used to go to Land Use by default. 47 more texts that sat there for that reason alone were moved by hand to the committee the rubric names, most of them graffiti removal and public Wi-Fi, which are City Services. That changed 96 requests across the eight years.
+
+On CB2's own FY2027 list, one request moved: technical assistance and lease grants for the industrial business zone, which the form had under Land Use.
+
 ## Labeling a new fiscal year
 
 1. Add the year to `pipeline/shared.py` and build its CSV with `pipeline/build_all_boards.py --fy YEAR`.
 2. Run `prepare_years.py DATA_DIR WORK_DIR`. It skips requests that already have a label, reuses labels for resubmitted requests, and writes one record per new request text.
 3. Label each chunk with `rubric.md`, reading and writing no more than 50 records at a time. Larger reads and writes timed out in these runs.
-4. Run `assemble_years.py WORK_DIR`, then rebuild with `REUSE=1 ./update.sh`.
+4. Run `assemble_years.py WORK_DIR`, then rebuild with `REUSE=1 ./update.sh`. A change to labels alone needs only `FROM_PAGES=1 ./update.sh`.
 
 `prepare_chunks.py` and `assemble_labels.py` are the single-year scripts that produced the FY2027 labels. They are kept as a record of that run.

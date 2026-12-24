@@ -199,10 +199,14 @@ def norm(s):
 # assignments (DOT->Transportation, HPD/DCP/DOB/SBS->Land Use, DEP/NYPD/QL->City
 # Services, DCAS/DOITT->Engagement and Inclusion...) and extended to agencies CB2
 # never used. Anything unlisted falls to "City Services".
+COMMITTEES = {"Land Use", "Small Business and Local Economy", "Transportation", "Parks and Environment",
+              "Health and Human Services", "Arts and Culture", "Engagement and Inclusion", "City Services"}
+
 AGENCY_COMMITTEE = {
     "DOT": "Transportation", "NYCTA": "Transportation",
     "DPR": "Parks and Environment",
-    "DCP": "Land Use", "HPD": "Land Use", "DOB": "Land Use", "SBS": "Land Use",
+    "DCP": "Land Use", "HPD": "Land Use", "DOB": "Land Use",
+    "SBS": "Small Business and Local Economy",
     "NYCHA": "Land Use", "EDC": "Land Use", "LPC": "Land Use",
     "DCLA": "Arts and Culture", "MOME": "Arts and Culture",
     # (DCAS/DOITT intentionally NOT mapped to CB2's "Engagement and Inclusion" --

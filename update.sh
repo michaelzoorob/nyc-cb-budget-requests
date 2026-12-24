@@ -11,7 +11,7 @@
 #   FROM_PAGES=1 ./update.sh  rebuild the pages from the requests they already carry, with
 #                             no downloads and no data directory; use this after a change
 #                             to page templates, scripts or styles, letter descriptions,
-#                             contacts or topic labels
+#                             contacts, committee labels or topic labels
 #
 # Code runs from pipeline/. Downloads and intermediate CSVs go to the data directory
 # (default ~/Downloads). The latest year is /dashboard/ (dashboard/index.html); earlier years

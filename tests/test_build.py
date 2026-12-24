@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PIPELINE = os.path.join(ROOT, "pipeline")
 sys.path.insert(0, PIPELINE)
 from page_data import page_path, rows_from_page  # noqa: E402
-from shared import LATEST, NO_REQUESTS, YEARS, load_form_committees, omb_latest, omb_shown  # noqa: E402
+from shared import COMMITTEES, LATEST, NO_REQUESTS, YEARS, load_form_committees, omb_latest, omb_shown  # noqa: E402
 from topics import TOPICS  # noqa: E402
 
 BOARD = re.compile(r"(M|BX|BK|Q|SI)CB\d+")
@@ -124,6 +124,15 @@ class Data(unittest.TestCase):
                 self.assertLess(unlabeled, 0.02 * len(d))       # a page's text has lost some control characters
                 known = new["Follow-up Why"] != "No response published."
                 self.assertGreater((new["Follow-up"] == d["Follow-up"])[known].mean(), 0.98)
+
+    def test_committees(self):
+        """Every request on every page has a committee of the eight, and a business agency's
+        requests for the latest year are mostly with the committee for business."""
+        for fy in YEARS:
+            d = rows_from_page(page_path(fy))
+            self.assertLessEqual({c for cs in d["Committees"] for c in cs.split("|")}, COMMITTEES, fy)
+            sbs = d[d["Agency"] == "Small Business Services"]["Committees"].str.split("|").str[0]
+            self.assertGreater((sbs == "Small Business and Local Economy").mean(), 0.8, fy)
 
     def test_form_committees(self):
         form = load_form_committees(LATEST)

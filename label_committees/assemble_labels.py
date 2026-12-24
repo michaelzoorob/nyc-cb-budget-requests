@@ -6,7 +6,7 @@
 Reads WORK_DIR/chunks/chunk_NN.jsonl (the inputs) and WORK_DIR/out/labels_NN.json
 (one JSON array per chunk). Fails loudly, without writing anything, if any input
 id is missing, duplicated, unknown, or carries a committee name outside the
-seven, so a truncated or sloppy labeler run can never reach the dashboard.
+eight, so a truncated or sloppy labeler run can never reach the dashboard.
 """
 import glob
 import json
@@ -15,9 +15,8 @@ import sys
 
 import pandas as pd
 
-COMMITTEES = {"Land Use", "Transportation", "Parks and Environment", "Health and Human Services",
-              "Arts and Culture", "Engagement and Inclusion", "City Services"}
-DEST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pipeline", "committee_labels.csv")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pipeline"))
+from shared import COMMITTEES, LABELS_CSV as DEST  # noqa: E402
 
 
 def main():

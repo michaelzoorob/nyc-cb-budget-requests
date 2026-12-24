@@ -106,6 +106,15 @@ test('OMB’s answers: the Adopted one, and the Executive one where it differed'
   assert.match(old.url(), /c_ombresponse=elected\+officials/); assert.match(old.url(), /sort=ombresponse\.asc/);
 });
 
+test('the committee menu has all eight, and Small Business and Local Economy filters', async t => {
+  const p = await open(t, '/dashboard/?board=QCB2&committee=Small+Business+and+Local+Economy');
+  assert.equal(parseInt(await count(p)), 1);
+  assert.match(await p.textContent('tbody tr'), /lease grants for IBZ/);
+  assert.equal(await p.locator('#commSel option').count(), 9);
+  await p.selectOption('#commSel', 'Land Use');
+  assert.equal(parseInt(await count(p)), 13);
+});
+
 test('column menus work from the keyboard', async t => {
   const p = await open(t, '/dashboard/?board=QCB2'), f = p.locator('th', { hasText: 'Agency' }).first().locator('.th-funnel');
   await f.focus(); await p.keyboard.press('Enter'); assert.ok(await p.evaluate(() => !!document.activeElement.closest('.colmenu')));
