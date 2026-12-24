@@ -34,7 +34,8 @@ These contacts were found later that day, for offices that had no email:
 | Sanitation | Stephen Caruso | OMB's Register names Caruso and cuts the address off. Norwood News printed it whole in 2022, and Manhattan CB4 thanked Caruso for attending a meeting in November 2025. |
 | Parks, Manhattan | Steve Simon | The address is on Parks' website (2024). Parks' Capital Project Tracker named Simon as its Manhattan liaison in December 2026. |
 | Parks, Queens | Meira Berkower | The address is in Queens CB4's 2016 newsletter. The tracker named Berkower as its Queens liaison in December 2026. |
-| Economic Development Corporation | Gigi Li | Less sure. OMB's Register prints the address at `edu.nyc`, which does not exist, so the domain is corrected to EDC's own, `edc.nyc`. Two of the other three people it lists have left. |
+| Economic Development Corporation, Queens | Angie Espino | Good. EDC's Downtown Far Rockaway page prints the name, title and address, and QNS reports Espino presenting for EDC to Queens CB2 in November 2026. |
+| Economic Development Corporation, all boroughs but Queens | Gigi Li | Less sure. OMB's Register prints the address at `edu.nyc`, which does not exist, so the domain is corrected to EDC's own, `edc.nyc`. Two of the other three people it lists have left. |
 | Parks, Brooklyn | James Morris | Listed but not pre-selected. The tracker names Morris as its Brooklyn liaison, but the address comes from 2018 events in Manhattan and may be another James Morris's. |
 
 No email was found for the Parks office in the Bronx. The tracker's liaison there is Katerine Borrome. Bronx and Brooklyn letters go to the Parks contact in OMB's Register.

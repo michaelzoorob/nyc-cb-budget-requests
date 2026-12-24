@@ -150,14 +150,14 @@ test('letters go to the office that handles the board’s request', async t => {
   const p = await open(t, '/dashboard/'), to = await p.evaluate(() => {
     window.dispatchEvent(new Event('beforeprint')); const out = {};
     for (const tr of document.querySelectorAll('tbody tr')) { const td = l => (tr.querySelector('td[data-th="' + l + '"]') || {}).textContent || '';
-      const ag = td('Agency').trim(), key = { 'School Construction Authority': td('Board').trim(), 'Department of Cultural Affairs': td('Type').trim(), 'Department of Sanitation': 'any', 'Economic Development Corporation': 'any' }[ag] || (/^Department of Parks/.test(ag) ? td('Board').trim().split('CB')[0] : '');
+      const ag = td('Agency').trim(), key = { 'School Construction Authority': td('Board').trim(), 'Department of Cultural Affairs': td('Type').trim(), 'Department of Sanitation': 'any', 'Economic Development Corporation': td('Board').startsWith('QCB') ? 'Q' : 'other' }[ag] || (/^Department of Parks/.test(ag) ? td('Board').trim().split('CB')[0] : '');
       if (!key || out[ag + key] || !/^Contact agency|^Track/.test(td('Follow-up').trim()) || tr.querySelector('.fu-dest')) continue;
       tr.querySelector('.fu-btn').click(); out[ag + key] = document.querySelector('#fuLetters .fu-to').textContent; document.querySelector('.fu-x').click(); }
     return out; });
   // Manhattan and Queens have a borough contact on file. Brooklyn's is listed but unconfirmed, so it is not pre-selected.
   const parks = { M: /Manhattan borough office/, Q: /Queens borough office/, BK: /Community board budget contact/, BX: /Community board budget contact/ };
   for (const b in parks) assert.match(to['Department of Parks & Recreation' + b], parks[b], b);
-  assert.match(to['Department of Sanitationany'], /Community board contact/); assert.match(to['Economic Development Corporationany'], /Government & Community Partnerships/);
+  assert.match(to['Department of Sanitationany'], /Community board contact/); assert.match(to['Economic Development Corporationother'], /Gigi Li/); assert.match(to['Economic Development CorporationQ'], /Angie Espino/);
   assert.match(to['Department of Cultural AffairsCapital'], /capital requests/); assert.match(to['Department of Cultural AffairsExpense'], /expense requests/);
   const sca = Object.entries(to).filter(([k]) => /^School.*(MCB|BXCB|QCB|SICB)/.test(k));
   assert.ok(sca.length > 5); for (const [k, v] of sca) assert.match(v, /Community Engagement Liaison/, k);
