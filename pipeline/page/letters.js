@@ -69,7 +69,8 @@
     'Special Enforcement':"Mayor's Office of Special Enforcement",
     'District Attorney Kings Co.':"Kings County District Attorney's Office",
     'District Attorney New York':"New York County District Attorney's Office"};
-  function agencyPhrase(a){ if(a==='Other'||!a) return 'a city agency'; a=AGENCY_FULL[a]||a;
+  function curly(t){ return (t||'').replace(/(\w)'(?=\w|\s)/g,'$1’'); }
+  function agencyPhrase(a){ if(a==='Other'||!a) return 'a city agency'; a=curly(AGENCY_FULL[a]||a);
     return /^(the |NYC Health \+ Hospitals|Con ?Edison|Consolidated Edison|Amtrak|National Grid|Verizon|Spectrum|PSEG|Optimum|Metro-North|LIRR|FDNY Foundation)/i.test(a)?a:'the '+a; }
   function Cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
   // The honorific for a salutation ("Commissioner Diya Vij"), from a formal title such as
@@ -168,9 +169,9 @@
     return out;
   }
   function salute(x){
-    if(x.kind==='council') return cmName(x.o);
-    if(x.kind==='bp') return bpName(x.o);
-    if(x.o.person){ var t=x.o.mine?'':honor(x.o.title||x.o.office); return t?t+' '+lastName(x.o.person):x.o.person; }
+    if(x.kind==='council') return curly(cmName(x.o));
+    if(x.kind==='bp') return curly(bpName(x.o));
+    if(x.o.person){ var t=x.o.mine?'':honor(x.o.title||x.o.office); return curly(t?t+' '+lastName(x.o.person):x.o.person); }
     return 'colleagues at '+agencyPhrase(x.ag);
   }
   // "The process you described" only when a response describes one.
@@ -408,11 +409,15 @@
     var t=T.rows.filter(function(w){ return w.d.tc===c&&w.d.board===r.board; })[0], rd=t&&t.d.rd||'', k=rd.indexOf(', ');
     rd=k>0?rd.slice(0,k):rd;
     return rd&&rd.length<=120?'our request to '+rd:'another of our requests'; }); }
+  // Agencies answer a year's requests early in the calendar year before it, so a letter written
+  // later says when an answer that speaks of "this spring" or "next year" was given.
+  var DATED=/\b(?:this|next|last|coming|current) (?:fiscal |calendar |school )?(?:year|spring|summer|fall|winter|month)\b/i;
+  function dated(who,text){ return DATED.test(text)?'In its '+(+FY-1)+' response, '+who.replace(/^(The|Your) /,function(m){ return m.toLowerCase(); }):who; }
   // What the agency said: its description, or the response quoted when it has none.
   function said(r,who,max){
-    if(r.ad) return who+' '+codeRefs(plainSaid(r.ad),r)+'.';
+    if(r.ad) return dated(who,r.ad)+' '+codeRefs(plainSaid(r.ad),r)+'.';
     var q=stop(quote(r.ar,r,max));
-    return q?who+' responded, “'+q+'”':'';
+    return q?dated(who,q)+' responded, “'+q+'”':'';
   }
   function letterBody(r,xs){
     var ag=xs.filter(function(x){return x.kind==='agency';}), el=xs.filter(function(x){return x.kind!=='agency';});
@@ -478,11 +483,11 @@
     var text=(t.slice(0,m.index)+' '+r.expl+' '+(r.rd||'')).toLowerCase();
     var keep=(m[1].toLowerCase().match(/[a-z]{4,}/g)||[]).filter(function(w){ return !EG_STOP.test(w); }).some(function(w){ return text.indexOf(w.slice(0,5))>-1; });
     return keep?t:t.slice(0,m.index); }
-  function subjectText(r){ if(!/^Other\b/i.test(r.title||'')||!r.rd) return shortTitle(egTitle(r),90);
+  function subjectText(r){ if(!/^Other\b/i.test(r.title||'')||!r.rd) return Cap(shortTitle(egTitle(r),90));
     var d=Cap(r.rd.replace(/\s+/g,' ').trim()), c=d.indexOf(', '), m=CLAUSE.exec(d);
     var t=c>=25&&c<=90&&!DANGLES.test(d.slice(0,c))?d.slice(0,c):m&&m.index>=25&&m.index<=90?d.slice(0,m.index):phraseCut(d,90);
     t=t.replace(/\bits\b/g,'the').replace(/^Its\b/,'The');    // "its Housing Connect program"
-    return /\b(it|they|their|them)\b/i.test(t)?shortTitle(r.title,90):t; }
+    return /\b(it|they|their|them)\b/i.test(t)?Cap(shortTitle(r.title,90)):t; }
   // "Funding request from Queens CB2: Sabba Park Fencing" when the letter asks elected
   // officials for the money, else "FY2027 budget request from Queens CB2: ...".
   function subject(r,xs){ var money=(xs||[]).some(function(x){ return x.kind!=='agency'; })&&fundAsk(r);
@@ -542,7 +547,9 @@
   function mailHref(to,subj,body){ return 'mailto:'+to.join(',')+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body.replace(/\n/g,'\r\n')); }
   function markSent(rows,to){ var d=today(); rows.forEach(function(r){ sent[r.key]={d:d, to:to}; paintSent(r.row); }); save('cbFollowupSent',sent); renderCards(); }
   function unmark(rows){ rows.forEach(function(r){ delete sent[r.key]; paintSent(r.row); }); save('cbFollowupSent',sent); renderCards(); }
-  // One letter card. key keeps a user's edits across redraws; sig is the signature in the text.
+  // One letter card. key keeps a user's edits while the page is open, through redraws and when the
+  // panel is closed and opened again: the text under key, the subject under key|s and the
+  // signature the text ended with under key|g. sig is the signature in the text.
   function letterCard(key,toLabel,xs,subj,body,rows,full){
     var emails=xs.map(function(x){return x.o.email;}).filter(Boolean), forms=xs.filter(function(x){return !x.o.email&&x.o.form;});
     var w=document.createElement('div'); w.className='fu-letter';
@@ -552,13 +559,19 @@
       '<button type="button" class="fu-act fu-copy">Copy letter</button>'+(emails.length?'<a class="fu-act fu-mail" href="#">Open in email</a>':'')+
       forms.map(function(x){ return '<a class="fu-act" href="'+esc(x.o.form)+'" target="_blank" rel="noopener">Open '+esc((x.ag||'').replace(/^Department of /,'')||'contact')+' form</a>'; }).join('')+
       '<button type="button" class="fu-act fu-sentbtn">'+(isSent?'Sent ✓ (undo)':(rows.length>1?'Mark these '+rows.length+' requests sent':'Mark as sent'))+'</button>'+
-      '<span class="fu-copied" hidden>Copied</span></div><div class="fu-warn" hidden></div>';
+      '<button type="button" class="fu-link fu-undo" hidden>Undo my edits</button><span class="fu-copied" hidden role="status">Copied</span></div><div class="fu-warn" hidden></div>';
     var subjEl=w.querySelector('.fu-subj'), bodyEl=w.querySelector('.fu-body');
-    var sig=signature(full), text=edits[key]!=null?edits[key]:body+'\n\n'+sig;
-    subjEl.value=edits[key+'|s']!=null?edits[key+'|s']:subj; bodyEl.value=text; w.dataset.sig=sig; w.dataset.full=full;
-    bodyEl.addEventListener('input',function(){ edits[key]=bodyEl.value; warn(); });
+    var sig=signature(full), first=body+'\n\n'+sig, was=edits[key+'|g'];
+    if(edits[key]!=null&&was&&was!==sig&&edits[key].slice(-was.length)===was) edits[key]=edits[key].slice(0,-was.length)+sig;   // a name typed since
+    if(edits[key]!=null) edits[key+'|g']=sig;
+    var text=edits[key]!=null?edits[key]:first;
+    subjEl.value=edits[key+'|s']!=null?edits[key+'|s']:subj; bodyEl.value=text; w.dataset.sig=sig; w.dataset.full=full; w.dataset.key=key;
+    bodyEl.addEventListener('input',function(){ edits[key]=bodyEl.value; edits[key+'|g']=w.dataset.sig; warn(); });
     subjEl.addEventListener('input',function(){ edits[key+'|s']=subjEl.value; warn(); });
-    function warn(){ var n=mailHref(emails,subjEl.value,bodyEl.value).length, el=w.querySelector('.fu-warn');
+    var undo=w.querySelector('.fu-undo');
+    undo.addEventListener('click',function(){ delete edits[key]; delete edits[key+'|s']; delete edits[key+'|g'];
+      subjEl.value=subj; bodyEl.value=body+'\n\n'+w.dataset.sig; warn(); bodyEl.focus(); });
+    function warn(){ undo.hidden=edits[key]==null&&edits[key+'|s']==null; var n=mailHref(emails,subjEl.value,bodyEl.value).length, el=w.querySelector('.fu-warn');
       el.hidden=!(emails.length&&n>1900); el.textContent='This letter is long for an email link. If your email program cuts it off, use Copy letter.'; }
     warn();
     w.querySelector('.fu-copy').addEventListener('click',function(){
@@ -580,7 +593,7 @@
     [].forEach.call(document.querySelectorAll('#fuLetters .fu-letter'),function(w){
       var b=w.querySelector('.fu-body'), old=w.dataset.sig, neu=signature(w.dataset.full);
       if(old&&b.value.slice(-old.length)===old){ b.value=b.value.slice(0,-old.length)+neu; w.dataset.sig=neu;
-        Object.keys(edits).forEach(function(k){ if(edits[k]&&edits[k].slice(-old.length)===old) edits[k]=edits[k].slice(0,-old.length)+neu; }); }
+        if(edits[w.dataset.key]!=null){ edits[w.dataset.key]=b.value; edits[w.dataset.key+'|g']=neu; } }
     });
   }
   function renderRecips(){
@@ -618,13 +631,13 @@
     if(!sel.length){ box.innerHTML='<p class="fu-empty">Select at least one recipient to draft a letter.</p>'; return; }
     var groups=mode==='joint'?[sel]:sel.map(function(x){return [x];});
     groups.forEach(function(g){
-      var key='one|'+g.map(function(x){return x.label;}).join(';');
+      var key=cur.key+'|one|'+g.map(function(x){return x.label;}).join(';');
       box.appendChild(letterCard(key, g.map(function(x){return x.name;}).join('; '), g, subject(cur,g), letterBody(cur,g), [cur], cur.full));
     });
   }
   function show(){ dlg.hidden=false; document.body.classList.add('fu-lock'); dlg.querySelector('.fu-x').focus(); }
   function open(w){
-    cur=request(w); list=recipients(cur); lastFocus=document.activeElement; edits={}; digest=null;
+    cur=request(w); list=recipients(cur); lastFocus=document.activeElement; digest=null;
     document.getElementById('fuRecipSec').hidden=false; document.getElementById('fuModeSec').hidden=false;
     document.getElementById('fuTitle').textContent=cur.title||'Follow up';
     var meta='<span class="pill fu-pill fu-'+(SLUG[cur.action]||'n')+'">'+esc(cur.action||'No label')+'</span> '+esc(cur.why);
@@ -659,7 +672,7 @@
     var kindRank={agency:0, council:1, bp:2};
     order.sort(function(a,b){ var A=groups[a], B=groups[b];
       return A.board.localeCompare(B.board)||kindRank[A.x.kind]-kindRank[B.x.kind]||A.x.name.localeCompare(B.x.name); });
-    edits={}; cur=null; lastFocus=document.activeElement;
+    cur=null; lastFocus=document.activeElement;
     digest=order.map(function(k){ return groups[k]; });
     document.getElementById('fuRecipSec').hidden=true; document.getElementById('fuModeSec').hidden=true;
     document.getElementById('fuFactSec').hidden=true;
@@ -681,7 +694,7 @@
       if(many&&g.board!==lastBoard){ var h=document.createElement('div'); h.className='fu-sub'; h.textContent=g.full; box.appendChild(h); lastBoard=g.board; }
       var bn=boardName[g.board]||g.board, subj=g.reqs.length===1?subject(g.reqs[0],[g.x]):digestMoney(g)?'Funding requests from '+bn+': '+g.reqs.length+' FY'+FY+' budget requests'
         :'FY'+FY+' budget requests from '+bn+': '+g.reqs.length+' requests for follow-up';
-      box.appendChild(letterCard('dig|'+i, g.x.name+' · '+g.reqs.length+' request'+(g.reqs.length>1?'s':''), [g.x], subj, digestBody(g), g.reqs, g.full));
+      box.appendChild(letterCard('dig|'+g.board+'|'+g.x.id+'|'+g.reqs.map(function(r){return r.key;}).join(), g.x.name+' · '+g.reqs.length+' request'+(g.reqs.length>1?'s':''), [g.x], subj, digestBody(g), g.reqs, g.full));
     });
   }
   function close(){ dlg.hidden=true; document.body.classList.remove('fu-lock'); if(lastFocus&&lastFocus.focus) lastFocus.focus(); }
@@ -744,11 +757,15 @@
     var i=e.target.getAttribute('data-fi'); if(i===null||!cur) return;
     var k=cur.key+'|'+i, t=cur.facts[+i].t;
     if(e.target.checked) delete factOff[k]; else factOff[k]=1;
-    Object.keys(edits).forEach(function(ek){ if(!/\|s$/.test(ek)&&edits[ek]!=null) edits[ek]=e.target.checked?addFact(edits[ek],t):dropFact(edits[ek],t); });
+    Object.keys(edits).forEach(function(ek){ if(ek.indexOf(cur.key+'|one|')===0&&!/\|[sg]$/.test(ek)) edits[ek]=e.target.checked?addFact(edits[ek],t):dropFact(edits[ek],t); });
     renderLetters(); });
   dlg.querySelector('.fu-x').addEventListener('click',close);
   dlg.addEventListener('click',function(e){ if(e.target===dlg) close(); });
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!dlg.hidden) close(); });
+  document.addEventListener('keydown',function(e){ if(dlg.hidden) return;
+    if(e.key==='Escape') close();
+    // Tab goes around the panel rather than into the page behind it.
+    if(e.key==='Tab'){ var f=[].filter.call(dlg.querySelectorAll('button,a[href],input,textarea,summary'),function(x){ return !x.disabled&&x.getClientRects().length; }), a=f[0], z=f[f.length-1], at=document.activeElement;
+      if(!dlg.contains(at)){ e.preventDefault(); a.focus(); } else if(e.shiftKey&&at===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey&&at===z){ e.preventDefault(); a.focus(); } } });
 
   window.cbOnRow=paintSent; T.rows.forEach(paintSent);
   var fu0=new URLSearchParams(window.cbInitialSearch||'').get('fu');

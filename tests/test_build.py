@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Checks that run from the repo alone, with no downloads:
+
+- every generated page is what its sources build today (run FROM_PAGES=1 ./update.sh if not)
+- the data files the pages and letters read are complete and consistent
+
+    python3 -m unittest discover tests
+"""
+import csv
+import filecmp
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PIPELINE = os.path.join(ROOT, "pipeline")
+sys.path.insert(0, PIPELINE)
+from page_data import page_path, rows_from_page  # noqa: E402
+from shared import LATEST, YEARS  # noqa: E402
+from topics import TOPICS  # noqa: E402
+
+BOARD = re.compile(r"(M|BX|BK|Q|SI)CB\d+")
+
+
+def run(script, *args):
+    r = subprocess.run([sys.executable, os.path.join(PIPELINE, script), *args], capture_output=True, text=True, cwd=ROOT)
+    assert r.returncode == 0, r.stderr[-2000:]
+
+
+def table(name):
+    with open(os.path.join(PIPELINE, name), encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+class Pages(unittest.TestCase):
+    """The committed pages match the templates, scripts, labels and contacts in pipeline/."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.data = os.path.join(cls.tmp.name, "data")
+        run("page_data.py", cls.data)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def same(self, built, committed):
+        self.assertTrue(filecmp.cmp(built, os.path.join(ROOT, committed), shallow=False),
+                        f"{committed} is out of date: run FROM_PAGES=1 ./update.sh")
+
+    def test_dashboards(self):
+        for fy in YEARS:
+            with self.subTest(fy=fy):
+                out = os.path.join(self.tmp.name, f"{fy}.html")
+                run("generate_cb2_html.py", "--fy", fy, "--from-page", page_path(fy), out)
+                self.same(out, os.path.relpath(page_path(fy), ROOT))
+
+    def test_summary(self):
+        out = os.path.join(self.tmp.name, "summary.html")
+        run("build_summary.py", self.data, out)
+        self.same(out, "summary/index.html")
+
+    def test_stories(self):
+        out = os.path.join(self.tmp.name, "stories")
+        run("build_stories.py", self.data, out)
+        for name in os.listdir(out):
+            with self.subTest(name=name):
+                self.same(os.path.join(out, name), os.path.join("stories", name))
+
+
+class Data(unittest.TestCase):
+    def test_requests(self):
+        for fy in YEARS:
+            d = rows_from_page(page_path(fy))
+            with self.subTest(fy=fy):
+                self.assertGreater(len(d), 3000)
+                self.assertTrue(d["Board"].map(lambda b: bool(BOARD.fullmatch(b))).all())
+                self.assertTrue(d["Type"].isin(["Capital", "Expense"]).all())
+                self.assertTrue(d["Agency Stance (MZ added)"].isin(["Support", "Oppose", "Neutral/Unclear"]).all())
+                self.assertTrue((d["Label ID"] != "").all())
+                codes = d["Tracking Code"][d["Tracking Code"] != ""]
+                self.assertEqual(codes.nunique(), len(codes), "a tracking code repeats")
+
+    def test_latest_letters_have_descriptions(self):
+        d = rows_from_page(page_path(LATEST))
+        self.assertTrue((d["Letter Request"] != "").all())
+        self.assertTrue((d["Letter Response"] != "").all())
+
+    def test_topic_labels(self):
+        known, labels = {t[0] for t in TOPICS}, {r["id"]: r["topic"] for r in table("topic_labels.csv")}
+        self.assertLessEqual(set(labels.values()), known)
+        for fy in YEARS:
+            missing = set(rows_from_page(page_path(fy))["Label ID"]) - set(labels)
+            self.assertFalse(missing, f"FY{fy} requests without a topic: {sorted(missing)[:5]}")
+
+    def test_council_members(self):
+        rows = table("contacts/council_members.csv")
+        self.assertEqual(sorted(int(r["council_district"]) for r in rows), list(range(1, 52)))
+        for r in rows:
+            self.assertRegex(r["email"], r"^[\w.+-]+@council\.nyc\.gov$")
+        boards = {r["board"] for r in table("contacts/board_council_districts.csv")}
+        self.assertEqual(len(boards), 59)
+
+    def test_offices(self):
+        for name in ("agency_contacts.csv", "borough_presidents.csv"):
+            for r in table("contacts/" + name):
+                with self.subTest(office=r["office"], person=r["person"]):
+                    if r["email"]:
+                        self.assertRegex(r["email"], r"^[\w.+-]+@[\w-]+(\.[\w-]+)+$")
+                    self.assertTrue(r["source_url"].startswith("http"))
+                    self.assertIn(r["borough"], ("", "Manhattan", "Bronx", "Brooklyn", "Queens", "Staten Island"))
+                    for b in filter(None, r.get("boards", "").split("|")):
+                        self.assertRegex(b, BOARD)
+
+    def test_search_files(self):
+        d = os.path.join(ROOT, "stories", "search")
+        with open(os.path.join(d, "index.json"), encoding="utf-8") as f:
+            index = json.load(f)
+        self.assertEqual(len(index["boards"]), 59)
+        for code in index["boards"]:
+            with open(os.path.join(d, code + ".json"), encoding="utf-8") as f:
+                entries = json.load(f)
+            self.assertTrue(entries and all(mask < 1 << len(index["sy"]) for mask, _ in entries), code)
+
+    def test_planner_agrees_with_statements(self):
+        from shared import statement_issues
+        with open(os.path.join(ROOT, "plan", "planner.json"), encoding="utf-8") as f:
+            boards = json.load(f)["boards"]
+        with open(os.path.join(PIPELINE, "narratives.json"), encoding="utf-8") as f:
+            narratives = json.load(f)
+        for code, b in boards.items():
+            self.assertEqual(b["statementIssues"], statement_issues(narratives, code), code)
+
+
+if __name__ == "__main__":
+    unittest.main()

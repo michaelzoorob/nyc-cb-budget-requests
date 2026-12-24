@@ -1,0 +1,11 @@
+{
+  "name": "cb-budget-requests-tests",
+  "private": true,
+  "description": "Browser tests of the built pages. In this folder so that Vercel sees a static site.",
+  "scripts": {
+    "test": "node --test pages.test.js"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1"
+  }
+}
