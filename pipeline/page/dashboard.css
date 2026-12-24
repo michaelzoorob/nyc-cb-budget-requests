@@ -195,14 +195,17 @@ body.fu-lock{overflow:hidden}
   .fu-digest{margin-left:0;flex:1 1 100%}
   .fu-card{flex:1 1 30%}
 }
+.fu-print{display:none}
 @media print{
   body.fu-lock{overflow:visible}
   body.fu-lock>*:not(.fu-ov){display:none!important}
   .fu-ov{position:static;display:block;padding:0;background:none;overflow:visible}
   .fu-box{max-width:none;padding:0;box-shadow:none}
-  .fu-box>*:not(#fuLetters),.fu-acts,.fu-warn{display:none!important}
+  .fu-box>*:not(#fuLetters),.fu-acts,.fu-warn,.fu-letter .fu-in,.fu-letter .fu-body{display:none!important}
   .fu-letter{border:0;background:none;padding:0;margin:0}
   .fu-letter:not(:last-child){break-after:page}
-  .fu-letter .fu-body,.fu-letter .fu-subj{border:0;padding:0;resize:none;overflow:hidden}
-  .fu-letter .fu-subj{font-weight:700;margin:6px 0 12px}
+  .fu-print{display:block}
+  .fu-print p{margin:12px 0;white-space:pre-wrap;orphans:3;widows:3}
+  .fu-print p:last-child{break-inside:avoid}
+  .fu-print p:nth-last-child(2){break-after:avoid}
 }
