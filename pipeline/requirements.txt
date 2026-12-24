@@ -1,0 +1,8 @@
+# For update.sh. The pages alone (FROM_PAGES=1 ./update.sh) and the tests need only pandas.
+# The PDF years also need pdftotext (poppler).
+pandas>=2.2
+geopandas>=1.0
+shapely>=2.0
+pyproj>=3.6
+# For the stories page's Statements: parse_narratives.py and fetch_statement_text.py
+pymupdf>=1.24

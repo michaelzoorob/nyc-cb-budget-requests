@@ -787,7 +787,7 @@ Contacts come from official city websites (<span id="fuAsOf"></span>); check the
     'District Attorney New York':"New York County District Attorney's Office"};
   function curly(t){ return (t||'').replace(/(\w)'(?=\w|\s)/g,'$1’'); }
   function agencyPhrase(a){ if(a==='Other'||!a) return 'a city agency'; a=curly(AGENCY_FULL[a]||a);
-    return /^(the |NYC Health \+ Hospitals|Con ?Edison|Consolidated Edison|Amtrak|National Grid|Verizon|Spectrum|PSEG|Optimum|Metro-North|LIRR|FDNY Foundation)/i.test(a)?a:'the '+a; }
+    return /^(the |MTA |NYC Health \+ Hospitals|Con ?Edison|Consolidated Edison|Amtrak|National Grid|Verizon|Spectrum|PSEG|Optimum|Metro-North|LIRR|FDNY Foundation)/i.test(a)?a:'the '+a; }
   function Cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
   // The honorific for a salutation ("Commissioner Diya Vij"), from a formal title such as
   // "Commissioner of the NYC Department of Cultural Affairs". Other titles use the name alone.
@@ -840,7 +840,9 @@ Contacts come from official city websites (<span id="fuAsOf"></span>); check the
   function histSentence(r){ var h=r.hist; if(h.length<2) return '';
     var every=+h[h.length-1]===+FY&&h.every(function(y,i){ return !i||+y===+h[i-1]+1; });
     if(every&&h.length===2) return 'We also made this request in FY'+h[0]+'.';
-    return every?'We’ve made this request every year since FY'+h[0]+'.':'We’ve made this request in '+h.length+' budget years, starting in FY'+h[0]+'.'; }
+    // The data starts in FY2020, and many boards had asked for years before that.
+    var since=+h[0]===2020?'at least FY2020':'FY'+h[0];
+    return every?'We’ve made this request every year since '+since+'.':'We’ve made this request in '+h.length+' budget years since '+since+'.'; }
 
   function recipients(r){
     var out=[], a=r.action;
@@ -894,10 +896,15 @@ Contacts come from official city websites (<span id="fuAsOf"></span>); check the
   var PROCESS=/\b(apply|application|program|submit|form|portal|process|permit|grant|online|website|request through|request via)/i;
   var OTHERS=/non-?profit|not-for-profit|organizations?\b|\bresidents\b|applicants|businesses|business owners|\bowners\b|entrepreneurs|individuals|those who|people who|tenants|providers|sponsoring partners|interested|eligible|community-based|\bCBOs?\b|\bloans?\b|\bgrants?\b|incentives?/i;
   function shareWith(r){ return /business|entrepreneur|merchant|M\/?WBE/i.test(r.ar+' '+r.omb)?'businesses':'residents and organizations'; }
-  function channelText(r,own){ return r.url?(OTHERS.test(r.ar+' '+r.omb)
-      ?'Could you tell us who can use '+r.url+' and how, so we can share it with '+shareWith(r)+' in our district?'
-      :'Could you confirm that '+r.url+' is the right way for us to submit this request, and tell us if we should take any other step?')
-    :says311(r)?'Could you confirm that 311 is the right way to handle this, and tell us if we should take any other step?'
+  // The agency has said how to report single problems (311, a web form). A board's request is for
+  // more than one report, so the letter asks the agency to take up the request itself.
+  var FORM=/contact-form|\b311\b|portal|\bform\b|apply|submit/i;
+  function channelText(r,own){ var ag=own?'your agency':'the agency', still=', but we’d still like '+ag+' to take up the request itself. Could you tell us whether it will, and whom we should contact about it?';
+    return r.url&&OTHERS.test(r.ar+' '+r.omb)
+      ?'We’d like to share '+r.url+' with '+shareWith(r)+' in our district. Could someone from '+(own?'your office':'the agency')+' tell us who can use it and how?'
+    :says311(r)?'We can report specific problems through 311'+still
+    :r.url?(FORM.test(r.url)||/web ?form|online form/i.test(r.ar)?'We can report specific locations through '+r.url+still
+      :'We’ve seen '+r.url+still)
     // A request for proposals is for provider organizations, which the board can tell about it.
     :/\bRFPs?\b|request for proposals/i.test(r.ar+' '+r.omb)?'Could you tell us when the next request for proposals for this work will open, so we can share it with organizations in our district?'
     // A program for others (grants for nonprofits, services for residents or businesses) is
@@ -916,6 +923,10 @@ Contacts come from official city websites (<span id="fuAsOf"></span>); check the
   function namesOffice(named,x){ var e=x.o&&x.o.email; if(e&&(named||'').toLowerCase().indexOf(e.toLowerCase())>-1) return true;
     var nw=nameWords(named), rw=nameWords((x.o&&x.o.office||'')+' '+(x.name||''));
     return nw.length>0&&nw.every(function(w){ return rw.indexOf(w)>-1; }); }
+  // A response that asks the board where the work is needed.
+  var LOCATIONS=/(?:provide|submit|send|specif|need|requir|clarif|which|what|identify|more|further)[^.]{0,60}\b(?:locations?|address(?:es)?|intersections?)\b/i;
+  // A response that calls the request completed.
+  var DONE=/already been completed|has been completed|is (?:now )?complete\b/i;
   // A response that names the State, the federal government or their laws as what must act.
   var LEVEL=/State Legislature|New York State|\bNYS\b|\bthe State\b|Albany|[Ff]ederal|Congress|Governor|[Ss]tate law/;
   // A response that says elected officials' allocations pay for this kind of work.
@@ -947,7 +958,8 @@ Contacts come from official city websites (<span id="fuAsOf"></span>); check the
       no_response:'Could you tell us your agency’s position on it?'})[r.purpose]||'Could you tell us its current status?';
     switch(r.purpose){
       // A meeting works whether or not the response says what it needs.
-      case 'clarify': return 'We’d like to give '+yours+' the information it needs. Could you suggest a time for board members to meet with the right staff, or tell us what to send?';
+      case 'clarify': if(LOCATIONS.test(r.ar)) return 'We’d like to send '+yours+' the locations it asked about. Could you tell us whom to send them to, or suggest a time for board members to go over them with the right staff?';
+        return 'We’d like to give '+yours+' the information it needs. Could you suggest a time for board members to meet with the right staff, or tell us what to send?';
       // When only OMB says the request needs study (the letter leaves OMB's note out), the ask says so.
       case 'study': return /stud(y|ies)|review|evaluat|assess|investigat|analy|explor/i.test(r.ar)
         ?'Could you tell us where '+your+' review stands and when '+(own?'you expect':'it expects')+' to finish it? We can provide any information that would help.'
@@ -964,7 +976,7 @@ Contacts come from official city websites (<span id="fuAsOf"></span>); check the
           return 'We’d like to discuss this request with your office. Could you tell us when staff are available to meet with us?';
         return r.named?'We’d like to discuss this request with the staff '+(own?'your':'the agency’s')+' response named. Could you put us in touch and tell us when they’re available?'
         :'We’d like to discuss this request with the right staff. Could you tell us whom to contact and when they’re available?';
-      case 'reconsider': return 'This request is still a priority for our district. Could you explain '+your+' reasons in more detail and tell us what would allow '+yours+' to reconsider it in the next budget?';
+      case 'reconsider': return 'This request is still a priority for our district, and we ask '+(own?'you':'the agency')+' to reconsider it for the next fiscal year’s budget. If '+(own?'you':'it')+' can’t, could you tell us what would need to change?';
       case 'funding': return fundingAsk(r,own,false,withElected);
       // A response that already names the level of government that must act is not asked which one.
       case 'advocacy': return LEVEL.test(r.ar+' '+r.omb)?'Could you tell us what the board can do to help move this request forward?'
@@ -975,8 +987,9 @@ Contacts come from official city websites (<span id="fuAsOf"></span>); check the
       case 'no_response': return 'We haven’t seen a response to this request. Could you tell us '+your+(own?' agency’s':'')+' position on it?';
       // A capital project the response calls completed has said where it stands. A program
       // called completed is usually one that runs on, so it keeps the ask about further steps.
-      default: if(r.type==='Capital'&&/already been completed|has been completed|is (?:now )?complete\b/i.test(r.ar+' '+r.omb))
-          return 'Could you tell us what work was completed and whether any part of this request remains?';
+      default: if(DONE.test(r.ar+' '+r.omb)) return r.type==='Capital'
+          ?'Could you tell us what work was completed, and whether any part of our request remains to be done?'
+          :'Could you tell us what has been done in our district, and what '+(own?'you plan':'it plans')+' for the coming year?';
         return 'Could you tell us where this request stands and '+(r.type==='Capital'?'whether any work remains?':'whether you plan any further steps on it?');
     }
   }
@@ -998,14 +1011,24 @@ Contacts come from official city websites (<span id="fuAsOf"></span>); check the
     var who=andList(els.map(function(x){ return x.kind==='council'?cmName(x.o):isBP(x.o)?bpName(x.o):'the Borough President'; })
       .filter(function(v,i,a){ return a.indexOf(v)===i; })), you=youFor(els);
     var ask=function(verb){ return joint?'We ask '+who+' to '+verb+'.':'We ask that '+you+' '+verb+'.'; };
-    if(r.purpose==='advocacy') return ask('help move this request forward, including through any legislation or policy change it needs')+HELPFUL;
+    if(r.purpose==='advocacy') return ask('help move this request forward'+(/legislat|\blaws?\b|statut|\bpolic(?:y|ies)\b|\brules?\b|regulat|amend/i.test(r.ar+' '+r.omb)?', including through any legislation or policy change it needs':''))+HELPFUL;
     if(fundAsk(r))
       return (r.type==='Capital'?ask('advocate for funding this project in the next fiscal year’s capital budget')
         :ask('advocate for funding this request in the next fiscal year’s budget'))+discAsk(you,joint,'it')+HELPFUL;
-    // "Getting a response" only when none was published: the letter has just reported it.
-    var ag=agencyPhrase(r.dest||r.agency), none=r.purpose==='no_response';
-    return joint?'We ask '+who+' to help us '+(none?'get a response from ':'follow up with ')+ag+' and move this request forward.'
-      :'We’d appreciate '+(you==='you'?'your':'the Borough President’s')+' help '+(none?'getting a response from ':'following up with ')+ag+' and moving this request forward.';
+    // What helps depends on what the agency said: a date after a yes, another look after a no,
+    // a meeting when it asked for one. "Getting a response" is only for a request that had none.
+    var ag=agencyPhrase(r.dest||r.agency), done=DONE.test(r.ar+' '+r.omb);
+    var help={no_response:['get a response from '+ag, 'getting a response from '+ag],
+      status:['get a clear timeline for this request from '+ag, 'getting a clear timeline for this request from '+ag],
+      reconsider:['persuade '+ag+' to reconsider this request for the next fiscal year’s budget', 'persuading '+ag+' to reconsider this request for the next fiscal year’s budget'],
+      study:['get '+ag+' to study this request and share the results with us', 'getting '+ag+' to study this request and share the results with us'],
+      discuss:['set up a meeting with '+ag+' about this request', 'setting up a meeting with '+ag+' about this request'],
+      clarify:['set up a meeting with '+ag+' to go over this request', 'setting up a meeting with '+ag+' to go over this request'],
+      redirect:['get '+ag+' to take up this request', 'getting '+ag+' to take up this request'],
+      channel:['get '+ag+' to take up this request', 'getting '+ag+' to take up this request']}[r.purpose]
+      ||(done?['find out from '+ag+' what has been done and what remains', 'finding out from '+ag+' what has been done and what remains']
+        :['follow up with '+ag+' and move this request forward', 'following up with '+ag+' and moving this request forward']);
+    return joint?'We ask '+who+' to help us '+help[0]+'.':'We’d appreciate '+(you==='you'?'your':'the Borough President’s')+' help '+help[1]+'.';
   }
   // OMB's Executive Budget response, as the letter reports it. OMB mostly answers in stock
   // phrases, summarized here in short clauses, at most two, in OMB's order. What OMB says about
@@ -1135,6 +1158,13 @@ Contacts come from official city websites (<span id="fuAsOf"></span>); check the
     var q=stop(quote(r.ar,r,max));
     return q?dated(who,q)+' responded, “'+q+'”':'';
   }
+  // A letter to the agency a response named calls it "your agency", as the rest of the letter does.
+  function toYours(t,ag){ var names=[AGENCY_FULL[ag]||ag, ag].concat(ag==='Housing Preservation & Development'?['Department of Housing Preservation and Development','Housing Preservation and Development']:[])
+      .map(function(n){ return curly(n).replace(/^(?:the|NYC|New York City) /i,''); }).filter(function(n,i,a){ return n.length>6&&a.indexOf(n)===i; });
+    names.forEach(function(n){ var rx=n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/ (?:&|and) /g,' (?:&|and) ').replace(/ \\\+ /g,' (?:\\+|and|&) ');
+      t=t.replace(new RegExp('\\ban? (?:NYC |New York City )?'+rx+' (?=[a-z])','g'),'your agency’s ');   // "a Department of Transportation project"
+      t=t.replace(new RegExp('\\b(?:the )?(?:NYC |New York City )?'+rx+'(?![\\w’])','g'),'your agency'); });
+    return t; }
   function letterBody(r,xs){
     var ag=xs.filter(function(x){return x.kind==='agency';}), el=xs.filter(function(x){return x.kind!=='agency';});
     // A letter to the agency that responded calls it "your agency".
@@ -1148,7 +1178,8 @@ Contacts come from official city websites (<span id="fuAsOf"></span>); check the
     if(r.purpose!=='no_response'){
       // A letter to the agency a response pointed to names the agency that responded.
       var who=own?'Your agency':ag.length&&!el.length&&ag.every(function(x){ return x.ag!==r.agency; })?Cap(agencyPhrase(r.agency)):'The agency';
-      var p2=said(r, who, 360)||'We haven’t seen a response from '+agencyPhrase(r.agency)+'.';
+      var p2=said(r, who, 360); if(p2&&ag.length&&!el.length&&r.dest&&ag.every(function(x){ return x.ag===r.dest&&x.ag!==r.agency; })) p2=toYours(p2,r.dest);
+      p2=p2||'We haven’t seen a response from '+agencyPhrase(r.agency)+'.';
       // When OMB itself answered as the agency, its Executive Budget response says the same.
       var o=r.agency==='Office of Management & Budget'?'':ombNote(r,el.length>0,money); if(o) p2+=' '+o;
       parts.push(p2); }
@@ -1160,7 +1191,7 @@ Contacts come from official city websites (<span id="fuAsOf"></span>); check the
   // A DCP category title's "(i.e. ...)" list is dropped. A title still too long loses its
   // other asides, then a closing list of examples ("such as ...", "e.g. ..."), before any cut,
   // and a cut never leaves a parenthesis open.
-  function shortTitle(t,max){ t=(t||'').replace(/\s*\((?:i\.e\.|e\.g\.)[^)]*\)?/gi,'').replace(/\s+/g,' ').trim().replace(/[\s.,;:]+$/,'');
+  function shortTitle(t,max){ t=(t||'').replace(/\s*\((?:i\.e\.|e\.g\.)[^)]*\)?/gi,'').replace(/\s+/g,' ').trim().replace(/[\s.,;:]+$/,'').replace(/\s+(?:and|or|of|to|the|for|with|&)$/i,'');
     t=t.replace(/\(([^)]*)$/,'$1').replace(/\s+/g,' ');          // a parenthesis the title never closes
     if((t.match(/"/g)||[]).length%2) t=t.replace(/"([^"]*)$/,'$1');  // and a quotation mark
     if(t.length>max) t=t.replace(/\s*\([^)]*\)/g,'').trim();
@@ -1191,7 +1222,7 @@ Contacts come from official city websites (<span id="fuAsOf"></span>); check the
   // It is the description up to its first comma when that reads whole, else up to a clause
   // ("which ...", "including ..."), else a cut between words.
   var CLAUSE=/, (?:which|where|because|since|including|such as|while|whose|so that|so|as part of|after|before)\b/;
-  var DANGLES=/\s(?:at|on|in|of|to|the|a|an|and|or|for|with|from|by|its|our|their|between|near|along|\d+(?:st|nd|rd|th)?|inspect|repair|replace|install|fund|build|add|provide|restore|create|improve|clean|remove|maintain|expand|increase|upgrade|renovate|reconstruct|hire)$/i;
+  var DANGLES=/\s(?:at|on|in|of|to|the|a|an|and|or|for|with|from|by|its|our|their|between|near|along|\d+(?:st|nd|rd|th)?|inspect|repair|replace|install|fund|build|add|provide|restore|create|improve|clean|remove|maintain|expand|increase|upgrade|renovate|reconstruct|hire|costing|costs|cost|worth|about|around|totaling|estimated|currently|using|who|that|is|are)$/i;
   // A category title's closing example ("..., e.g. better lighting") stays only when the request
   // speaks of it, since a request for cameras filed under that title is not about lighting.
   var EG_STOP=/^(better|other|more|provide|providing|such|including|example|various|additional|increase|improve|improved|enhance|expand|support|services?)$/;
@@ -1199,10 +1230,20 @@ Contacts come from official city websites (<span id="fuAsOf"></span>); check the
     var text=(t.slice(0,m.index)+' '+r.expl+' '+(r.rd||'')).toLowerCase();
     var keep=(m[1].toLowerCase().match(/[a-z]{4,}/g)||[]).filter(function(w){ return !EG_STOP.test(w); }).some(function(w){ return text.indexOf(w.slice(0,5))>-1; });
     return keep?t:t.slice(0,m.index); }
-  function subjectText(r){ if(!/^Other\b/i.test(r.title||'')||!r.rd) return Cap(shortTitle(egTitle(r),90));
+  // A title three or more boards use is one of the City's menu categories ("Reconstruct streets").
+  var menu=null;
+  function menuTitle(t){ if(!menu){ var by={}; T.rows.forEach(function(w){ var k=val(w,'Title').trim(); (by[k]||(by[k]={}))[w.d.board]=1; });
+      menu={}; Object.keys(by).forEach(function(k){ if(Object.keys(by[k]).length>2) menu[k]=1; }); }
+    return /^Other\b/i.test(t)||!!menu[t.trim()]; }
+  function subjectText(r){ if(!r.rd||!menuTitle(r.title||'')) return Cap(shortTitle(egTitle(r),90));
     var d=Cap(r.rd.replace(/\s+/g,' ').trim()), c=d.indexOf(', '), m=CLAUSE.exec(d);
+    if(d.length<=100&&!/\b(its|it|they|their|them)\b/i.test(d)) return d;
     var t=c>=25&&c<=90&&!DANGLES.test(d.slice(0,c))?d.slice(0,c):m&&m.index>=25&&m.index<=90?d.slice(0,m.index):phraseCut(d,90);
-    t=t.replace(/\bits\b/g,'the').replace(/^Its\b/,'The');    // "its Housing Connect program"
+    // A longer line beats one cut short, and a cut that ends on a whole word needs no "…".
+    if(/…$/.test(t)) t=phraseCut(d,130).replace(/(?:,? and(?: \w+)?)?…$/,function(m){ return /^,? and \w+/.test(m)&&!(new RegExp(' and (?:'+VERBS+'|ensure)…$')).test(m)?m.slice(0,-1):''; });
+    // "its Housing Connect program" is the agency's; "exceeded its lifespan" is not.
+    if(/\b(?:exceeded|outlived|past|beyond|reached|due to|because of) its\b/i.test(t)) return Cap(shortTitle(egTitle(r),90));
+    t=t.replace(/\bits\b/g,'the').replace(/^Its\b/,'The');
     return /\b(it|they|their|them)\b/i.test(t)?Cap(shortTitle(r.title,90)):t; }
   // "Funding request from Queens CB2: Sabba Park Fencing" when the letter asks elected
   // officials for the money, else "FY2027 budget request from Queens CB2: ...".

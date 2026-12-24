@@ -15,8 +15,16 @@ selected. A link such as `/dashboard/?board=QCB2` opens one board,
 and `?year=2024&board=QCB2` also works. Older links to `/?board=...` and `/home/` forward to the
 right page.
 
-Each year is one self-contained HTML page of 7 to 10 MB, with the data embedded inline
-and no backend or external JS. The pages are deployed as a Vercel static site.
+Each year is one self-contained HTML page of 2 to 4 MB, with the data embedded inline as
+JSON and no backend or external JS. A page draws only the rows near the screen and adds more
+as the reader scrolls, so it opens quickly on a phone. Ctrl+F and printing draw every row
+first. The pages are deployed as a Vercel static site.
+
+`/stories/` reads across the boards. For the city, a borough, a council district or one board
+it says which issues the boards called most pressing, what they asked for by topic, how
+agencies answered, and quotes their Statements. It also searches what boards wrote since
+FY2008. `/summary/` shows how agencies answered, and `/plan/` sets a board's 311 complaints
+beside its requests.
 
 ## Filtering and sharing a view
 
@@ -36,7 +44,8 @@ Every filter is saved in the page's address, so a copied link opens the same vie
 | `year` | Opens that year's page, as in `?year=2024&board=QCB2`. |
 | `board` | The boards shown, as in `board=QCB1,QCB2`. |
 | `board=all&xboard=` | Every board except those listed in `xboard`. A switch to a year with other boards keeps this form. |
-| `q` | The search box. |
+| `q` | The search box. A search ignores case, extra spaces and whether quotation marks are curly. |
+| `id` | One request, by its id. The stories page links to requests this way. |
 | `committee` | The committee menu. |
 | `c_<column>` | A column filter. The name is the column's name in lowercase without spaces or punctuation, such as `c_agency`, `c_type`, `c_yearsrequested`, `c_agencystance` or `c_followup`. Priority, Type, Board, Agency, Years Requested, Agency Stance and Follow-up take checkbox filters, which repeat the parameter for each value kept (`c_agency=Fire Department&c_agency=Police Department`). The value `__none__` keeps none. The other columns take text, as in `c_title=school`. |
 | `sort` | The sort column and direction, as in `sort=priority.desc`. |
@@ -90,7 +99,7 @@ not included.
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The home page, a map of the community districts built by `home/build_map.py`. Hovering a district names its main neighborhoods, from DCP's 2020 Community District Tabulation Areas. |
+| `index.html` | The home page, a map of the community districts built by `home/build_map.py`, with a menu of the boards. Hovering a district names its main neighborhoods, from DCP's 2020 Community District Tabulation Areas. `home/leaflet/` is a copy of the Leaflet release it uses. |
 | `summary/index.html` | How agencies answered the requests, by agency and by board, for each year, and how many requests the boards made in at least three budget years. Built by `pipeline/build_summary.py`. |
 | `dashboard/index.html`, `fy<YEAR>/index.html` | The dashboard pages, with the latest year at `/dashboard/`. Generated, but committed. |
 | `pipeline/shared.py` | The fiscal years, each year's Register publications, agency names, request ids, the stance rule and the committee fallback. Every builder imports it. |
@@ -99,7 +108,14 @@ not included.
 | `pipeline/build_statement_sheet.py` | One board's two-stage sheet for a PDF year. Joins the PDF parse to the Register on explanation text. |
 | `pipeline/build_register_year.py` | A year's sheet from the Register alone, and the per-board fallback for PDF years. |
 | `pipeline/parse_request_table.py` | The request tables in PDFs without per-request responses: four columns for the FY2026 Bronx boards, five for Brooklyn CB16 in FY2025. |
-| `pipeline/generate_cb2_html.py` | One year's CSV into one page, including the Year menu. |
+| `pipeline/generate_cb2_html.py` | One year's CSV into one page, including the Year menu. `--from-page` rebuilds a page from the requests it already carries. |
+| `pipeline/page/` | What the dashboard pages are made of: `table.js` (the table, filters and search), `letters.js` (follow-up letters), `letter_panel.html` and `dashboard.css`. The generator writes them into each page. |
+| `pipeline/page_data.py` | How a page stores its requests, and the way to read them back into CSVs. |
+| `stories/`, `pipeline/build_stories.py`, `pipeline/stories_page.html` | The stories page, its builder and its template. `fy<YEAR>.json` holds what the overview needs, and `fy<YEAR>-text.json` the full text, which loads after it. |
+| `pipeline/parse_narratives.py`, `pipeline/narratives.json` | The written sections of each FY2026 and later Statement. |
+| `pipeline/build_ngram.py`, `pipeline/stories_search.py`, `stories/search/` | The text behind the stories page's search over time, one file per board. `fetch_statement_text.py` downloads the Statements it reads. |
+| `label_topics/`, `pipeline/topic_labels.csv`, `pipeline/topics.py` | The topic of each request, with the rubric, labeling scripts and validation. See its README. |
+| `tests/` | Checks that every page matches its sources, and browser tests of the pages. |
 | `pipeline/build_cb2_register.py` | Standalone. Builds a CB2-only sheet from the Register alone. |
 | `pipeline/committee_labels.csv` | The committee for each request, keyed by request id. |
 | `pipeline/followup_labels.csv` | The follow-up action for each pair of agency and OMB responses. |
@@ -112,11 +128,22 @@ not included.
 | `label_committees/` | The committee definitions, labeling scripts and validation. See its README. |
 | `plan/index.html` | The next-cycle planner at `/plan/?board=QCB2`: a board's 311 conditions next to its requests, how the City answers each request category, and the district profile. Static; reads `plan/planner.json`. |
 | `pipeline/build_planner_data.py`, `plan/planner.json` | The next-cycle planner's data: 311 need rates per board over three years, the district profile from nyc-cd-atlas, each district's main neighborhoods from the names of DCP's 2020 Community District Tabulation Areas, which Register requests address each need, and how agencies have answered each request category. Standard library only; run it from `pipeline/`. |
-| `update.sh` | Rebuilds every year's page. Merging them into `main` deploys them. |
+| `update.sh` | Rebuilds every page. Merging them into `main` deploys them. |
 
 ## Rebuilding
 
-Requires `python3` with `pandas` and `pdftotext` (poppler).
+Most changes need only the repo. After editing a page's template, script or styles, a letter
+description, a contact or a topic label, run
+
+```sh
+FROM_PAGES=1 ./update.sh    # needs python3 with pandas
+```
+
+It takes each year's requests from the pages themselves, so it downloads nothing and changes
+nothing else. Each page built this way is identical to one built from the original data.
+
+New requests or responses need the full pipeline, which requires `pdftotext` (poppler) and
+`pip install -r pipeline/requirements.txt`.
 
 ```sh
 ./update.sh              # full rebuild; the data directory defaults to ~/Downloads
@@ -137,6 +164,19 @@ python3 ~/cb2-budget-requests-fy2027/pipeline/enrich_years.py .
 python3 ~/cb2-budget-requests-fy2027/pipeline/generate_cb2_html.py --fy 2025 \
     "CB FY2025 Requests (all boards, detailed, 2-stage).csv" ~/cb2-budget-requests-fy2027/fy2025/index.html
 ```
+
+A download that fails, or a board's sheet that crashes, stops the build. A board falls back to
+the Register only when DCP has no PDF for it or the PDF holds another board's requests.
+
+### Tests
+
+```sh
+python3 -m unittest discover tests                                           # needs pandas
+cd tests && npm install && npx playwright install chromium && npm test       # browser tests
+```
+
+The first fails when a committed page is not what its sources build, and names the command
+that fixes it. GitHub runs both on every pull request.
 
 ### Deploying
 
@@ -221,6 +261,8 @@ The panel lists a request's local data with its source. Each item has a checkbox
 
 The Years Requested column counts the budget years from FY2020 through the page's year in which the board made the request, counting reworded versions of it. In FY2027, 2,540 of the 3,809 requests were made in at least three budget years, and 1,173 were made every year since FY2020. The column sorts and filters like the others. From FY2022 on, the summary page counts the requests made in at least three budget years and links to them. FY2020 is the first year on the site, so its page has no such column.
 
+A letter can be edited in the panel. The edits stay while the page is open, and "Undo my edits" brings the draft back. An agency's answer that speaks of "this spring" or "next year" is dated in the letter ("In its 2026 response, the agency said ...").
+
 Mark as sent records the date and the recipients of a letter, and the Follow-up column then shows the date. A board can also add its own contact for an agency, which the panel offers first for that agency's requests. Both are saved only in the viewer's browser. The CSV download adds the tracking code, the agency a response points to, the reason for the step, the years of the request, and the sent date with its recipients.
 
-Recipients come from `pipeline/contacts/`. `pipeline/build_contacts.py` rebuilds the Council Members and their districts from council.nyc.gov and DCP's district maps. Agency and Borough President contacts were gathered from official websites in September 2026, and every row cites its source page. Agency staff change, so check a contact before relying on it.
+Recipients come from `pipeline/contacts/`. `pipeline/build_contacts.py` rebuilds the Council Members and their districts from council.nyc.gov and DCP's district maps. Agency and Borough President contacts were gathered from official websites in September 2026 and checked against them in December 2026, and every row cites its source page. Agency staff change, so check a contact before relying on it.

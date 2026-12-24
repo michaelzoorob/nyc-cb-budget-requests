@@ -19,6 +19,8 @@ import glob
 import os
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 
 import pandas as pd
@@ -60,15 +62,26 @@ def text_path(code):
 
 def download_text(code):
     """Download one board's Statement PDF and convert it to layout text. Returns the
-    text path, or None if the PDF does not exist."""
+    text path, or None if the PDF does not exist. Any other failure stops the build: the
+    board would otherwise fall back to the Register and lose its own titles and the
+    agencies' full responses without a word."""
     pre = code[:2]
     url = f"{BASE}/{pre}%20DNS%20FY%20{FY}/FY{FY}_Statement_{code}.pdf"
     pdf, txt = f"{CACHE}/FY{FY}_{code}.pdf", text_path(code)
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "research"})
-        data = urllib.request.urlopen(req, timeout=90).read()
-    except Exception:
-        return None
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "research"})
+            data = urllib.request.urlopen(req, timeout=90).read()
+            break
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            error = e
+        except Exception as e:             # a dropped connection or a timeout
+            error = e
+        time.sleep(2 ** attempt)
+    else:
+        raise SystemExit(f"could not download {url}: {error}")
     open(pdf, "wb").write(data)
     subprocess.run(["pdftotext", "-layout", pdf, txt], capture_output=True)
     return txt if os.path.exists(txt) else None
@@ -89,6 +102,8 @@ def fetch_parse(boro, cb):
     code = f"{PREFIX[boro]}{cb:02d}"
     out = f"parsed_FY{FY}_{code}.csv"
     txt = download_text(code)
+    if os.path.exists(out):                # never read an earlier run's parse
+        os.remove(out)
     if not txt:
         return (boro, cb, code, "NO_PDF", 0)
     subprocess.run(["python3", os.path.join(HERE, "parse_statement_pdf.py"), txt, out], capture_output=True)
@@ -203,7 +218,11 @@ for boro, cb, code, st, n in ok:
             f"parsed_FY{FY}_{code}.csv", REGISTER, out]
     if code == "QN02" and FY == FORM_YEAR and os.path.exists(FORM):
         args.append(FORM)
+    if os.path.exists(out):                # never read an earlier run's sheet
+        os.remove(out)
     r = subprocess.run(args, capture_output=True, text=True, env=env)
+    if "Traceback" in r.stderr:            # a bug, not a refusal
+        raise SystemExit(f"build_statement_sheet.py failed for {code}:\n{r.stderr[-1500:]}")
     if os.path.exists(out):
         built[code] = pd.read_csv(out, dtype=str).fillna("")
         for line in r.stderr.strip().splitlines():   # label fallbacks, Register-only rows added
