@@ -10,3 +10,5 @@ out_*.csv
 CB FY*Requests*.csv
 *.pdf
 __pycache__/
+tests/node_modules/
+tests/package-lock.json

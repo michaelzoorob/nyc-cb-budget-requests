@@ -4,3 +4,9 @@ pipeline
 .DS_Store
 label_committees
 label_followup
+label_letters
+label_repeats
+label_topics
+tests
+.github
+home/build_map.py
