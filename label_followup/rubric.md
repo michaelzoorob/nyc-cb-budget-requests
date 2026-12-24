@@ -1,6 +1,6 @@
 # Follow-up actions for NYC community board budget requests
 
-Each record holds the city's two responses to a community board budget request. The **agency response** comes first, in January. The **OMB Executive response** comes in April or May with the Executive Budget. Decide the most useful next step for a community board that still wants the request.
+Each record holds the city's two responses to a community board budget request. The **agency response** comes first, in January. The **OMB response** (`omb_response`) comes later: OMB answers with the Executive Budget in April or May and again with the Adopted Budget in June, and the record holds its latest answer that says something. "The Adopted Budget includes a city-wide allocation for this work" or "included in the Adopted Budget as a line item" states that the work is funded. Decide the most useful next step for a community board that still wants the request.
 
 Label the responses, not the request. The same pair of responses can answer many different requests, so do not assume anything about what was requested beyond what the responses say.
 

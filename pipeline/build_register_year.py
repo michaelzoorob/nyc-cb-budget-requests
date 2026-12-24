@@ -10,7 +10,8 @@ no per-request responses (every Bronx board in FY2026).
 
 Every column comes from the Register: Title is its "request" field (DCP's standard
 request category; boards' own titles only appear in the FY2026+ PDFs), Agency
-Response is the January agency round, OMB Executive Response the April/May round.
+Response is the January agency round, OMB Executive Response the April/May round and
+OMB Adopted Response the June round.
 Output has the same columns as the PDF years.
 """
 import os
@@ -23,7 +24,7 @@ import urllib.request
 import pandas as pd
 
 from shared import (AGENCY, AGENCY_ABBR, COLS, PUBLICATIONS, add_followup, REG_BORO_ABBR, REGISTER_AGENCY_NAMES,
-                    format_location, infer_committees, load_labels, request_id, stance)
+                    format_location, infer_committees, load_labels, request_id, rounds, stance)
 
 BOARD_ORDER = ["M", "BX", "BK", "Q", "SI"]   # same board order as the PDF years
 
@@ -31,14 +32,17 @@ BOARD_ORDER = ["M", "BX", "BK", "Q", "SI"]   # same board order as the PDF years
 LOCATION_FIELDS = ["site_street", "street", "cross_street_1", "cross_street_2"]
 
 
-def has_location_fields(path):
-    """Whether a saved Register extract has the site fields (older ones do not)."""
-    return all(c in open(path, encoding="utf-8").readline() for c in LOCATION_FIELDS)
+def complete(fy, path):
+    """Whether a saved Register extract has the site fields and every round (older ones do not)."""
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    return (all(c in text[:text.index("\n")] for c in LOCATION_FIELDS)
+            and all(f'\n"{p}"' in text or f"\n{p}," in text for p in rounds(fy)))
 
 
 def fetch_register(fy, path):
-    """This year's agency round + OMB Executive round, all boards."""
-    where = " OR ".join(f"publication='{p}'" for p in PUBLICATIONS[fy])
+    """This year's agency round and its two OMB rounds, all boards."""
+    where = " OR ".join(f"publication='{p}'" for p in rounds(fy))
     url = "https://data.cityofnewyork.us/resource/vn4m-mk4t.csv?" + urllib.parse.urlencode({
         "$select": "publication,boro,board,priority,tracking_code,request,explanation,"
                    "response,responded_by,responsible_agency,site_street,street,cross_street_1,cross_street_2",
@@ -63,7 +67,7 @@ def board_label(boro, board):
 
 def build(fy, register_csv, boards=None):
     """Rows for fiscal year fy; boards (e.g. {"BXCB1"}) restricts to those boards."""
-    agency_round, omb_round = PUBLICATIONS[fy]
+    agency_round, omb_round, adopted_round = PUBLICATIONS[fy]
     d = pd.read_csv(register_csv, dtype=str).fillna("")
     for c in LOCATION_FIELDS:                # an extract saved before the site fields were fetched
         if c not in d:
@@ -73,7 +77,9 @@ def build(fy, register_csv, boards=None):
         d = d[d["Board"].isin(boards)]
     ag = d[d["publication"] == agency_round].set_index("tracking_code")
     om = d[d["publication"] == omb_round].set_index("tracking_code")
-    # Some requests appear in only one round; keep every tracking code from either.
+    ad = d[d["publication"] == adopted_round].set_index("tracking_code")
+    # Some requests appear in only one of the first two rounds; keep every tracking code from
+    # either. The Adopted round has none of its own.
     base = pd.concat([ag, om[~om.index.isin(ag.index)]])
     labels = load_labels()
     known = set(AGENCY.values())
@@ -96,6 +102,7 @@ def build(fy, register_csv, boards=None):
             "Type": "Expense" if tc.strip().endswith("E") else "Capital",
             "Board": r["Board"], "Agency": agency, "Title": title, "Explanation": expl,
             "Agency Response": a_resp, "OMB Executive Response": o_resp,
+            "OMB Adopted Response": ad.at[tc, "response"] if tc in ad.index else "",
             "Agency Stance (MZ added)": stance(a_resp),
             "Committees": "|".join(labels.get(rid) or infer_committees(title, expl, AGENCY_ABBR.get(agency))),
             "Label ID": rid,
@@ -115,8 +122,8 @@ def build(fy, register_csv, boards=None):
 if __name__ == "__main__":
     fy, dest = sys.argv[1], sys.argv[2]
     reg = f"Register_FY{fy}_allboards.csv"
-    if not os.path.exists(reg):
-        sys.stderr.write(f"Downloading the FY{fy} Register ({' + '.join(PUBLICATIONS[fy])})...\n")
+    if not os.path.exists(reg) or not complete(fy, reg):
+        sys.stderr.write(f"Downloading the FY{fy} Register ({' + '.join(rounds(fy))})...\n")
         fetch_register(fy, reg)
     out, n_nofu = add_followup(build(fy, reg))
     out.to_csv(dest, index=False)

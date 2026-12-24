@@ -2,8 +2,8 @@
 
 A browsable dashboard of community board budget requests and the city's responses to
 them, for **all 59 NYC community boards** and **fiscal years 2020 through 2027**. Each
-request shows what the board asked for, how the responsible agency responded, and
-OMB's Executive Budget response.
+request shows what the board asked for, how the responsible agency responded, and how
+OMB answered in the Executive Budget and in the Adopted Budget.
 
 **Live:** https://nyc-cb-budget-requests.vercel.app
 
@@ -56,10 +56,18 @@ agency whose name contains that text.
 
 ## Where each year's data comes from
 
-| Fiscal years | Board requests and agency responses | OMB Executive response |
+| Fiscal years | Board requests and agency responses | OMB responses |
 | --- | --- | --- |
 | FY2026–FY2027 | Each board's *Statement of Community District Needs* PDF, which carries the agency's full written response | NYC Open Data *Register of Community Board Budget Requests* (`vn4m-mk4t`), matched to each request by its text |
-| FY2020–FY2025 | The Register's January round of agency responses | The Register's April or May round |
+| FY2020–FY2025 | The Register's January round of agency responses | The Register's April or May round (Executive Budget) and June round (Adopted Budget) |
+
+OMB answers each request twice, and its June answer is the City's last word on it. The OMB
+Response column shows the Adopted Budget's answer, with the Executive Budget's beside it where
+the two say different things (279 FY2027 requests). For 2,044 requests, nearly all in FY2026,
+the June answer is a stock "contact the agency" line. The page shows both, and the letters cite
+the Executive Budget's. The Register has no June answer for 82 requests. `omb_shown()` in
+`pipeline/shared.py` decides which answers count as the same. The CSV download has a column for
+each.
 
 Statement PDFs come from DCP's public
 [NYCPlanning/labs-cd-needs-statements](https://github.com/NYCPlanning/labs-cd-needs-statements)
@@ -118,6 +126,7 @@ not included.
 | `tests/` | Checks that every page matches its sources, and browser tests of the pages. |
 | `pipeline/build_cb2_register.py` | Standalone. Builds a CB2-only sheet from the Register alone. |
 | `pipeline/committee_labels.csv` | The committee for each request, keyed by request id. |
+| `pipeline/form_committees.csv` | The committees Queens CB2 gave its own FY2027 requests, which come before the labels. |
 | `pipeline/followup_labels.csv` | The follow-up action for each pair of agency and OMB responses. |
 | `pipeline/locate_requests.py`, `pipeline/request_locations.csv` | The council district of each request whose site is known, from the park or street intersection it names or the Register's site fields. |
 | `pipeline/enrich_years.py` | Links each request to the same board's requests in other years, and adds the site's council district, to every year's CSV. |
@@ -186,25 +195,21 @@ merges. Nobody deploys from their own machine. The page files are rewritten on e
 rebuild, so two pull requests that both rebuild pages will conflict. If yours does,
 rebase onto `main` and rerun the generator instead of merging the HTML by hand.
 
-### One input is not in this repo
+### Queens CB2's committee form
 
-`build_all_boards.py` expects a committee-assignment form export:
-
-    Submitting Budget Requests to Budget Committee (Responses) - Form Responses 1.csv
-
-That is a CB2 internal Google Form containing the names of the board members who
-filed each request, so it is deliberately not published here. It gives Queens CB2's
-FY2027 requests their exact committee assignments, and it covers only FY2027. Without
-it the build still works, and CB2's committees come from `pipeline/committee_labels.csv`
-like every other board's. Those labels match the form's primary committee for 58 of
-CB2's 65 FY2027 requests.
+Queens CB2's committees file their requests with a Google Form, "Submitting Budget Requests to
+Budget Committee". Its responses name the members who filed them, so they are not published
+here. `label_committees/from_form.py` reads an export of the form and writes only each
+request's committee to `pipeline/form_committees.csv`, which the build uses. Run it again when
+the form for a new year is done.
 
 ## Adding a fiscal year
 
-1. Add the year to `YEARS` in `pipeline/shared.py`, with its two Register publications
+1. Add the year to `YEARS` in `pipeline/shared.py`, with its three Register publications
    in `PUBLICATIONS`. Each year has a January round in which `responded_by` holds an
-   agency code, and an April or May round in which it is `OMB`. Grouping the Register
-   by `publication` and `responded_by` shows both.
+   agency code, then an April or May round and a June round in which it is `OMB`.
+   Grouping the Register by `publication` and `responded_by` shows all three. Leave the
+   June one as `""` until it is out, then fill it in and rebuild.
 2. If that year's Statement PDFs carry per-request "Agency Response:" blocks, add the
    year to `PDF_YEARS`.
 3. Build the year's CSV, then label its new requests with `label_committees/prepare_years.py`
@@ -216,7 +221,7 @@ CB2's 65 FY2027 requests.
 
 Every request is assigned to one of Queens CB2's seven committees, defined in
 `label_committees/rubric.md`. CB2's own FY2027 requests take theirs from CB2's
-committee form. Everything else is labeled by a model following the rubric, and
+committee form (`pipeline/form_committees.csv`). Everything else is labeled by a model following the rubric, and
 `label_committees/README.md` describes the method and its validation. A request with
 no label falls back to an agency and keyword rule, and the build log reports how many
 did. A board with a different committee structure would need its own rubric and
@@ -237,7 +242,7 @@ A model read each pair of agency and OMB responses and chose the step, following
 
 A count of each step appears above the table. Clicking a count, clicking the step in a row, or choosing a step in the Follow-up menu shows only those requests. The menu can also show the requests that still need follow-up and have not been marked sent. The Marked sent count, or the menu, shows the requests with a letter marked sent.
 
-The Draft letter button opens a panel of recipients. Depending on the step, it pre-selects the agency's office for the board (or the office of the agency a response points to, when the response says another agency handles the request), the Council Member for the request and the Borough President. For a request whose obstacle is money, it pre-selects the Borough President's budget office. It drafts a separate letter for each recipient or one joint letter. Each letter is written in the board's voice. It opens with who is writing and why ("On behalf of Queens Community Board 2, I am writing to ask for your support in funding one of our FY2027 budget requests"), describes the request and the agency's response in plain words (from `pipeline/letter_descriptions.csv`, see `label_letters/`), and says how many budget years the board has made the request. It leaves out the City's bookkeeping, such as the tracking code, the priority number, the request type and an agency's own file number, which the panel still shows. A request without a plain description is quoted in the board's own words, through the sentence that states the ask, with the site the City's Register records when those words leave it out. OMB's Executive Budget response appears as a short summary, such as what it says about funding or the request's status, and its recommendation to bring a request to elected officials goes in letters to them. It is left out when it only restates the agency or refers the board back to it, and in a letter asking officials for money when the agency has already said it lacks the funds. A letter to elected officials asks them to advocate for funding the request in the next fiscal year's budget, its capital budget for a capital project, and offers the board's help. It asks for their discretionary funds, such as Reso A, only when the panel's "Also ask elected officials for discretionary funds" box is checked, since that ask often doesn't fit. For other requests it asks them to help the board follow up with the agency. A letter to the agency about a request that needs money urges it to make the request a priority for funding, and never asks what the request would cost. An agency with no email or contact form on file still gets a letter, addressed to its community liaison, for the board to send another way. The letter opens in the viewer's email program, or it can be copied into an agency's contact form. The page drafts letters in the browser from fixed templates and sends nothing itself.
+The Draft letter button opens a panel of recipients. Depending on the step, it pre-selects the agency's office for the board (or the office of the agency a response points to, when the response says another agency handles the request), the Council Member for the request and the Borough President. For a request whose obstacle is money, it pre-selects the Borough President's budget office. It drafts a separate letter for each recipient or one joint letter. Each letter is written in the board's voice. It opens with who is writing and why ("On behalf of Queens Community Board 2, I am writing to ask for your support in funding one of our FY2027 budget requests"), describes the request and the agency's response in plain words (from `pipeline/letter_descriptions.csv`, see `label_letters/`), and says how many budget years the board has made the request. It leaves out the City's bookkeeping, such as the tracking code, the priority number, the request type and an agency's own file number, which the panel still shows. A request without a plain description is quoted in the board's own words, through the sentence that states the ask, with the site the City's Register records when those words leave it out. OMB's latest response, normally the Adopted Budget's, appears as a short summary, such as what it says about funding or the request's status, and its recommendation to bring a request to elected officials goes in letters to them. It is left out when it only restates the agency or refers the board back to it, and in a letter asking officials for money when the agency has already said it lacks the funds. A letter to elected officials asks them to advocate for funding the request in the next fiscal year's budget, its capital budget for a capital project, and offers the board's help. It asks for their discretionary funds, such as Reso A, only when the panel's "Also ask elected officials for discretionary funds" box is checked, since that ask often doesn't fit. For other requests it asks them to help the board follow up with the agency. A letter to the agency about a request that needs money urges it to make the request a priority for funding, and never asks what the request would cost. An agency with no email or contact form on file still gets a letter, addressed to its community liaison, for the board to send another way. The letter opens in the viewer's email program, or it can be copied into an agency's contact form. The page drafts letters in the browser from fixed templates and sends nothing itself.
 
 The Draft one letter per official button writes one letter to each official for all the requests shown, with each request's own recipients. Each request in it names the agency it asked, and a fact about the whole district appears once. With the Contact elected officials filter on, for example, each Council Member gets a single letter listing that member's requests.
 

@@ -24,6 +24,8 @@
     var seen={}; seen[FY]=1; (hy||'').split('|').forEach(function(y){ if(/^\d+$/.test(y)&&+y<=+FY) seen[y]=1; });
     var ys=Object.keys(seen).sort(), n=ys.length, run=+FY-(+ys[0])+1===n;
     return {v:n+' year'+(n===1?'':'s'), note:n<2?'':(run?'every year since FY':'since FY')+ys[0], list:ys.map(function(y){return 'FY'+y;}).join(', ')}; }
+  var OMB=LABELS.indexOf('OMB Response'), AD='Adopted Budget', EX='Executive Budget';
+  function two(r){ return r.d.os==='b'||r.d.os==='e'; }
   var rows=[];
   for(var ri=0;ri<N;ri++){
     var row={n:ri,d:{},v:null,raw:null,el:null,cf:null,s:null};
@@ -31,6 +33,9 @@
     row.yrs=yearsOf(row.d.hy); row.facts=(DATA.facts||{})[ri]||null;
     row.raw=CELLS.map(function(c){return c?c(ri):row.yrs.v;});
     row.v=row.raw.map(function(x){return x.trim();});
+    // OMB's two answers (page_data.py's OMB_FIELDS). Where they differ, the cell's text names both.
+    row.omb=OMB<0?'':row.raw[OMB]; if(row.d.oe==='=') row.d.oe=row.omb;
+    if(two(row)) row.v[OMB]=AD+': '+row.omb.trim()+' '+EX+': '+row.d.oe.trim();
     rows.push(row);
   }
   // Text as a search sees it: lowercase, one space between words, straight quotation marks.
@@ -64,6 +69,7 @@
   var STANCE={'Support':'support','Oppose':'oppose','Neutral/Unclear':'neutral'};
   var FU_SLUG={'Contact agency':'a','Contact elected officials':'e','Contact agency and elected officials':'ae',
     'Track with agency':'t','Use 311 or another channel':'c','No follow-up needed':'n'};
+  function ombPart(budget,text){ return '<div class="omb-p"><span class="omb-b">'+budget+'</span>'+esc(text)+'</div>'; }
   function cellHtml(r,ci){
     var l=LABELS[ci], v=esc(r.raw[ci]), th=' data-th="'+esc(l)+'"';
     if(l==='Agency Stance') return '<td'+th+'><button class="pill cf i-'+(STANCE[r.v[ci]]||'neutral')+'">'+v.replace('/','/<wbr>')+'</button></td>';
@@ -75,6 +81,7 @@
     if(l==='Follow-up') return '<td class="fu-td"'+th+'>'+(v?'<div class="fu-cell"><button class="pill fu-pill cf fu-'+(FU_SLUG[r.v[ci]]||'n')+'" title="'+esc(r.d.why||'')+'">'+v+'</button>'+
       (r.d.fa?'<span class="fu-dest">'+esc(r.d.fa)+'</span>':'')+'<button type="button" class="fu-btn">Draft letter</button></div>':'')+'</td>';
     if(l==='Priority') return '<td class="nowrap"'+th+'>'+v+'</td>';
+    if(ci===OMB&&(two(r)||!r.d.os&&v)) return '<td class="wide"'+th+'>'+(two(r)?ombPart(AD,r.omb)+ombPart(EX,r.d.oe):ombPart(EX,r.omb))+'</td>';
     return '<td class="wide'+(l==='Title'?' mtitle':'')+'"'+th+'>'+v+
       (l==='Explanation'&&r.d.loc?'<span class="locline">Location: '+esc(r.d.loc)+'</span>':'')+'</td>';
   }
@@ -417,10 +424,12 @@
     return /[",]/.test(s)?('"'+s.replace(/"/g,'""')+'"'):s;}
   function downloadCSV(){
     var ex=window.cbCsvExtras;
-    var cols=ths.map(function(t){return t.dataset.label;}).concat(['Committees']).concat(ex?ex.cols:[]);
+    // OMB's two answers take a column each, so a spreadsheet can compare them.
+    var cols=[].concat.apply([],LABELS.map(function(l,i){return i===OMB?['OMB Executive Response','OMB Adopted Response']:l;})).concat(['Committees']).concat(ex?ex.cols:[]);
     var lines=[cols.map(csvCell).join(',')];
     order.filter(rowOk).forEach(function(r){                    // current sort order
-      var c=[]; for(var i=0;i<ths.length;i++) c.push(csvCell(cell(r,i)));
+      var c=[]; for(var i=0;i<ths.length;i++){
+        if(i===OMB) c.push(csvCell(r.d.os?r.d.oe:r.omb),csvCell(r.d.os?r.omb:'')); else c.push(csvCell(cell(r,i))); }
       c.push(csvCell((r.d.committees||'').split('|').join('; ')));
       if(ex) ex.values(r).forEach(function(v){ c.push(csvCell(v)); });
       lines.push(c.join(',')); });
@@ -468,6 +477,9 @@
     if(p.has('stance')&&!p.has('c_agencystance'))
       p.set('c_agencystance',p.get('stance')==='Neutral'?'Neutral/Unclear':p.get('stance'));
     if(p.has('sort')&&p.get('sort').indexOf('stance.')===0) p.set('sort','agency'+p.get('sort'));
+    // Before the Adopted Budget's answers were added, the column was OMB Executive Response.
+    if(p.has('c_ombexecutiveresponse')&&!p.has('c_ombresponse')) p.set('c_ombresponse',p.get('c_ombexecutiveresponse'));
+    if(p.has('sort')&&p.get('sort').indexOf('ombexecutiveresponse')===0) p.set('sort',p.get('sort').replace('executive',''));
     if(p.has('board')){
       var bv=p.get('board').toUpperCase(), req=bv.split(',').map(function(s){return s.trim();}).filter(Boolean);
       boardPick=new Set(); absentReq=[];

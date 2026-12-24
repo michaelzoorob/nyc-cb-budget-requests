@@ -11,8 +11,8 @@ Writes to OUT_DIR (default pipeline/contacts/):
   council.nyc.gov/districts/.
 
 Rerun it after council elections or redistricting. Agency and Borough President
-contacts are curated by hand in agency_contacts.csv and borough_presidents.csv, since
-no official source lists them in one place.
+contacts are curated by hand in agency_contacts.csv and borough_presidents.csv. See
+pipeline/contacts/README.md.
 """
 import datetime
 import html

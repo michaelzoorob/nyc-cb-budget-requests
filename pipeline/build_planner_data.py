@@ -171,8 +171,6 @@ INDICATORS = {
 REDIRECT = re.compile(r"transit authority|\bmta\b|responsibility of the (?:adjacent )?property owner|"
                       r"not (?:a|an) (?:capital|expense|budget) (?:budget )?request|state (?:agency|jurisdiction)|"
                       r"should be (?:directed|referred) to|borough commissioner|contact the transit|\b311\b", re.I)
-FUNDED = re.compile(r"already (?:been )?funded|has been completed|will be (?:completed|finished)|"
-                    r"funding is in place|included in the", re.I)
 
 
 def first_sentence(t):
@@ -271,20 +269,16 @@ def main():
     # --- the Register ------------------------------------------------------------
     reg_path = fetch(REGISTER_URL + "?" + urllib.parse.urlencode({"$limit": "1000000"}),
                      "Register_all_publications.csv")
-    agency_round = {pub: fy for fy, (pub, _) in PUBLICATIONS.items()}
-    omb_round = {pub: fy for fy, (_, pub) in PUBLICATIONS.items()}
-    omb = {}
+    agency_round = {pub: fy for fy, (pub, *_) in PUBLICATIONS.items()}
     rows = []
     for r in csv.DictReader(open(reg_path, encoding="utf-8")):
         code = f"{REG_BORO_ABBR.get(r['boro'], '?')}CB{int(r['board'])}" if r["board"].isdigit() else None
         if code not in boards:
             continue
-        if r["publication"] in omb_round:
-            omb[(omb_round[r["publication"]], r["tracking_code"])] = r["response"]
-        elif r["publication"] in agency_round:
+        if r["publication"] in agency_round:
             rows.append((agency_round[r["publication"]], code, r))
 
-    cats = defaultdict(lambda: {"n": 0, "stance": Counter(), "redirect": 0, "funded": 0, "responses": Counter(),
+    cats = defaultdict(lambda: {"n": 0, "stance": Counter(), "redirect": 0, "responses": Counter(),
                                 "agencies": Counter(), "types": Counter(), "fys": Counter(), "examples": []})
     latest = max(PUBLICATIONS)
     board_requests = Counter()
@@ -293,7 +287,6 @@ def main():
         agency = REGISTER_AGENCY_NAMES.get(r["responsible_agency"], r["responsible_agency"])
         st = stance(r["response"])
         first = first_sentence(r["response"])
-        omb_resp = omb.get((fy, r["tracking_code"]), "")
         # Only a final E marks an expense request, as in build_register_year.py. Capital
         # codes end in C, or in CS for continued support (FY2026 on), and 31 FY2023
         # codes have no letter.
@@ -303,7 +296,6 @@ def main():
         c["n"] += 1
         c["stance"][st] += 1
         c["redirect"] += bool(REDIRECT.search(first))
-        c["funded"] += bool(FUNDED.search(first_sentence(omb_resp)))
         c["responses"][first] += 1
         c["agencies"][agency] += 1
         c["fys"][fy] += 1
@@ -346,7 +338,6 @@ def main():
             "support": round(c["stance"]["Support"] / c["n"], 3),
             "oppose": round(c["stance"]["Oppose"] / c["n"], 3),
             "redirect": round(c["redirect"] / c["n"], 3),
-            "funded": round(c["funded"] / c["n"], 3),
             "agency": c["agencies"].most_common(1)[0][0],
             "topResponses": c["responses"].most_common(3),
             "byYear": dict(sorted(c["fys"].items())),

@@ -9,7 +9,7 @@ files. Three kinds of record, each keyed by shared.text_key() of the text descri
   response  every distinct agency response, from every year
   request   every distinct FY2026 and later request (title and explanation); earlier
             years' titles are DCP categories, and the letters reword those requests by rule
-  omb       OMB Executive Budget text that the letters would otherwise quote (text that
+  omb       OMB text, from its latest answer, that the letters would otherwise quote (text that
             is not one of OMB's stock phrases and does not restate the agency)
 
 A record already in pipeline/letter_descriptions.csv or label_letters/hand.json is
@@ -28,7 +28,7 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "pipeline"))
-from shared import LETTER_CSV, PDF_YEARS, YEARS, request_text, text_key  # noqa: E402
+from shared import LETTER_CSV, PDF_YEARS, YEARS, omb_latest, request_text, text_key  # noqa: E402
 
 HAND = os.path.join(HERE, "hand.json")
 ws = lambda s: " ".join(str(s).split())
@@ -79,7 +79,8 @@ def collect(data, skip):
             continue
         d = pd.read_csv(path, dtype=str).fillna("")
         for _, row in d.iterrows():
-            a, o, ag = ws(row["Agency Response"]), ws(row["OMB Executive Response"]), row["Agency"]
+            a, ag = ws(row["Agency Response"]), row["Agency"]
+            o = ws(omb_latest(row["OMB Executive Response"], row["OMB Adopted Response"]))
             if a:
                 add("response", text_key(a), {"text": a}, ag)
             if omb_quoted(a, o):
