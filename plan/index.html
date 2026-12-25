@@ -32,6 +32,12 @@ select{padding:7px 9px;border:1px solid var(--bd);border-radius:8px;font-size:13
 .card .k{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
 .card .v{font-size:16px;font-weight:600}
 .card .s{font-size:11px;color:var(--mut)}
+.card.gaps{max-width:420px}
+.card .v .s{font-weight:400}
+.card .names{font-size:13px;color:var(--mut);margin-top:1px}
+.card .go{font:inherit;color:var(--acc);background:none;border:0;padding:2px 0;text-align:left;cursor:pointer}
+.card .go:hover{text-decoration:underline}
+.card .go:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 main{padding:0 24px 48px;max-width:1280px}
 section{background:#fff;border:1px solid var(--bd);border-radius:10px;padding:16px 18px;margin-top:16px}
 .lead{color:#334155;margin:0 0 12px;max-width:900px}
@@ -41,7 +47,7 @@ th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.03e
   padding:6px 8px;border-bottom:1px solid var(--bd);vertical-align:bottom}
 td{padding:8px;border-bottom:1px solid #eef2f7;vertical-align:top}
 td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-tr.need{cursor:pointer}
+tr.need{cursor:pointer;scroll-margin-top:12px}
 tr.need:hover td{background:#f8fafc}
 .need-b::before{content:"▸ ";color:var(--mut)}
 tr.need.open .need-b::before{content:"▾ "}
@@ -236,9 +242,9 @@ function renderOverview(){
       .sort(function(a, b){ return D.boards[a].borocd - D.boards[b].borocd; });
     html += '<div class="ov-b"><h3>' + boro + "</h3>";
     codes.forEach(function(c){
-      var gaps = Object.values(D.boards[c].needs).filter(function(n){ return classify(n).k === "gap"; }).length;
+      var gaps = D.needs.filter(function(n){ return classify(D.boards[c].needs[n.id]).k === "gap"; }).map(function(n){ return n.label; });
       html += '<a href="?board=' + c + '"><span>CB ' + c.replace(/^\D+/, "") + ' <span class="small">' + esc(D.boards[c].areaName) + "</span></span>" +
-        (gaps ? '<span class="tag t-gap">' + gaps + "</span>" : '<span class="small">–</span>') + "</a>";
+        (gaps.length ? '<span class="tag t-gap" data-tip="' + esc(gaps.join(" · ")) + '">' + gaps.length + "</span>" : '<span class="small">–</span>') + "</a>";
     });
     html += "</div>";
   });
@@ -255,15 +261,20 @@ function renderBoard(code){
   $("back").href = FROM || "/dashboard/?board=" + code;
   var card = function(k, v, s){ return '<div class="card"><div class="k">' + k + '</div><div class="v">' + v + "</div>" + (s ? '<div class="s">' + s + "</div>" : "") + "</div>"; };
   var needs = D.needs.map(function(n){ return {def: n, d: b.needs[n.id], c: classify(b.needs[n.id])}; });
+  needs.sort(function(a, b){ return a.c.o - b.c.o || Math.min(a.d.rank, a.d.countRank) - Math.min(b.d.rank, b.d.countRank); });
   var count = function(k){ return needs.filter(function(n){ return n.c.k === k; }).length; };
+  // The needs of one kind by name. Each opens its row in the table below.
+  var go = function(k){ return needs.map(function(n, i){ return n.c.k !== k ? "" : '<button type="button" class="go" data-row="' + i + '" data-tip="' +
+    esc("#" + n.d.rank + " of 59 per resident, #" + n.d.countRank + " by count. Click for details.") + '">' + esc(n.def.label) + "</button>"; }).filter(Boolean).join(" · "); };
   $("cards").innerHTML =
     card("Residents", fmt(P.pop_acs.value), "ACS 2020–2024") +
     card("Median household income", "$" + fmt(P.mdn_hh_inc_interp.value), "rank #" + P.mdn_hh_inc_interp.rank + " of 59") +
     card("FY" + D.latestFy + " requests", fmt(b.requestCount), "in the Register") +
-    card("Possible gaps", count("gap"), (count("mention") ? count("mention") + " more only mentioned · " : "") + D.needs.length + " needs tracked") +
+    '<div class="card gaps"><div class="k">Possible gaps</div><div class="v">' + count("gap") + ' <span class="s">of ' + D.needs.length + " needs tracked</span></div>" +
+      (count("gap") ? '<div class="names">' + go("gap") + "</div>" : "") +
+      (count("mention") ? '<div class="names">Only mentioned: ' + go("mention") + "</div>" : "") + "</div>" +
     card("Board’s top issues", esc(b.statementIssues.map(function(x){ return x.replace(/\s*\([^)]*\)/g, ""); }).join(" · ") || "–"), "from its latest Statement of Needs");
 
-  needs.sort(function(a, b){ return a.c.o - b.c.o || Math.min(a.d.rank, a.d.countRank) - Math.min(b.d.rank, b.d.countRank); });
   var nod = NO_REGISTER[code];
   var html = '<section><h2>District conditions compared with your requests</h2><p class="lead">311 service requests in the last three 12-month windows, ' +
     "ranked among all 59 districts. Rank 1 means the most complaints. Click a row for the requests that match it and how the City has answered similar requests.</p>" +
@@ -327,15 +338,27 @@ function renderBoard(code){
   $("main").innerHTML = html;
   [].forEach.call(document.querySelectorAll("tr.need"), function(tr){
     // The row's button takes the keyboard; its click reaches the row.
-    tr.addEventListener("click", function(){ var d = $("d" + tr.dataset.i); d.hidden = !d.hidden; tr.classList.toggle("open", !d.hidden); tr.querySelector(".need-b").setAttribute("aria-expanded", !d.hidden); });
+    tr.addEventListener("click", function(){ openRow(tr, $("d" + tr.dataset.i).hidden); });
   });
+  [].forEach.call(document.querySelectorAll(".card .go"), function(b){
+    b.addEventListener("click", function(){
+      var tr = document.querySelector('tr.need[data-i="' + b.dataset.row + '"]');
+      openRow(tr, true); $("tip").hidden = true;
+      tr.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+      tr.querySelector(".need-b").focus({preventScroll: true});
+    });
+  });
+}
+
+function openRow(tr, open){
+  $("d" + tr.dataset.i).hidden = !open; tr.classList.toggle("open", open); tr.querySelector(".need-b").setAttribute("aria-expanded", open);
 }
 
 function detail(n, code){
   var b = D.boards[code], r = n.d.requests;
   var reqs = r.length ? r.map(function(x){
     return '<div class="req"><div class="meta">' + stancePill(x.stance) + " " + esc(x.type) + (x.priority && /^\d+$/.test(x.priority) ? " · priority " + x.priority : "") +
-      " · " + esc(x.agency) + (x.matchedBy === "keyword" ? ' · <span data-tip="The explanation mentions this need; the category is something else.">mentions it</span>' : "") +
+      " · " + esc(x.agency) + (x.matchedBy === "keyword" ? ' · <span data-tip="The request mentions this need, but its category is something else.">mentions it</span>' : "") +
       '</div><div class="nm">' + esc(x.category) + '</div><div>' + esc(x.explanation) + (x.explanation.length >= 300 ? "…" : "") + "</div>" +
       '<div class="small" style="margin-top:4px">Agency: “' + esc(x.response) + '” · <a href="' + dashLink(code, x) + '">Open in dashboard</a></div></div>';
   }).join("") : '<p>No FY' + D.latestFy + " request addresses this." +
@@ -350,7 +373,7 @@ function footer(){
   $("footer").innerHTML = '<h2 style="font-size:13px;color:var(--ink)">How to read this</h2><ul class="notes">' +
     "<li><b>311 measures reporting, not conditions.</b> Some neighborhoods call 311 more than others. A high rank is a reason to look, not proof of need. Latest window: " + w[w.length - 1][0] + " to " + w[w.length - 1][1] + ".</li>" +
     "<li><b>Two ranks.</b> Per-resident rates overstate districts with many workers and visitors and few residents, such as Midtown. That’s why the page also ranks raw counts. A need is flagged only when both ranks are in the top " + TOP + ".</li>" +
-    "<li><b>Matching is approximate.</b> A request addresses a need when its DCP category is one of the need’s categories (“requested”), or when its explanation mentions the need (“mentioned”). Keyword matches can be incidental.</li>" +
+    "<li><b>Matching is approximate.</b> A request addresses a need when its DCP category is one of the need’s categories (“requested”), or when its title or explanation mentions the need (“mentioned”). Keyword matches can be incidental.</li>" +
     "<li><b>Supported is not funded.</b> Support is read from the first sentence of the agency’s response. The Register has no funded amount.</li>" +
     "<li><b>Profiles approximate district boundaries.</b> ACS figures are aggregated from census tracts. Community districts are not Census geographies.</li>" +
     '</ul><p>Sources: <a href="' + D.sources["311"].url + '">' + esc(D.sources["311"].name) + '</a> · <a href="' + D.sources.register.url + '">' + esc(D.sources.register.name) +

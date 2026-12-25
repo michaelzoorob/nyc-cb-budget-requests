@@ -530,6 +530,24 @@ test('planner: a need opens by keyboard, and the overview has its own heading', 
   await p.selectOption('#board', ''); assert.match(await p.text('#subtitle'), /^What a community board’s/);
 });
 
+test('planner: the possible gaps are named, and each name opens its row', async t => {
+  const p = await open(t, '/plan/?board=BKCB2'); await p.waitForSelector('.card.gaps .go');
+  const names = await p.$$eval('.card.gaps .names:first-of-type .go, .card.gaps .v + .names .go', x => x.map(e => e.textContent));
+  assert.deepEqual(names, await p.$$eval('tr.need', trs => trs.filter(r => r.querySelector('.t-gap')).map(r => r.querySelector('.need-b').textContent)));
+  assert.equal(+(await p.text('.card.gaps .v')).split(' ')[0], names.length); assert.ok(names.length > 1);
+  await p.hover('.card.gaps .go'); assert.match(await p.text('#tip'), /^#\d+ of 59 per resident, #\d+ by count/);
+  const last = p.locator('.card.gaps .go').nth(names.length - 1); await last.focus(); await p.keyboard.press('Enter');
+  assert.deepEqual(await p.$$eval('tr.need.open .need-b', x => x.map(e => [e.textContent, e.getAttribute('aria-expanded'), e === document.activeElement])), [[names.at(-1), 'true', true]]);
+  await last.click(); assert.equal(await p.locator('tr.need.open').count(), 1);          // a second click keeps it open
+  await p.goto(base + '/plan/'); await p.waitForSelector('.ov-b .t-gap'); const n = p.locator('.ov-b .t-gap').first(); await n.hover();
+  assert.equal((await p.text('#tip')).split(' · ').length, +(await n.innerText()));
+});
+
+test('planner: a board without gaps says so', async t => {
+  const p = await open(t, '/plan/'); await p.waitForSelector('.ov-b'); const u = await p.$$eval('.ov-b a', a => a.find(x => !x.querySelector('.t-gap')).getAttribute('href'));
+  await p.goto(base + '/plan/' + u); assert.match(await p.text('.card.gaps .v'), /^0 of \d+ needs tracked$/);
+});
+
 test('home: a menu reaches every board without the map', async t => {
   const p = await open(t, '/'); assert.equal(await p.locator('#pick option').count(), 60);
   await p.selectOption('#pick', 'QCB2'); await p.waitForURL('**/dashboard/?board=QCB2');

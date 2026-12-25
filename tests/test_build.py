@@ -188,6 +188,18 @@ class Data(unittest.TestCase):
         for code, b in boards.items():
             self.assertEqual(b["statementIssues"], statement_issues(narratives, code), code)
 
+    def test_planner_needs_without_requests(self):
+        """A need shown as a possible gap is not the subject of a request's title."""
+        with open(os.path.join(ROOT, "plan", "planner.json"), encoding="utf-8") as f:
+            plan = json.load(f)
+        titles = {}
+        for board, title in zip(*(rows_from_page(page_path(LATEST))[c] for c in ("Board", "Title"))):
+            titles.setdefault(board, []).append(title)
+        for n in plan["needs"]:
+            for code, b in plan["boards"].items():
+                if not b["needs"][n["id"]]["requests"]:
+                    self.assertEqual([t for t in titles.get(code, []) if re.search(n["pattern"], t, re.I)], [], f"{code} {n['id']}")
+
 
 if __name__ == "__main__":
     unittest.main()
