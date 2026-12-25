@@ -17,7 +17,8 @@ boards and years ("what works").
 Downloads are cached in the data directory (default ~/Downloads, like update.sh);
 --refresh downloads them again. The 311 windows end at the start of the month of
 --as-of (default today), so a rebuild can keep the windows of an earlier one.
-Standard library only.
+The titles boards gave their FY2026 and later requests are read from the built dashboard
+pages, since the Register has only DCP's categories.
 """
 import csv
 import datetime as dt
@@ -30,7 +31,8 @@ import urllib.request
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
-from shared import BORO_ABBR, CDTA_URL, PUBLICATIONS, REG_BORO_ABBR, REGISTER_AGENCY_NAMES, area_names, stance, statement_issues
+from page_data import page_path, rows_from_page
+from shared import BORO_ABBR, CDTA_URL, PDF_YEARS, PUBLICATIONS, REG_BORO_ABBR, REGISTER_AGENCY_NAMES, area_names, stance, statement_issues
 
 PROJ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 arg = lambda flag, default: sys.argv[sys.argv.index(flag) + 1] if flag in sys.argv else default
@@ -46,7 +48,7 @@ BORO_311 = {"MANHATTAN": "1", "BRONX": "2", "BROOKLYN": "3", "QUEENS": "4", "STA
 
 # Each need pairs the 311 complaint types that measure it with the requests that
 # address it. A request addresses a need when its DCP category is listed or its
-# explanation matches the pattern. 311 renamed some types in 2025 ("Sewer" became
+# title or explanation matches the pattern. 311 renamed some types in 2025 ("Sewer" became
 # "Sewer Maintenance", "Water System" became "Water Maintenance"), so both are listed.
 # DCP renamed some categories after FY2025, so old names are listed too.
 # This mapping is a judgment call: review it with a board member.
@@ -281,6 +283,10 @@ def main():
     cats = defaultdict(lambda: {"n": 0, "stance": Counter(), "redirect": 0, "responses": Counter(),
                                 "agencies": Counter(), "types": Counter(), "fys": Counter(), "examples": []})
     latest = max(PUBLICATIONS)
+    titles = {}
+    for fy in PDF_YEARS:
+        d = rows_from_page(page_path(fy))
+        titles.update(zip(((fy, t) for t in d["Tracking Code"]), d["Title"]))
     board_requests = Counter()
     board_categories = defaultdict(Counter)
     for fy, code, r in rows:
@@ -307,7 +313,7 @@ def main():
         if fy == latest:
             board_requests[code] += 1
             board_categories[code][r["request"]] += 1
-        text = f"{r['request']} {r['explanation']}"
+        text = " ".join(filter(None, (r["request"], titles.get((fy, r["tracking_code"])), r["explanation"])))
         for n in NEEDS:
             if r["request"] in n["categories"] or n["regex"].search(text):
                 need = boards[code]["needs"][n["id"]]
