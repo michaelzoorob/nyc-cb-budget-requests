@@ -823,6 +823,7 @@
     if(cur.action==='No follow-up needed') meta+='<div class="fu-small">No follow-up is needed. Select a recipient to draft a letter anyway.</div>';
     var st=sent[cur.key]; if(st) meta+='<div class="fu-small fu-sentnote">Marked sent '+esc(sentText(st,niceDate))+'.</div>';
     document.getElementById('fuMeta').innerHTML=meta;
+    document.getElementById('fuReport').setAttribute('data-about',cur.full+', FY'+FY+', '+(cur.title||'untitled')+(cur.tc?' ('+cur.tc+')':''));
     document.getElementById('fuAsOf').textContent=C.asOf?'council contacts as of '+C.asOf:'as published';
     document.getElementById('fuFactSec').hidden=!cur.facts.length;
     document.getElementById('fuFacts').innerHTML=cur.facts.map(function(f,i){
@@ -845,6 +846,7 @@
     document.getElementById('fuRecipSec').hidden=true; document.getElementById('fuModeSec').hidden=true;
     document.getElementById('fuFactSec').hidden=true;
     var boards={}; digest.forEach(function(g){ boards[g.board]=1; });
+    document.getElementById('fuReport').removeAttribute('data-about');
     document.getElementById('fuTitle').textContent='Letters for the '+rows.length+' requests shown';
     document.getElementById('fuMeta').innerHTML='<div class="fu-small">One letter per official, listing every request shown that the official can help with. '+
       'Recipients follow each request’s follow-up, as in its own Draft letter panel. Requests marked “No follow-up needed” and those that only need 311 or a link are left out.'+

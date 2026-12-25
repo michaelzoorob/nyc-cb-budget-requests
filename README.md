@@ -108,6 +108,8 @@ not included.
 | Path | What it is |
 | --- | --- |
 | `index.html` | The home page, a map of the community districts built by `home/build_map.py`, with a menu of the boards. Hovering a district names its main neighborhoods, from DCP's 2020 Community District Tabulation Areas. `home/leaflet/` is a copy of the Leaflet release it uses. |
+| `preview.png`, `home/build_preview.js` | The picture shown with a shared link, and the script that draws it from the home page's map. `page_meta` in `pipeline/shared.py` writes each page's link title and description; the planner's are in the page itself. |
+| `pipeline/page/report.js` | The "Report a mistake" links. They open an email to the maintainer with the page's address, and the request when opened from its letter panel. The planner carries its own copy. |
 | `summary/index.html` | How agencies answered the requests, by agency and by board, for each year, and how many requests the boards made in at least three budget years. Built by `pipeline/build_summary.py`. |
 | `dashboard/index.html`, `fy<YEAR>/index.html` | The dashboard pages, with the latest year at `/dashboard/`. Generated, but committed. |
 | `pipeline/shared.py` | The fiscal years, each year's Register publications, agency names, request ids, the stance rule and the committee fallback. Every builder imports it. |
@@ -121,7 +123,7 @@ not included.
 | `pipeline/page_data.py` | How a page stores its requests, and the way to read them back into CSVs. |
 | `stories/`, `pipeline/build_stories.py`, `pipeline/stories_page.html` | The stories page, its builder and its template. `fy<YEAR>.json` holds what the overview needs, and `fy<YEAR>-text.json` the full text, which loads after it. |
 | `pipeline/parse_narratives.py`, `pipeline/narratives.json` | The written sections of each FY2026 and later Statement. |
-| `pipeline/build_ngram.py`, `pipeline/stories_search.py`, `stories/search/` | The text behind the stories page's search over time, one file per board. `fetch_statement_text.py` downloads the Statements it reads. |
+| `pipeline/build_ngram.py`, `pipeline/stories_search.py`, `stories/search-*.json` | The text behind the stories page's search over time, one file per board. `fetch_statement_text.py` downloads the Statements it reads. |
 | `label_topics/`, `pipeline/topic_labels.csv`, `pipeline/topics.py` | The topic of each request, with the rubric, labeling scripts and validation. See its README. |
 | `tests/` | Checks that every page matches its sources, and browser tests of the pages. |
 | `pipeline/build_cb2_register.py` | Standalone. Builds a CB2-only sheet from the Register alone. |
@@ -194,6 +196,11 @@ preview of each pull request and deploys `main` to the live site when a pull req
 merges. Nobody deploys from their own machine. The page files are rewritten on every
 rebuild, so two pull requests that both rebuild pages will conflict. If yours does,
 rebase onto `main` and rerun the generator instead of merging the HTML by hand.
+
+statecapacityecosystem.com hosts a copy of this site, which a daily job there takes from
+`main` and moves under another folder. It copies the pages and the files directly in
+`stories/` and `plan/`, not subfolders, and rewrites links that start with a page's path,
+such as `/dashboard/`. So a page should load only files that sit beside it.
 
 ### Queens CB2's committee form
 

@@ -37,6 +37,32 @@ PUBLICATIONS = {  # fiscal year: (agency round, OMB Executive round, OMB Adopted
 }
 
 
+SITE_URL = "https://nyc-cb-budget-requests.vercel.app"
+
+
+def page_meta(title, desc):
+    """The tags that give a shared link a title, description and picture. They carry no
+    og:url or canonical address, because statecapacityecosystem.com serves a copy of these
+    pages and a link to the copy should open the copy. The picture is home/build_preview.js's."""
+    t, d = html.escape(title), html.escape(desc)
+    return (f'<meta name="description" content="{d}">\n'
+            '<meta property="og:type" content="website">\n'
+            '<meta property="og:site_name" content="NYC Community Board Budget Requests">\n'
+            f'<meta property="og:title" content="{t}">\n'
+            f'<meta property="og:description" content="{d}">\n'
+            f'<meta property="og:image" content="{SITE_URL}/preview.png">\n'
+            '<meta property="og:image:width" content="1200">\n'
+            '<meta property="og:image:height" content="630">\n'
+            '<meta property="og:image:alt" content="A map of New York City\'s 59 community districts">\n'
+            '<meta name="twitter:card" content="summary_large_image">')
+
+
+def report_script():
+    """The script behind each page's "Report a mistake" links."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "page", "report.js"), encoding="utf-8") as f:
+        return "<script>\n" + f.read() + "</script>"
+
+
 def rounds(fy):
     """The Register publications that are out for a year."""
     return [p for p in PUBLICATIONS[fy] if p]

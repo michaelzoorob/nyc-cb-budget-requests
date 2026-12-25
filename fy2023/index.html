@@ -2,6 +2,16 @@
 <html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FY2023 NYC Community Board Budget Requests &amp; Agency Responses</title>
+<meta name="description" content="Search the 3,814 budget requests that NYC community boards made for FY2023, read how the City answered each one, and draft a follow-up letter.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NYC Community Board Budget Requests">
+<meta property="og:title" content="FY2023 NYC Community Board Budget Requests &amp; Agency Responses">
+<meta property="og:description" content="Search the 3,814 budget requests that NYC community boards made for FY2023, read how the City answered each one, and draft a follow-up letter.">
+<meta property="og:image" content="https://nyc-cb-budget-requests.vercel.app/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A map of New York City's 59 community districts">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bd:#e2e8f0;--mut:#64748b;--ink:#0f172a;}
 *{box-sizing:border-box}
@@ -220,7 +230,7 @@ body.fu-lock{overflow:hidden}
 
 <script>(function(){var p=new URLSearchParams(location.search),y=p.get('year');if(!y)return;var U={"2027": "/dashboard/", "2026": "/fy2026/", "2025": "/fy2025/", "2024": "/fy2024/", "2023": "/fy2023/", "2022": "/fy2022/", "2021": "/fy2021/", "2020": "/fy2020/"};p.delete('year');var qs=p.toString();if(y!=='2023'&&Object.prototype.hasOwnProperty.call(U,y))location.replace(U[y]+(qs?'?'+qs:'')+location.hash);else history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash);})();</script>
 <header>
-<a class="backlink" href="/">&larr; Back to map</a> <span class="linksep">&middot;</span> <a class="backlink" id="planLink" href="/plan/">Next-cycle planner &rarr;</a> <span class="linksep">&middot;</span> <a class="backlink" id="sumLink" href="/summary/">Summary by agency and board</a> <span class="linksep">&middot;</span> <a class="backlink" id="storiesLink" href="/stories/">What boards say and ask for</a>
+<a class="backlink" href="/">&larr; Back to map</a> <span class="linksep">&middot;</span> <a class="backlink" id="planLink" href="/plan/">Next-cycle planner &rarr;</a> <span class="linksep">&middot;</span> <a class="backlink" id="sumLink" href="/summary/">Summary by agency and board</a> <span class="linksep">&middot;</span> <a class="backlink" id="storiesLink" href="/stories/">What boards say and ask for</a> <span class="linksep">&middot;</span> <a class="backlink report" href="#">Report a mistake</a>
 <h1><span id="h1board">NYC Community Boards</span>: FY2023 Budget Requests &amp; Agency Responses</h1>
 <p class="sub">The <b>Agency Response</b> and the <b>OMB Response</b> both come from NYC Open Data's <a href="https://data.cityofnewyork.us/City-Government/Register-of-Community-Board-Budget-Requests/vn4m-mk4t" target="_blank" rel="noopener">Register of Community Board Budget Requests</a>. OMB's answer is the one it gave with the Adopted Budget in June 2022. Where it had answered differently with the Executive Budget, both are shown. Titles are DCP's standard request categories, since boards' own titles begin in FY2026. Agencies then mostly answered with standard phrases that take no position, so most stances read Neutral/Unclear. For reference, see the <a id="stmtLink" href="https://github.com/NYCPlanning/labs-cd-needs-statements" target="_blank" rel="noopener">FY2023 Statement PDFs</a>.</p>
 <div class="cards" role="group" aria-label="Filter by type or agency stance">
@@ -786,7 +796,8 @@ body.fu-lock{overflow:hidden}
 <div id="fuLetters"></div>
 <p class="fu-note">Each draft describes the request and the city's responses. Review and edit it before sending.
 Your name, your saved contacts and the letters you mark as sent stay in this browser.
-Contacts come from official city websites (<span id="fuAsOf"></span>); check them before relying on them.</p>
+Contacts come from official city websites (<span id="fuAsOf"></span>); check them before relying on them.
+If something here is wrong, <a id="fuReport" class="report" href="#">report a mistake</a>.</p>
 </div></div>
 <script>
 (function(){
@@ -1614,6 +1625,7 @@ Contacts come from official city websites (<span id="fuAsOf"></span>); check the
     if(cur.action==='No follow-up needed') meta+='<div class="fu-small">No follow-up is needed. Select a recipient to draft a letter anyway.</div>';
     var st=sent[cur.key]; if(st) meta+='<div class="fu-small fu-sentnote">Marked sent '+esc(sentText(st,niceDate))+'.</div>';
     document.getElementById('fuMeta').innerHTML=meta;
+    document.getElementById('fuReport').setAttribute('data-about',cur.full+', FY'+FY+', '+(cur.title||'untitled')+(cur.tc?' ('+cur.tc+')':''));
     document.getElementById('fuAsOf').textContent=C.asOf?'council contacts as of '+C.asOf:'as published';
     document.getElementById('fuFactSec').hidden=!cur.facts.length;
     document.getElementById('fuFacts').innerHTML=cur.facts.map(function(f,i){
@@ -1636,6 +1648,7 @@ Contacts come from official city websites (<span id="fuAsOf"></span>); check the
     document.getElementById('fuRecipSec').hidden=true; document.getElementById('fuModeSec').hidden=true;
     document.getElementById('fuFactSec').hidden=true;
     var boards={}; digest.forEach(function(g){ boards[g.board]=1; });
+    document.getElementById('fuReport').removeAttribute('data-about');
     document.getElementById('fuTitle').textContent='Letters for the '+rows.length+' requests shown';
     document.getElementById('fuMeta').innerHTML='<div class="fu-small">One letter per official, listing every request shown that the official can help with. '+
       'Recipients follow each request’s follow-up, as in its own Draft letter panel. Requests marked “No follow-up needed” and those that only need 311 or a link are left out.'+
@@ -1740,6 +1753,23 @@ Contacts come from official city websites (<span id="fuAsOf"></span>); check the
   var fu0=new URLSearchParams(window.cbInitialSearch||'').get('fu');
   if(fu0==='unsent'||fu0==='sent'){ window.cbRowFilter=fu0==='sent'?isSent:unsent; T.apply(); }
   else { renderCards(); syncSel(); }
+})();
+</script>
+<script>
+/* "Report a mistake" links (a.report) open an email to the site's maintainer. It names the page, with its
+   filters, and the request when the link is in a request's letter panel (data-about). */
+(function(){
+  var to=["mzoorob","gmail.com"].join("@");
+  function set(a){
+    var about=a.getAttribute("data-about");
+    a.href="mailto:"+to+"?subject="+encodeURIComponent("Mistake on the community board budget requests site")+
+      "&body="+encodeURIComponent("What is wrong:\n\n\n\n"+(about?"Request: "+about+"\n":"")+"Page: "+location.href);
+    a.title="Email "+to;
+  }
+  // The address changes as filters do, so each link is written again when it is used.
+  ["mouseover","focusin","click"].forEach(function(ev){ document.addEventListener(ev,function(e){
+    var a=e.target.closest&&e.target.closest("a.report"); if(a) set(a); },true); });
+  [].forEach.call(document.querySelectorAll("a.report"),set);
 })();
 </script>
 </body></html>

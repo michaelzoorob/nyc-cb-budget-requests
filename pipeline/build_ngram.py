@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build stories/search/, the text behind the stories page's phrase trends: what each
+"""Build stories/search-*.json, the text behind the stories page's phrase trends: what each
 board wrote in its Statement of Community District Needs, FY2008 on, and the
 explanations of its budget requests, FY2020 on.
 
@@ -37,7 +37,7 @@ from shared import YEARS  # noqa: E402
 from stories_search import write_search  # noqa: E402
 
 DATA = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/Downloads")
-OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "..", "stories", "search")
+OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "..", "stories")
 NARR = json.load(open(os.path.join(HERE, "narratives.json")))
 PARSED = sorted({int(k[:4]) for k in NARR})                       # years read from narratives.json
 S_YEARS = list(range(2008, max(PARSED) + 1))
