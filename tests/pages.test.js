@@ -441,9 +441,9 @@ test('stories: every area’s points read cleanly and count enough requests', as
 });
 
 test('stories searches one board from that board’s file alone', async t => {
-  const p = await open(t), got = []; p.on('request', r => { if (/\/search\//.test(r.url())) got.push(path.basename(r.url())); });
+  const p = await open(t), got = []; p.on('request', r => { if (/\/search-/.test(r.url())) got.push(path.basename(r.url())); });
   await p.goto(base + '/stories/?area=QCB2&q=basement'); await p.waitForSelector('#ngChart svg');
-  assert.deepEqual(got.sort(), ['QCB2.json', 'index.json']);
+  assert.deepEqual(got.sort(), ['search-QCB2.json', 'search-index.json']);
 });
 
 test('stories: the year picked last wins, however slowly the first one loads', async t => {
@@ -465,10 +465,10 @@ test('stories shows no year’s words under another year when one cannot load', 
 });
 
 test('stories: search says so when one file cannot load, and recovers', async t => {
-  const p = await open(t); await p.route('**/search/QCB2.json', r => r.abort()); await p.goto(base + '/stories/?tab=search&q=basement');
+  const p = await open(t); await p.route('**/search-QCB2.json', r => r.abort()); await p.goto(base + '/stories/?tab=search&q=basement');
   await p.waitForSelector('#ngRetry'); await p.waitForTimeout(500); assert.ok(await p.isVisible('#ngRetry'));
   await p.selectOption('#scope', 'bd:QCB3'); await p.waitForSelector('#ngChart svg'); await p.selectOption('#scope', 'bd:QCB2'); await p.waitForSelector('#ngRetry');
-  await p.unroute('**/search/QCB2.json'); await p.click('#ngRetry'); await p.waitForSelector('#ngChart svg');
+  await p.unroute('**/search-QCB2.json'); await p.click('#ngRetry'); await p.waitForSelector('#ngChart svg');
 });
 
 test('stories: search counts what boards wrote, not what agencies answered', async t => {
@@ -537,6 +537,44 @@ test('home: a menu reaches every board without the map', async t => {
 
 test('home: links from when the dashboard lived there still work', async t => {
   const p = await open(t, '/?board=QCB2&year=2024'); await p.waitForURL('**/fy2024/?board=QCB2');
+});
+
+// ---- every page ------------------------------------------------------------------------------
+const PAGES = ['', ...YEARS.map(y => y + '/'), 'stories/', 'summary/', 'plan/'];
+test('every page has a link title, description and picture', () => {
+  const png = fs.readFileSync(path.join(ROOT, 'preview.png'));
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+  const seen = new Set();
+  for (const u of PAGES) {
+    const head = fs.readFileSync(path.join(ROOT, u, 'index.html'), 'utf8').split('</head>')[0], tag = k => (head.match(new RegExp(`<meta (?:name|property)="${k}" content="([^"]+)">`)) || [])[1];
+    assert.equal(tag('og:title'), head.match(/<title>(.*?)<\/title>/)[1], u); assert.equal(tag('og:description'), tag('description'), u);
+    assert.ok(tag('description').length > 80 && tag('description').length < 200, u); assert.equal(tag('og:image'), 'https://nyc-cb-budget-requests.vercel.app/preview.png');
+    seen.add(tag('description'));
+  }
+  assert.equal(seen.size, PAGES.length);
+});
+
+const mail = async a => { await a.hover(); const u = new URL(await a.getAttribute('href')); return { to: u.pathname, body: u.searchParams.get('body') }; };
+for (const u of ['/', '/dashboard/?board=QCB2', '/stories/?area=QCB2', '/plan/?board=QCB2', '/summary/?year=2026'])
+  test(`${u}: "Report a mistake" opens an email that names the page`, async t => {
+    const p = await open(t, u); await p.waitForTimeout(300);
+    const m = await mail(p.locator('a.report:visible').first()); assert.match(m.to, /^[^@\s]+@[^@\s]+$/); assert.ok(m.body.endsWith('Page: ' + p.url()), m.body); assert.doesNotMatch(m.body, /Request:/);
+  });
+test('"Report a mistake" in the letter panel names the request, and follows the filters', async t => {
+  const p = await open(t, SABBA); await p.locator('.fu-btn').first().click();
+  assert.match((await mail(p.locator('#fuReport'))).body, /Request: Queens Community Board 2, FY2027, .*Sabba Park.*\nPage: /);
+  await p.goto(base + '/dashboard/?board=QCB2'); await p.fill('#q', 'sidewalk'); await p.waitForFunction(() => /q=sidewalk/.test(location.search));
+  assert.match((await mail(p.locator('a.report:visible').first())).body, /q=sidewalk/);
+});
+
+// statecapacityecosystem.com serves a copy of the pages from another folder: see Deploying in the README.
+test('pages load only files beside them', () => {
+  for (const u of PAGES) {
+    const s = fs.readFileSync(path.join(ROOT, u, 'index.html'), 'utf8');
+    assert.deepEqual((s.match(/(?:src|href)="\/(?!"|(?:dashboard|summary|plan|stories|fy20\d\d)\/)[^"]*"/g) || []), [], u);
+    assert.deepEqual((s.match(/<script[^>]* src=|<link rel="stylesheet"/g) || []), [], u);
+  }
+  for (const d of ['stories', 'plan']) assert.deepEqual(fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name), []);
 });
 
 for (const u of ['/', '/dashboard/?board=QCB2', '/stories/?area=QCB2', '/stories/?tab=topics', '/plan/?board=QCB2', '/summary/'])

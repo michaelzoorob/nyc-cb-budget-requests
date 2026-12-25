@@ -58,7 +58,7 @@ done
 # working. When a newer year is added, the loop above overwrites it with a real page.
 python3 "$PIPELINE/build_summary.py" "$DATA" "$PROJ/summary/index.html"
 # New requests need topic labels first (label_topics/README.md), or they take the keyword rules'.
-# The page's search over time (stories/search/) changes only with new Statements: see build_ngram.py.
+# The page's search over time (stories/search-*.json) changes only with new Statements: see build_ngram.py.
 python3 "$PIPELINE/build_stories.py" "$DATA" "$PROJ/stories"
 mkdir -p "$PROJ/fy$LATEST"
 cat > "$PROJ/fy$LATEST/index.html" <<EOF

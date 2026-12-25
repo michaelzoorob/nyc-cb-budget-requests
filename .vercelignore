@@ -10,3 +10,4 @@ label_topics
 tests
 .github
 home/build_map.py
+home/build_preview.js

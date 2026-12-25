@@ -14,7 +14,7 @@ for every year, FY2020 on) and, for the years with parsed Statements, fy<YEAR>.j
 request's topic, answer and title, and the issues each board named) and fy<YEAR>-text.json
 (the requests' explanations and responses, and each board's written sections from
 narratives.json). The page shows its numbers from the first while the second loads.
-build_ngram.py writes the rest, stories/search/.
+build_ngram.py writes the rest, stories/search-*.json.
 """
 import csv
 import json
@@ -26,7 +26,7 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from shared import NO_REQUESTS, YEARS, LATEST  # noqa: E402
+from shared import NO_REQUESTS, YEARS, LATEST, page_meta, report_script  # noqa: E402
 from topics import AREAS, TOPICS, topic_of  # noqa: E402
 
 DATA = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/Downloads")
@@ -207,9 +207,12 @@ META = {
     "picks": [[AREA_NAMES.index(a), i, [TIDX[t] for t in issue_topics.get(i.lower(), [])]] for a, i in PICKS],
 }
 page = open(os.path.join(HERE, "stories_page.html"), encoding="utf-8").read()
+META_TAGS = page_meta("What community boards say and ask for",
+                      "The issues NYC community boards call most pressing, what they ask the City for and how agencies "
+                      "answer, for the city, a borough, a council district or one board.")
 with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
-    f.write(page.replace("__META__", json.dumps(META, ensure_ascii=False, separators=(",", ":"))))
-sizes = {fn: os.path.getsize(os.path.join(OUT, fn)) // 1024 for fn in sorted(os.listdir(OUT)) if os.path.isfile(os.path.join(OUT, fn))}
+    f.write(page.replace("__HEAD_META__", META_TAGS).replace("__REPORT__", report_script()).replace("__META__", json.dumps(META, ensure_ascii=False, separators=(",", ":"))))
+sizes = {fn: os.path.getsize(os.path.join(OUT, fn)) // 1024 for fn in sorted(os.listdir(OUT)) if not fn.startswith("search")}
 print("wrote", os.path.normpath(OUT), sizes, file=sys.stderr)
 fell = {fy: n for fy, n in sorted(FELL_BACK.items()) if n}
 print(f"topics: {len(LABELED)} labeled Label IDs; requests on the keyword rules instead: {fell or 'none'}", file=sys.stderr)

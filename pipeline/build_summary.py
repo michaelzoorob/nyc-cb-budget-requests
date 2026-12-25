@@ -21,7 +21,7 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from shared import YEARS, LATEST  # noqa: E402
+from shared import YEARS, LATEST, page_meta, report_script  # noqa: E402
 
 DATA = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/Downloads")
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "..", "summary", "index.html")
@@ -90,10 +90,13 @@ if _missing:
 DATA_JS = {"years": YEARS, "latest": LATEST, "yearUrl": YEAR_URL,
            "data": {fy: year_data(fy) for fy in YEARS}}
 
+META = page_meta("How the City answered community board budget requests",
+                 f"How City agencies answered the budget requests of NYC's 59 community boards, by agency and by board, since FY{YEARS[-1]}.")
 PAGE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How the City answered community board budget requests</title>
+__HEAD_META__
 <style>
 :root{--bd:#e2e8f0;--mut:#64748b;--ink:#0f172a;--acc:#2563eb}
 *{box-sizing:border-box}
@@ -165,7 +168,7 @@ footer{color:var(--mut);font-size:12px;padding:0 24px 32px;max-width:900px;line-
 <div class="bar-row" id="boros"></div>
 <div class="wrap" style="margin-top:8px"><table id="boards"></table></div>
 </main>
-<footer id="foot"></footer>
+<footer><p id="foot"></p><p><a class="report" href="#">Report a mistake</a></p></footer>
 <script>
 var D = __DATA__;
 var CAT = {
@@ -316,12 +319,14 @@ readURL(); $("year").value = S.year; updBoard();
 $("year").addEventListener("change", function(){ S.year = $("year").value; writeURL(); render(); });
 render();
 </script>
+__REPORT__
 </body></html>
 """
 
 os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
 with open(OUT, "w", encoding="utf-8") as f:
-    f.write(PAGE.replace("__DATA__", json.dumps(DATA_JS, separators=(",", ":"))))
+    f.write(PAGE.replace("__HEAD_META__", META).replace("__REPORT__", report_script())
+            .replace("__DATA__", json.dumps(DATA_JS, separators=(",", ":"))))
 y = DATA_JS["data"][LATEST]
 print(f"wrote {os.path.normpath(OUT)} ({os.path.getsize(OUT) // 1024} KB, {len(DATA_JS['data'])} years; "
       f"FY{LATEST}: {len(y['agencies'])} agencies, {len(y['boards'])} boards)", file=sys.stderr)

@@ -30,7 +30,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from page_data import ATTRS, LABEL, omb_columns, packed, rows_from_page, script_json  # noqa: E402
 from shared import (FOLLOWUP_COLS, LATEST, PDF_YEARS, PUBLICATIONS, YEARS,  # noqa: E402
-                    NO_REQUESTS, SCHOOL_CAPACITY, canonical_body, load_form_committees, load_labels,
+                    NO_REQUESTS, SCHOOL_CAPACITY, canonical_body, page_meta, report_script, load_form_committees, load_labels,
                     load_letter_descriptions, load_letter_facts, omb_latest,
                     request_text, site_key, text_key)
 
@@ -389,10 +389,14 @@ def asset(name):
         return f.read()
 
 
+META = page_meta(f"FY{FY} NYC Community Board Budget Requests & Agency Responses",
+                 f"Search the {len(df):,} budget requests that NYC community boards made for FY{FY}, read how the City "
+                 "answered each one, and draft a follow-up letter.")
 HEAD = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FY{FY} NYC Community Board Budget Requests &amp; Agency Responses</title>
+{META}
 <style>
 {asset("dashboard.css")}</style></head><body>
 """
@@ -447,7 +451,8 @@ parts = [HEAD, YEAR_REDIRECT, '<header>']
 parts.append('<a class="backlink" href="/">&larr; Back to map</a> <span class="linksep">&middot;</span> '
              '<a class="backlink" id="planLink" href="/plan/">Next-cycle planner &rarr;</a> <span class="linksep">&middot;</span> '
              '<a class="backlink" id="sumLink" href="/summary/">Summary by agency and board</a> <span class="linksep">&middot;</span> '
-             '<a class="backlink" id="storiesLink" href="/stories/">What boards say and ask for</a>')
+             '<a class="backlink" id="storiesLink" href="/stories/">What boards say and ask for</a> <span class="linksep">&middot;</span> '
+             '<a class="backlink report" href="#">Report a mistake</a>')
 parts.append(f'<h1><span id="h1board">NYC Community Boards</span>: FY{FY} Budget Requests &amp; Agency Responses</h1>')
 parts.append(f'<p class="sub">{SOURCE}{YEAR_NOTE.get(FY, "")}</p>')
 # Each summary card filters the column it counts. Requests clears the Type and Agency
@@ -519,6 +524,7 @@ parts.append('<script>window.pageYear=' + json.dumps(FY) + ';window.boardPdf=' +
 parts.append("<script>\n" + asset("table.js") + "</script>")
 parts.append(asset("letter_panel.html"))
 parts.append("<script>\n" + asset("letters.js") + "</script>")
+parts.append(report_script())
 parts.append("</body></html>\n")
 
 with open(OUT, "w", encoding="utf-8") as f:

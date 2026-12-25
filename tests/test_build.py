@@ -170,12 +170,12 @@ class Data(unittest.TestCase):
                         self.assertRegex(b, BOARD)
 
     def test_search_files(self):
-        d = os.path.join(ROOT, "stories", "search")
-        with open(os.path.join(d, "index.json"), encoding="utf-8") as f:
+        d = os.path.join(ROOT, "stories")
+        with open(os.path.join(d, "search-index.json"), encoding="utf-8") as f:
             index = json.load(f)
         self.assertEqual(len(index["boards"]), 59)
         for code in index["boards"]:
-            with open(os.path.join(d, code + ".json"), encoding="utf-8") as f:
+            with open(os.path.join(d, f"search-{code}.json"), encoding="utf-8") as f:
                 entries = json.load(f)
             self.assertTrue(entries and all(mask < 1 << len(index["sy"]) for mask, _ in entries), code)
 

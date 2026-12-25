@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What community boards say and ask for</title>
+__HEAD_META__
 <style>
 :root{--bd:#e2e8f0;--mut:#64748b;--ink:#0f172a;--acc:#2563eb;--soft:#f1f5f9;--gut:24px}
 @media (min-width:1200px){:root{--gut:max(48px,calc(50% - 660px))}}
@@ -156,7 +157,7 @@ footer p{margin:0}
 <div id="reqWrap"></div>
 </div>
 </main>
-<footer id="foot"></footer>
+<footer><div id="foot"></div><p><a class="report" href="#">Report a mistake</a></p></footer>
 <script>
 var M = __META__;
 var $ = function(id){ return document.getElementById(id); };
@@ -628,14 +629,14 @@ function renderSearch(){
 }
 
 // ---- phrase trends (ngram) ---------------------------------------------------
-// The text is in stories/search/: index.json (years, and each year's boards, words and requests),
+// The text is in stories/search-*.json: search-index.json (years, and each year's boards, words and requests),
 // one file per board with its Statement sentences ([year bit mask, sentence], FY2008 on), and
-// requests.json ([board, [year index per request], explanation], FY2020 on). Only the files the
+// search-requests.json ([board, [year index per request], explanation], FY2020 on). Only the files the
 // search needs are loaded: one board's for that board, all 59 for the city.
 var NG = null, NGP = null, NGSRC = "s", NGPICK = null, NGFAIL = "", NGBAD = "";
 var NGCOL = ["#2563eb", "#dc2626", "#16a34a", "#9333ea", "#ea580c"];
 function ngIndex(){
-  if(!NGP) NGP = getJSON("search/index.json").then(function(d){
+  if(!NGP) NGP = getJSON("search-index.json").then(function(d){
     var pos = {}; B.forEach(function(b, i){ pos[b.code] = i; }); d.map = d.boards.map(function(c){ return pos[c]; }); d.S = {}; d.R = null; NG = d; return d; },
     function(e){ NGP = null; throw e; });
   return NGP;
@@ -655,7 +656,7 @@ function ngLoad(){
     var todo = ngMissing(), total = todo.length, left = total;
     if(!total) return;
     var one = function(){ var c = dead ? null : todo.shift(); if(!c) return Promise.resolve();
-      return getJSON("search/" + c + ".json").catch(function(e){ if(!dead) NGBAD = c; throw e; }).then(function(d){ if(c === "requests") NG.R = d; else NG.S[NG.boards.indexOf(c)] = d;
+      return getJSON("search-" + c + ".json").catch(function(e){ if(!dead) NGBAD = c; throw e; }).then(function(d){ if(c === "requests") NG.R = d; else NG.S[NG.boards.indexOf(c)] = d;
         left--; if(total > 5 && left && !dead && ngMissing().length) $("ngChart").innerHTML = '<p class="empty">Loading twenty years of Statements… ' + (total - left) + " of " + total + " boards</p>"; return one(); }); };
     return Promise.all([one(), one(), one(), one(), one(), one(), one(), one()]);
   }).then(done, function(){ dead = true; NGFAIL = "The text to search could not be loaded."; done(); });
@@ -1080,4 +1081,5 @@ $("foot").innerHTML = "<p>Issues and quotes come from each board’s Statement o
 readURL(); showTab(); controls();
 go();
 </script>
+__REPORT__
 </body></html>

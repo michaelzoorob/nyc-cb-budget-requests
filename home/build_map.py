@@ -8,9 +8,8 @@ Socrata GeoJSON endpoint each time this script runs (not committed as raw data,
 same pattern as pipeline/ for the CSV builds). Each district's tooltip also names
 its main neighborhoods, from "2020 Community District Tabulation Areas" (xn3r-zk6y).
 
-Unlike the dashboard pages, this page is not self-contained: it loads Leaflet from
-home/leaflet/ (a copy of its published release, so the page needs no CDN) and
-OpenStreetMap tile images over the network at view time, since an offline basemap
+The page carries Leaflet itself, from home/leaflet/ (a copy of its published release), so a
+copy of this one file works anywhere. It loads only OpenStreetMap tile images over the network at view time, since an offline basemap
 isn't practical to embed. The district boundaries are embedded inline. A menu lists the
 boards too, for a keyboard, a screen reader or a reader who knows the board.
 
@@ -25,13 +24,23 @@ from html import escape as html_escape
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "pipeline"))
-from shared import CDTA_URL, area_names
+from shared import CDTA_URL, YEARS, area_names, page_meta, report_script
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "index.html")
 SRC_URL = "https://data.cityofnewyork.us/resource/5crt-au7u.geojson?$limit=100"
 SIMPLIFY_EPS = 0.00005          # degrees; ~97k input points -> ~17k after simplifying
 
 LEAFLET_VERSION = "1.9.4"          # home/leaflet/leaflet-<version>.js and .css, as unpkg.com/leaflet serves them
+
+META = page_meta("NYC Community Board Budget Requests",
+                 "What each of New York City's 59 community boards asked the City for, and how the City answered, "
+                 f"since FY{YEARS[-1]}. Pick a district on the map to see its requests.")
+
+
+def leaflet(kind):
+    with open(os.path.join(ROOT, "home", "leaflet", f"leaflet-{LEAFLET_VERSION}.{kind}"), encoding="utf-8") as f:
+        return f.read().replace("//# sourceMappingURL=leaflet.js.map", "")
+
 
 BORO = {"1": ("M", "Manhattan"), "2": ("BX", "Bronx"), "3": ("BK", "Brooklyn"),
         "4": ("Q", "Queens"), "5": ("SI", "Staten Island")}
@@ -149,7 +158,8 @@ def main():
             .replace("__BOUNDS__", json.dumps(bounds))
             .replace("__BORO_COLOR__", json.dumps(BORO_COLOR))
             .replace("__OPTIONS__", board_options(out_features))
-            .replace("__LEAFLET_VERSION__", LEAFLET_VERSION))
+            .replace("__LEAFLET_CSS__", leaflet("css")).replace("__LEAFLET_JS__", leaflet("js"))
+            .replace("__HEAD_META__", META).replace("__REPORT__", report_script()))
     with open(OUT, "w") as f:
         f.write(html)
     print(f"wrote {OUT} ({len(html)/1024:.0f} KB, {len(out_features)} areas)", file=sys.stderr)
@@ -161,7 +171,9 @@ TEMPLATE = """<!DOCTYPE html>
 <script>/* The dashboard used to live at "/". Its links (?board=, ?year=, ...) now go to /dashboard/. */
 (function(){var s=location.search;if(/[?&](board|xboard|year|q|committee|sort|fu|agency|type|stance|c_[a-z0-9]+)=/.test(s))location.replace("/dashboard/"+s+location.hash);})();</script>
 <title>NYC Community Board Budget Requests</title>
-<link rel="stylesheet" href="/home/leaflet/leaflet-__LEAFLET_VERSION__.css">
+__HEAD_META__
+<style>
+__LEAFLET_CSS__</style>
 <style>
 :root{--bd:#e2e8f0;--mut:#64748b;--ink:#0f172a;}
 *{box-sizing:border-box}
@@ -185,7 +197,7 @@ main{position:relative;flex:1 1 auto;min-height:0}
 <body>
 <header>
 <h1>NYC Community Board Budget Requests</h1>
-<p class="sub">Pan and zoom the map, then click a community district to see its budget requests. Or see <a href="/summary/">how the City answered them, by agency and board</a>, and <a href="/stories/">what the boards say and ask for</a>.</p>
+<p class="sub">Pan and zoom the map, then click a community district to see its budget requests. Or see <a href="/summary/">how the City answered them, by agency and board</a>, and <a href="/stories/">what the boards say and ask for</a>. If something is wrong, <a class="report" href="#">report a mistake</a>.</p>
 <select id="pick" aria-label="Go to a community board"><option value="">Go to a community board…</option>__OPTIONS__</select> <span id="pickHint" role="status" style="font-size:12px"></span>
 <script>(function(){ var s = document.getElementById("pick");
   // An arrow key or a typed letter changes a closed menu at once, so from the keyboard the choice waits for Enter.
@@ -206,7 +218,8 @@ window.addEventListener("pageshow", function(){ s.value = ""; document.getElemen
 <div class="row"><span class="sw" style="background:#94a3b8"></span>Park / airport / no board</div>
 </div>
 </main>
-<script src="/home/leaflet/leaflet-__LEAFLET_VERSION__.js"></script>
+<script>
+__LEAFLET_JS__</script>
 <script>
 (function(){
 var BORO_COLOR = __BORO_COLOR__;
@@ -253,6 +266,7 @@ var layer = L.geoJSON(DISTRICTS, {
 }).addTo(map);
 })();
 </script>
+__REPORT__
 </body></html>
 """
 

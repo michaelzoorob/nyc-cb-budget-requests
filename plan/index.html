@@ -2,6 +2,16 @@
 <html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Next-Cycle Planner · NYC Community Board Budget Requests</title>
+<meta name="description" content="What residents of a NYC community district report to 311, set beside what their community board asked the City for, to help plan the next year&#x27;s budget requests.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NYC Community Board Budget Requests">
+<meta property="og:title" content="Next-Cycle Planner · NYC Community Board Budget Requests">
+<meta property="og:description" content="What residents of a NYC community district report to 311, set beside what their community board asked the City for, to help plan the next year&#x27;s budget requests.">
+<meta property="og:image" content="https://nyc-cb-budget-requests.vercel.app/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A map of New York City's 59 community districts">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bd:#e2e8f0;--mut:#64748b;--ink:#0f172a;--acc:#2563eb;--bar:#cbd5e1}
 *{box-sizing:border-box}
@@ -96,7 +106,7 @@ footer{color:var(--mut);font-size:12px;padding:8px 24px 32px;max-width:1280px}
   <div class="cards" id="cards"></div>
 </header>
 <main id="main"><section><p class="small">Loading…</p></section></main>
-<footer id="footer"></footer>
+<footer><div id="footer"></div><p><a class="report" href="#">Report a mistake</a></p></footer>
 <div class="tip" id="tip" hidden></div>
 <script>
 (function(){
@@ -374,6 +384,23 @@ fetch(location.pathname.replace(/\/(index\.html)?$/, "") + "/planner.json").then
   window.addEventListener("popstate", route);
   footer(); route();
 }).catch(function(e){ $("main").innerHTML = '<section><p>Could not load planner.json: ' + esc(e.message) + "</p></section>"; });
+})();
+</script>
+<script>
+/* "Report a mistake" links (a.report) open an email to the site's maintainer. It names the page, with its
+   filters, and the request when the link is in a request's letter panel (data-about). */
+(function(){
+  var to=["mzoorob","gmail.com"].join("@");
+  function set(a){
+    var about=a.getAttribute("data-about");
+    a.href="mailto:"+to+"?subject="+encodeURIComponent("Mistake on the community board budget requests site")+
+      "&body="+encodeURIComponent("What is wrong:\n\n\n\n"+(about?"Request: "+about+"\n":"")+"Page: "+location.href);
+    a.title="Email "+to;
+  }
+  // The address changes as filters do, so each link is written again when it is used.
+  ["mouseover","focusin","click"].forEach(function(ev){ document.addEventListener(ev,function(e){
+    var a=e.target.closest&&e.target.closest("a.report"); if(a) set(a); },true); });
+  [].forEach.call(document.querySelectorAll("a.report"),set);
 })();
 </script>
 </body></html>
