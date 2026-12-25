@@ -200,7 +200,10 @@ rebase onto `main` and rerun the generator instead of merging the HTML by hand.
 statecapacityecosystem.com hosts a copy of this site, which a daily job there takes from
 `main` and moves under another folder. It copies the pages and the files directly in
 `stories/` and `plan/`, not subfolders, and rewrites links that start with a page's path,
-such as `/dashboard/`. So a page should load only files that sit beside it.
+such as `/dashboard/`. So a page should load only files that sit beside it, and a page in a
+new folder reaches the copy only if that job is changed too. On the home page the job looks
+for the icon link, `<title>` and the first `<p class="sub">`, and it stops without copying
+anything if it cannot add its own description and credit there.
 
 ### Queens CB2's committee form
 

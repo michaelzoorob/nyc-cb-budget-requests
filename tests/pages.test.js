@@ -574,6 +574,9 @@ test('pages load only files beside them', () => {
     assert.deepEqual((s.match(/(?:src|href)="\/(?!"|(?:dashboard|summary|plan|stories|fy20\d\d)\/)[^"]*"/g) || []), [], u);
     assert.deepEqual((s.match(/<script[^>]* src=|<link rel="stylesheet"/g) || []), [], u);
   }
+  // What the copy job looks for on the home page. Without these it copies nothing.
+  const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  for (const s of ['<link rel="icon" href="data:,">', '<title>', '<p class="sub">']) assert.equal(home.split(s).length, 2, s);
   for (const d of ['stories', 'plan']) assert.deepEqual(fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name), []);
 });
 
