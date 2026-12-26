@@ -32,6 +32,7 @@ select{padding:7px 9px;border:1px solid var(--bd);border-radius:8px;font-size:13
 .card .k{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
 .card .v{font-size:16px;font-weight:600}
 .card .s{font-size:11px;color:var(--mut)}
+.card .v a{color:var(--acc);text-decoration:none}
 .card.gaps{max-width:420px}
 .card .v .s{font-weight:400}
 .card .names{font-size:13px;color:var(--mut);margin-top:1px}
@@ -57,6 +58,13 @@ tr.detail[hidden]{display:none}
 tr.need td.nm{min-width:150px}
 .small{font-size:11.5px;color:var(--mut)}
 .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+button.tag{border:0;font-family:inherit;cursor:pointer}
+button.tag:hover{box-shadow:0 0 0 1px currentColor}
+button.tag[aria-pressed="true"]{box-shadow:0 0 0 2px currentColor}
+button.tag:focus-visible,a.yr:focus-visible,.link:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.link{font:inherit;color:var(--acc);background:none;border:0;padding:0;cursor:pointer}
+.link:hover,.card .v a:hover{text-decoration:underline}
+.shown{margin:0 0 8px;font-size:12px;color:#334155}
 .t-gap{background:#fef3c7;color:#92400e}
 .t-mention{background:#ffedd5;color:#9a3412}
 .t-backs{background:#dcfce7;color:#166534}
@@ -70,6 +78,9 @@ tr.need td.nm{min-width:150px}
 .yr.y-req{background:var(--acc);border-color:var(--acc);color:#fff}
 .yr.y-men{background:#dbeafe;border-color:#bfdbfe;color:#1e40af}
 .yr.y-nod{text-decoration:line-through}
+a.yr{text-decoration:none}
+a.yr:hover{box-shadow:0 0 0 2px #93c5fd}
+@media (pointer:coarse){a.yr,span.yr{font-size:12px;padding:5px 7px}.years{gap:5px}}
 .strip rect{fill:var(--bar)}
 .strip rect.me{fill:var(--acc)}
 .strip rect:hover{fill:#64748b}
@@ -119,6 +130,8 @@ footer{color:var(--mut);font-size:12px;padding:8px 24px 32px;max-width:1280px}
 var D, TOP = 15, BOROS = ["Manhattan","Bronx","Brooklyn","Queens","Staten Island"];
 // Years the Register has no requests for a board (README: "Three boards are missing from the Register in some years").
 var NO_REGISTER = {BKCB6:["2020","2025"], BKCB12:["2025"], BKCB16:["2025"], BXCB12:["2026"]};
+// Each year's requests. Written out in full, because the copy of this site on another address rewrites these paths.
+var YEAR_PAGE = {2020: "/fy2020/", 2021: "/fy2021/", 2022: "/fy2022/", 2023: "/fy2023/", 2024: "/fy2024/", 2025: "/fy2025/", 2026: "/fy2026/", 2027: "/dashboard/"};
 var $ = function(id){ return document.getElementById(id); };
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 function fmt(n, d){ return Number(n).toLocaleString("en-US", {maximumFractionDigits: d == null ? 0 : d}); }
@@ -187,12 +200,19 @@ function trend(c){
     (a ? ' <span class="' + cls + '">(' + (ch >= 0 ? "+" : "") + Math.round(ch * 100) + "%)</span>" : "") + "</span>";
 }
 
-function years(n, code){
+// The stories page's name for an issue in a link, as its own slug() makes it.
+function slug(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+
+// A requested or mentioned year links to that year's requests on the dashboard.
+function years(n, code, label){
   var out = "", nod = NO_REGISTER[code] || [];
   for (var y = 2020; y <= +D.latestFy; y++){
     var s = String(y), c = n.yearsRequested.indexOf(s) >= 0 ? "y-req" : n.yearsMentioned.indexOf(s) >= 0 ? "y-men" : nod.indexOf(s) >= 0 ? "y-nod" : "";
     var t = c === "y-req" ? "requested" : c === "y-men" ? "mentioned in a request" : c === "y-nod" ? "no Register data" : "not requested";
-    out += '<span class="yr ' + c + '" data-tip="' + fy(s) + ": " + t + '">' + s.slice(2) + "</span>";
+    var ids = s === D.latestFy ? n.requests.map(function(r){ return r.trackingCode; }) : n.codes[s] || [], k = ids.length;
+    if (k && YEAR_PAGE[s]) out += '<a class="yr ' + c + '" href="' + esc(YEAR_PAGE[s] + "?board=" + code + "&id=" + ids.map(encodeURIComponent).join(",") + "&for=" + encodeURIComponent(label)) +
+      '" data-tip="' + fy(s) + ": " + (c === "y-req" ? "requested" : "mentioned") + ". Click to see " + (k === 1 ? "the request" : "the " + k + " requests") + '." aria-label="' + fy(s) + ", " + k + (k === 1 ? " request" : " requests") + '">' + s.slice(2) + "</a>";
+    else out += '<span class="yr ' + c + '" data-tip="' + fy(s) + ": " + t + '">' + s.slice(2) + "</span>";
   }
   return '<div class="years">' + out + "</div>";
 }
@@ -273,26 +293,27 @@ function renderBoard(code){
     '<div class="card gaps"><div class="k">Possible gaps</div><div class="v">' + count("gap") + ' <span class="s">of ' + D.needs.length + " needs tracked</span></div>" +
       (count("gap") ? '<div class="names">' + go("gap") + "</div>" : "") +
       (count("mention") ? '<div class="names">Only mentioned: ' + go("mention") + "</div>" : "") + "</div>" +
-    card("Board’s top issues", esc(b.statementIssues.map(function(x){ return x.replace(/\s*\([^)]*\)/g, ""); }).join(" · ") || "–"), "from its latest Statement of Needs");
+    card("Board’s top issues", b.statementIssues.map(function(x){ return '<a href="' + esc("/stories/?area=" + code + "&issue=" + slug(x)) + '#story" data-tip="See what the board wrote about it">' +
+      esc(x.replace(/\s*\([^)]*\)/g, "")) + "</a>"; }).join(" · ") || "–", "from its latest Statement of Needs");
 
   var nod = NO_REGISTER[code];
   var html = '<section><h2>District conditions compared with your requests</h2><p class="lead">311 service requests in the last three 12-month windows, ' +
-    "ranked among all 59 districts. Rank 1 means the most complaints. Click a row for the requests that match it and how the City has answered similar requests.</p>" +
-    '<div class="legend"><span><span class="tag t-gap">Possible gap</span> top ' + TOP + " on both ranks, no request</span>" +
-    '<span><span class="tag t-mention">Only mentioned</span> a request mentions it but doesn’t ask for it</span>' +
-    '<span><span class="tag t-backs">Backs your request</span> data supports what you asked for</span>' +
-    '<span><span class="yr y-req">24</span> requested <span class="yr y-men">24</span> mentioned' + (nod ? ' <span class="yr y-nod">24</span> no Register data' : "") + "</span></div>" +
+    "ranked among all 59 districts. Rank 1 means the most complaints. Click a row for the requests that match it and how the City has answered similar requests, or a blue year for that year’s requests.</p>" +
+    '<div class="legend"><span>' + label("gap", "Possible gap", "t-gap", count("gap"), true) + " top " + TOP + " on both ranks, no request</span>" +
+    "<span>" + label("mention", "Only mentioned", "t-mention", count("mention"), true) + ' a request mentions it but doesn’t ask for it</span>' +
+    "<span>" + label("backs", "Backs your request", "t-backs", count("backs"), true) + ' data supports what you asked for</span>' +
+    '<span><span class="yr y-req">24</span> requested <span class="yr y-men">24</span> mentioned' + (nod ? ' <span class="yr y-nod">24</span> no Register data' : "") + "</span></div>" + '<p class="shown" role="status"></p>' +
     '<div class="tbl-wrap"><table><thead><tr><th>Need</th><th></th><th class="num">Per 1,000 residents</th><th class="num">Rank per resident</th>' +
     '<th class="num">Rank by count</th><th class="hide-sm">All 59 districts, per resident</th><th class="hide-sm">Complaints, 3 years</th><th>Years requested</th></tr></thead><tbody>';
   needs.forEach(function(n, i){
     var vals = {}; Object.keys(D.boards).forEach(function(c){ vals[c] = D.boards[c].needs[n.def.id].rate; });
     var med = n.def.medianRate;
-    html += '<tr class="need" data-i="' + i + '"><td class="nm"><button type="button" class="need-b" aria-expanded="false" aria-controls="d' + i + '">' + esc(n.def.label) + "</button></td>" +
+    html += '<tr class="need" data-k="' + n.c.k + '" data-i="' + i + '"><td class="nm"><button type="button" class="need-b" aria-expanded="false" aria-controls="d' + i + '">' + esc(n.def.label) + "</button></td>" +
       "<td>" + (n.c.label ? '<span class="tag ' + n.c.cls + '" data-tip="' + esc(n.c.why) + '">' + n.c.label + "</span>" : "") + "</td>" +
       '<td class="num">' + fmt(n.d.rate, 1) + '<div class="small">median ' + fmt(med, 1) + "</div></td>" +
       '<td class="num">#' + n.d.rank + '</td><td class="num">#' + n.d.countRank + "</td>" +
       '<td class="hide-sm">' + strip(vals, code, "per 1,000") + "</td>" +
-      '<td class="hide-sm">' + trend(n.d.counts) + "</td><td>" + years(n.d, code) + "</td></tr>" +
+      '<td class="hide-sm">' + trend(n.d.counts) + "</td><td>" + years(n.d, code, n.def.label) + "</td></tr>" +
       '<tr class="detail" id="d' + i + '" hidden><td colspan="8">' + detail(n, code) + "</td></tr>";
   });
   html += "</tbody></table></div></section>";
@@ -300,19 +321,20 @@ function renderBoard(code){
   // what works for the categories this board files
   var cats = Object.keys(b.categories).filter(function(c){ return D.categories[c]; });
   var flag = function(k){ return k.n < 30 ? 0 : k.redirect >= 0.3 ? 2 : k.support < 0.1 ? 1 : 0; };
+  var flagged = function(f){ return cats.filter(function(c){ return flag(D.categories[c]) === f; }).length; };
   var flagTag = function(k){ var f = flag(k); return f === 2 ? ' <span class="tag t-redirect">Usually sent elsewhere</span>' : f === 1 ? ' <span class="tag t-gap">Rarely supported</span>' : ""; };
   cats.sort(function(x, y){ var a = D.categories[x], c = D.categories[y];
     return (flag(c) - flag(a)) || (b.categories[y] - b.categories[x]) || (c.n - a.n); });
   html += '<section><h2>How the City answers the kinds of requests you file</h2><p class="lead">Each FY' + D.latestFy +
     " request category this board used, with how agencies answered it for every board from FY2020 to FY" + D.latestFy +
     ". <b>Supported</b> means the agency’s response began with support. That is not the same as funded. " +
-    '<span class="tag t-redirect">Usually sent elsewhere</span> marks categories where agencies mostly point the board to someone else (the MTA, a property owner, a borough office). A different channel may work better. ' +
-    '<span class="tag t-gap">Rarely supported</span> marks categories that agencies supported less than 10% of the time, usually by answering “further study is needed.”</p>' +
+    label("2", "Usually sent elsewhere", "t-redirect", flagged(2)) + ' marks categories where agencies mostly point the board to someone else (the MTA, a property owner, a borough office). A different channel may work better. ' +
+    label("1", "Rarely supported", "t-gap", flagged(1)) + ' marks categories that agencies supported less than 10% of the time, usually by answering “further study is needed.”</p><p class="shown" role="status"></p>' +
     '<div class="tbl-wrap"><table><thead><tr><th>Request category</th><th class="num">Yours</th><th class="num">Citywide</th><th>Agency supported</th>' +
     '<th class="num">Sent elsewhere</th><th class="hide-sm">Most common response</th></tr></thead><tbody>';
   cats.forEach(function(c){
     var k = D.categories[c];
-    html += "<tr><td>" + esc(c) + flagTag(k) + '<div class="small">' + esc(k.agency) + " · " + k.type + "</div></td>" +
+    html += '<tr data-k="' + flag(k) + '"><td>' + esc(c) + flagTag(k) + '<div class="small">' + esc(k.agency) + " · " + k.type + "</div></td>" +
       '<td class="num">' + b.categories[c] + '</td><td class="num">' + fmt(k.n) + "</td>" +
       '<td style="white-space:nowrap"><span class="meter"><i style="width:' + pct(k.support) + '"></i></span>' + pct(k.support) + "</td>" +
       '<td class="num">' + pct(k.redirect) + '</td><td class="hide-sm small">“' + esc(k.topResponses[0][0]) + "”</td></tr>";
@@ -338,16 +360,35 @@ function renderBoard(code){
   $("main").innerHTML = html;
   [].forEach.call(document.querySelectorAll("tr.need"), function(tr){
     // The row's button takes the keyboard; its click reaches the row.
-    tr.addEventListener("click", function(){ openRow(tr, $("d" + tr.dataset.i).hidden); });
+    tr.addEventListener("click", function(e){ if (!e.target.closest("a")) openRow(tr, !tr.classList.contains("open")); });
+  });
+  [].forEach.call(document.querySelectorAll("button.tag"), function(b){
+    b.addEventListener("click", function(){ $("tip").hidden = true; showOnly(b.closest("section"), b.getAttribute("aria-pressed") === "true" ? null : b); });
   });
   [].forEach.call(document.querySelectorAll(".card .go"), function(b){
     b.addEventListener("click", function(){
       var tr = document.querySelector('tr.need[data-i="' + b.dataset.row + '"]');
+      if (tr.hidden) showOnly(tr.closest("section"), null);
       openRow(tr, true); $("tip").hidden = true;
       tr.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
       tr.querySelector(".need-b").focus({preventScroll: true});
     });
   });
+}
+
+// A label that shows only its own rows of the section's table. With no such rows it is plain text.
+function label(k, text, cls, n, counted){
+  return n ? '<button type="button" class="tag ' + cls + '" data-only="' + k + '" aria-pressed="false" data-tip="Click to show only these rows">' + text + (counted ? " · " + n : "") + "</button>" : '<span class="tag ' + cls + '">' + text + "</span>";
+}
+function showOnly(sec, b){
+  var rows = [].slice.call(sec.querySelectorAll("tr[data-k]")), n = 0, note = sec.querySelector(".shown");
+  [].forEach.call(sec.querySelectorAll("button.tag"), function(x){ x.setAttribute("aria-pressed", x === b); });
+  rows.forEach(function(tr){
+    tr.hidden = !!b && tr.dataset.k !== b.dataset.only; if (!tr.hidden) n++;
+    if (tr.dataset.i) $("d" + tr.dataset.i).hidden = tr.hidden || !tr.classList.contains("open");
+  });
+  note.innerHTML = b ? "Showing " + n + " of " + rows.length + '. <button type="button" class="link">Show all</button>' : "";
+  if (b) note.querySelector("button").addEventListener("click", function(){ showOnly(sec, null); b.focus({preventScroll: true}); });
 }
 
 function openRow(tr, open){

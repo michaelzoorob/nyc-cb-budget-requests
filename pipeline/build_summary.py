@@ -36,6 +36,10 @@ STANCE = {"Support": "support", "Oppose": "oppose", "Neutral/Unclear": "neutral"
 BORO = {"M": "Manhattan", "BX": "Bronx", "BK": "Brooklyn", "Q": "Queens", "SI": "Staten Island"}
 
 
+# How each answer opens, for the links to its requests on the dashboard ("^" there means "starts with").
+OPENING = {k: rx.lstrip("^") for k, rx in SIX} | {"oppose": "agency does not support and cannot accommodate"}
+
+
 def answer(text):
     t = " ".join(str(text).split()).lower()
     if not t:
@@ -87,7 +91,7 @@ def year_data(fy):
 _missing = [fy for fy in YEARS if not os.path.exists(os.path.join(DATA, f"CB FY{fy} Requests (all boards, detailed, 2-stage).csv"))]
 if _missing:
     raise SystemExit(f"no requests for {', '.join('FY' + fy for fy in _missing)} in {DATA}; the page would lose those years")
-DATA_JS = {"years": YEARS, "latest": LATEST, "yearUrl": YEAR_URL,
+DATA_JS = {"years": YEARS, "latest": LATEST, "yearUrl": YEAR_URL, "opening": OPENING,
            "data": {fy: year_data(fy) for fy in YEARS}}
 
 META = page_meta("How the City answered community board budget requests",
@@ -125,6 +129,9 @@ th[aria-sort="ascending"]::after{content:" \\25B2";font-size:9px}
 th[aria-sort="descending"]::after{content:" \\25BC";font-size:9px}
 td a{color:var(--ink);text-decoration:none;border-bottom:1px dotted #94a3b8}
 #repeats a{color:var(--acc)}
+td a .n{color:inherit}
+#totals a{color:inherit;text-decoration-color:#94a3b8;text-underline-offset:2px}
+#totals a:hover{color:var(--acc)}
 td a:hover{color:var(--acc);border-bottom-color:var(--acc)}
 td.bar{width:34%;min-width:160px}
 tr.sel td{background:#eff6ff}
@@ -151,7 +158,7 @@ footer{color:var(--mut);font-size:12px;padding:0 24px 32px;max-width:900px;line-
 <header>
 <div class="links"><a href="/">&larr; Map</a><span>&middot;</span><a id="dashLink" href="/dashboard/?board=all">Requests dashboard</a><span>&middot;</span><a id="planLink" href="/plan/">Next-cycle planner</a><span>&middot;</span><a id="storiesLink" href="/stories/">What boards say and ask for</a></div>
 <h1>How the City answered community board budget requests</h1>
-<p class="sub">Each year, NYC's 59 community boards send the City their budget requests, and the agency that would carry each one out answers it. Click an agency or a board to see its requests.</p>
+<p class="sub">Each year, NYC's 59 community boards send the City their budget requests, and the agency that would carry each one out answers it. Click an agency, a board or a percentage to see its requests.</p>
 <div class="bar-row"><label>Year <select id="year"></select></label>
 <div class="bsel"><span>Board</span><button type="button" id="boardBtn" class="pick" aria-haspopup="true" aria-expanded="false" title="Filter by community board">All boards &#9662;</button>
 <div id="boardPanel" class="boardpanel" hidden><input id="boardSearch" class="cm-search" type="search" placeholder="search boards…" aria-label="Search boards">
@@ -217,7 +224,17 @@ function stack(c, n){
   return '<div class="stack" role="img" aria-label="' + esc(cats().filter(function(k){ return c[k[0]]; }).map(function(k){ return k[1] + " " + fmt(pct(c, k[0], n)); }).join(", ")) + '">' +
     cats().map(function(k){ var w = pct(c, k[0], n); return w ? '<span style="width:' + w + '%;background:' + k[2] + '" title="' + esc(k[1] + ": " + (c[k[0]] || 0) + " (" + fmt(w) + ")") + '"></span>' : ""; }).join("") + "</div>";
 }
-function table(id, rows, nameOf, linkOf){
+// The dashboard link to the requests that got one answer, from the boards in P (none means every board).
+// Before FY2026 the dashboard counts a request with no published answer as neutral, so a board
+// that got no answers at all (Brooklyn CB16 in FY2025) is left out of that link.
+var STANCE = {support: "Support", oppose: "Oppose", neutral: "Neutral/Unclear"};
+function answerLink(P, agency, k){
+  var Y = D.data[S.year], open = D.opening[k], quiet = k !== "neutral" ? [] : Y.boards.filter(function(b){ return b[4].none === b[3]; }).map(function(b){ return b[0]; });
+  if(Y.mode === "six" ? !open : !STANCE[k]) return "";
+  return D.yearUrl[S.year] + "?board=" + (P.length ? P.filter(function(b){ return quiet.indexOf(b) < 0; }).join(",") : "all" + (quiet.length ? "&xboard=" + quiet.join(",") : "")) +
+    (agency ? "&c_agency=" + encodeURIComponent(agency) : "") + (Y.mode === "six" ? "&c_agencyresponse=" + encodeURIComponent("^" + open) : "&c_agencystance=" + encodeURIComponent(STANCE[k]));
+}
+function table(id, rows, nameOf, linkOf, answerOf){
   var mode = D.data[S.year].mode, cols = COLS[mode], label = {};
   cats().forEach(function(k){ label[k[0]] = k[1]; });
   var sort = S.sort[id], key = sort[0], dir = sort[1];
@@ -231,7 +248,8 @@ function table(id, rows, nameOf, linkOf){
     '<th scope="col" class="bar" aria-sort="none">Answers</th>' + cols.map(function(k){ return th(k, esc(label[k])); }).join("") + "</tr></thead><tbody>" +
     (rows.length ? "" : '<tr><td class="empty" colspan="' + (3 + cols.length) + '">No requests.</td></tr>') +
     rows.map(function(r){ return '<tr' + (r.sel ? ' class="sel"' : '') + '><td><a href="' + esc(linkOf(r)) + '">' + esc(nameOf(r)) + "</a></td><td>" + r.n + '</td><td class="bar">' + stack(r.c, r.n) + "</td>" +
-      cols.map(function(k){ return "<td>" + fmt(pct(r.c, k, r.n)) + ' <span class="n">(' + (r.c[k] || 0) + ")</span></td>"; }).join("") + "</tr>"; }).join("") + "</tbody>";
+      cols.map(function(k){ var t = fmt(pct(r.c, k, r.n)) + ' <span class="n">(' + (r.c[k] || 0) + ")</span>";
+        return "<td>" + (r.c[k] ? '<a href="' + esc(answerOf(r, k)) + '" title="See ' + (r.c[k] === 1 ? "this request" : "these " + r.c[k] + " requests") + '">' + t + "</a>" : t) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody>";
   [].forEach.call($(id).querySelectorAll("th[data-k]"), function(h){ h.addEventListener("click", function(){
     var k = h.dataset.k, back = document.activeElement === h; S.sort[id] = [k, S.sort[id][0] === k ? -S.sort[id][1] : (k === "name" || k === "order" ? 1 : -1)]; render();
     if(back) $(id).querySelector('th[data-k="' + k + '"]').focus(); });
@@ -254,7 +272,8 @@ function render(){
     P.forEach(function(k){ (Y.byBoard[k] || []).forEach(function(a){ var x = m[a[0]] || (m[a[0]] = [a[0], 0, {}]); x[1] += a[1]; addCounts(x[2], a[2]); }); });
     agencies = Object.keys(m).map(function(k){ return m[k]; }); }
   $("legend").innerHTML = cats().filter(function(k){ return c[k[0]]; }).map(function(k){ return '<span><i style="background:' + k[2] + '"></i>' + esc(k[1]) + "</span>"; }).join("");
-  var parts = cats().filter(function(k){ return c[k[0]] && k[0] !== "none"; }).map(function(k){ return esc(k[1].toLowerCase()) + " " + fmt(pct(c, k[0], n - (c.none || 0))); });
+  var parts = cats().filter(function(k){ return c[k[0]] && k[0] !== "none"; }).map(function(k){ var h = answerLink(P, "", k[0]), t = esc(k[1].toLowerCase()) + " " + fmt(pct(c, k[0], n - (c.none || 0)));
+    return h ? '<a href="' + esc(h) + '">' + t + "</a>" : t; });
   $("totals").innerHTML = B && !n ? esc(name) + (P.length > 1 ? " have" : " has") + " no published requests for FY" + S.year + "."
     // Some requests have no published answer (Bronx CB12's for FY2026, Brooklyn CB16's for FY2025).
     : (c.none || 0) === n ? "In FY" + S.year + ", " + esc(name) + " made <b>" + n.toLocaleString() + "</b> request" + (n === 1 ? "" : "s") + ". No agency response to " + (n === 1 ? "it" : "them") + " was published."
@@ -280,9 +299,9 @@ function render(){
   }
   $("repeats").innerHTML = line;
   table("agencies", agencies.map(function(a){ return {name: a[0], n: a[1], c: a[2]}; }),
-    function(r){ return r.name; }, function(r){ return url + "?board=" + bq + "&c_agency=" + encodeURIComponent(r.name); });
+    function(r){ return r.name; }, function(r){ return url + "?board=" + bq + "&c_agency=" + encodeURIComponent(r.name); }, function(r, k){ return answerLink(P, r.name, k); });
   table("boards", Y.boards.filter(function(b){ return !S.boro || b[2] === S.boro; }).map(function(b, i){ return {code: b[0], name: b[1], order: i, n: b[3], c: b[4], sel: B && S.boards.has(b[0])}; }),
-    function(r){ return r.name; }, function(r){ return url + "?board=" + encodeURIComponent(r.code); });
+    function(r){ return r.name; }, function(r){ return url + "?board=" + encodeURIComponent(r.code); }, function(r, k){ return answerLink([r.code], "", k); });
   $("boros").innerHTML = BORO.map(function(b){ return '<button type="button" class="f" data-b="' + b[0] + '" aria-pressed="' + (S.boro === b[0]) + '">' + b[1] + "</button>"; }).join("");
   [].forEach.call($("boros").querySelectorAll("button"), function(x){ x.addEventListener("click", function(){ S.boro = x.dataset.b; writeURL(); render(); }); });
   $("foot").innerHTML = Y.mode === "six"

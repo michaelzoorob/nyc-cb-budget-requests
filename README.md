@@ -45,9 +45,10 @@ Every filter is saved in the page's address, so a copied link opens the same vie
 | `board` | The boards shown, as in `board=QCB1,QCB2`. |
 | `board=all&xboard=` | Every board except those listed in `xboard`. A switch to a year with other boards keeps this form. |
 | `q` | The search box. A search ignores case, extra spaces and whether quotation marks are curly. |
-| `id` | One request, by its id. The stories page links to requests this way. |
+| `id` | One request, by its id or tracking code, or several separated by commas. The stories page and the planner link to requests this way. |
+| `for` | With several requests in `id`, what they are about. The page shows it above the table. |
 | `committee` | The committee menu. |
-| `c_<column>` | A column filter. The name is the column's name in lowercase without spaces or punctuation, such as `c_agency`, `c_type`, `c_yearsrequested`, `c_agencystance` or `c_followup`. Priority, Type, Board, Agency, Years Requested, Agency Stance and Follow-up take checkbox filters, which repeat the parameter for each value kept (`c_agency=Fire Department&c_agency=Police Department`). The value `__none__` keeps none. The other columns take text, as in `c_title=school`. |
+| `c_<column>` | A column filter. The name is the column's name in lowercase without spaces or punctuation, such as `c_agency`, `c_type`, `c_yearsrequested`, `c_agencystance` or `c_followup`. Priority, Type, Board, Agency, Years Requested, Agency Stance and Follow-up take checkbox filters, which repeat the parameter for each value kept (`c_agency=Fire Department&c_agency=Police Department`). The value `__none__` keeps none. The other columns take text, as in `c_title=school`, which matches anywhere in the column, or only at its start when it begins with `^` (the summary page's percentages link this way). |
 | `sort` | The sort column and direction, as in `sort=priority.desc`. |
 | `fu` | `fu=unsent` shows requests that need follow-up and have no letter marked sent. `fu=sent` shows requests with a letter marked sent. Both use the marks saved in the viewer's browser. |
 

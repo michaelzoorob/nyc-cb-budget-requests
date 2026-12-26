@@ -543,6 +543,57 @@ test('planner: the possible gaps are named, and each name opens its row', async 
   assert.equal((await p.text('#tip')).split(' · ').length, +(await n.innerText()));
 });
 
+test('planner: a year opens that year’s requests, together', async t => {
+  const p = await open(t, '/plan/?board=QCB2'), chip = p.locator('tr.need a.yr[href*="%2C"], tr.need a.yr[href*=","]').first();
+  const n = +(await chip.getAttribute('aria-label')).match(/(\d+) requests/)[1], year = (await chip.getAttribute('aria-label')).slice(2, 6); assert.ok(n > 1);
+  assert.equal(await p.locator('tr.need').first().locator('a.yr').count(), 0);                    // a gap was asked for in no year
+  await chip.click(); await p.waitForSelector('#chips .chip');
+  assert.equal(parseInt(await count(p)), n); assert.match(await p.text('h1'), new RegExp('Queens Community Board 2: FY' + year));
+  assert.match(await p.text('#chips'), new RegExp(': ' + n + ' requests')); assert.match(p.url(), /[?&]for=/);
+  await p.click('#chips button[aria-label="Clear these requests"]');
+  assert.ok(parseInt(await count(p)) > n); assert.doesNotMatch(p.url(), /[?&](id|for)=/);
+});
+test('planner: every year has its own page to open', () => {
+  const s = fs.readFileSync(path.join(ROOT, 'plan/index.html'), 'utf8'), latest = JSON.parse(fs.readFileSync(path.join(ROOT, 'plan/planner.json'), 'utf8')).latestFy;
+  const map = Object.fromEntries([...s.match(/var YEAR_PAGE = \{(.*?)\}/)[1].matchAll(/(\d{4}): "([^"]+)"/g)].map(m => [m[1], m[2]]));
+  assert.deepEqual(map, Object.fromEntries(YEARS.map(y => [y === 'dashboard' ? latest : y.slice(2), `/${y}/`])));
+});
+test('planner: a label shows only its rows, and a name in the card brings its row back', async t => {
+  const p = await open(t, '/plan/?board=QCB2'), rows = p.locator('tr.need:visible'), all = await rows.count(), b = p.locator('.legend button.t-backs');
+  await b.click(); const n = await rows.count(); assert.ok(n > 0 && n < all); assert.equal(await b.getAttribute('aria-pressed'), 'true');
+  assert.deepEqual([...new Set(await rows.locator('.tag').allInnerTexts())], ['Backs your request']); assert.equal(await p.text('.shown'), `Showing ${n} of ${all}. Show all`);
+  await b.click(); assert.equal(await rows.count(), all); assert.equal(await p.text('.shown'), '');
+  await b.focus(); await p.keyboard.press('Enter'); await p.click('.shown button'); assert.equal(await rows.count(), all);
+  await b.click(); await p.locator('.card.gaps .go').first().click(); assert.equal(await rows.count(), all); assert.equal(await p.locator('tr.need.open:visible').count(), 1);
+  const two = p.locator('section', { hasText: 'How the City answers the kinds' }).last(), f = two.locator('button.tag').first(), k = await f.innerText();
+  await f.click(); for (const r of await two.locator('tr[data-k]:visible').allInnerTexts()) assert.ok(r.includes(k), r);
+});
+for (const [who, opts] of [['a computer', undefined], ['a phone', { viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true }]])
+  test(`planner: a top issue opens what the board wrote, on ${who}`, async t => {
+    const p = await open(t, '/plan/?board=QCB2', opts); await p.locator('.card a', { hasText: 'Parks and open space' }).click();
+    await p.waitForFunction(() => /^Parks and open space · Queens CB2/.test(document.getElementById('story').textContent) && document.getElementById('story').getBoundingClientRect().top < 150);
+    // An issue the board wrote in is not on the City's list, and opens the board's own words for it.
+    await p.goto(base + '/plan/?board=BKCB6'); await p.locator('.card a', { hasText: 'Build and Preserve Housing' }).click();
+    await p.waitForFunction(() => /wrote in “Build and Preserve Housing”/.test(document.getElementById('storyText').textContent));
+  });
+test('summary: a percentage opens exactly its requests, in old years too', async t => {
+  const p = await open(t, '/summary/?board=QCB2');
+  for (const q of ['?board=QCB2', '?year=2024&board=QCB2,BKCB1', '?year=2025']) {
+    await p.goto(base + '/summary/' + q); await p.waitForSelector('#agencies td a');
+    const links = await p.$$eval('#agencies td a[title], #boards td a[title], #totals a', xs => xs.map(a => [a.getAttribute('href'), a.title ? +a.textContent.match(/\((\d+)\)/)[1] : 0]));
+    assert.ok(links.length > 10);
+    for (const [h, n] of [links.find(x => x[1]), links.filter(x => x[1]).at(-1), links[Math.floor(links.length / 2)]]) {
+      await p.goto(base + h); if (n) assert.equal(parseInt(await count(p)), n, h); }
+  }
+  // Brooklyn CB16 got no answers for FY2025, so "neutral" for the whole city leaves it out.
+  await p.goto(base + '/summary/?year=2025'); const h = await p.locator('#totals a', { hasText: 'neutral' }).getAttribute('href');
+  assert.match(h, /xboard=BKCB16/); await p.goto(base + h); assert.ok(parseInt(await count(p)) > 2900);
+});
+test('dashboard: a filter that starts with ^ keeps only answers that begin that way', async t => {
+  const p = await open(t, '/dashboard/?board=all&c_agencyresponse=' + encodeURIComponent('agency supports but cannot accommodate')), loose = parseInt(await count(p));
+  await p.goto(base + '/dashboard/?board=all&c_agencyresponse=' + encodeURIComponent('^agency supports but cannot accommodate')); const strict = parseInt(await count(p));
+  assert.ok(strict > 1000 && strict < loose); assert.match(await p.text('#chips'), /starts with “agency supports/); assert.match(new URL(p.url()).searchParams.get('c_agencyresponse'), /^\^/);
+});
 test('planner: a board without gaps says so', async t => {
   const p = await open(t, '/plan/'); await p.waitForSelector('.ov-b'); const u = await p.$$eval('.ov-b a', a => a.find(x => !x.querySelector('.t-gap')).getAttribute('href'));
   await p.goto(base + '/plan/' + u); assert.match(await p.text('.card.gaps .v'), /^0 of \d+ needs tracked$/);

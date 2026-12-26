@@ -188,6 +188,36 @@ class Data(unittest.TestCase):
         for code, b in boards.items():
             self.assertEqual(b["statementIssues"], statement_issues(narratives, code), code)
 
+    def test_planner_year_links(self):
+        """Every request a planner year links to is on that year's page, under that board."""
+        with open(os.path.join(ROOT, "plan", "planner.json"), encoding="utf-8") as f:
+            plan = json.load(f)
+        have = {}
+        for fy in YEARS:
+            d = rows_from_page(page_path(fy))
+            have[fy] = set(zip(d["Board"], d["Tracking Code"]))
+        for code, b in plan["boards"].items():
+            for need, n in b["needs"].items():
+                self.assertEqual(set(n["codes"]), (set(n["yearsRequested"]) | set(n["yearsMentioned"])) - {LATEST}, f"{code} {need}")
+                for fy, codes in n["codes"].items():
+                    self.assertEqual([c for c in codes if (code, c) not in have[fy]], [], f"{code} {need} FY{fy}")
+
+    def test_summary_links(self):
+        """The filter behind each of the summary's answers keeps as many requests as the summary counts."""
+        with open(os.path.join(ROOT, "summary", "index.html"), encoding="utf-8") as f:
+            data = json.loads(re.search(r"var D = (\{.*?\});\n", f.read()).group(1))
+        stance = {"support": "Support", "oppose": "Oppose", "neutral": "Neutral/Unclear"}
+        for fy in YEARS:
+            y, d = data["data"][fy], rows_from_page(page_path(fy))
+            text = d["Agency Response"].map(lambda s: re.sub(r"\s+", " ", s.lower()))
+            silent = [b[0] for b in y["boards"] if b[4].get("none") == b[3]]          # left out of the "neutral" links
+            got = {k: text.str.startswith(v) for k, v in data["opening"].items()} if y["mode"] == "six" else {
+                k: (d["Agency Stance (MZ added)"] == v) & ~(d["Board"].isin(silent) if k == "neutral" else False) for k, v in stance.items()}
+            for k, kept in got.items():
+                for column, rows, at in (("Agency", y["agencies"], 2), ("Board", y["boards"], 4)):
+                    n = d[kept][column].value_counts()
+                    self.assertEqual({r[0]: r[at].get(k, 0) for r in rows}, {r[0]: int(n.get(r[0], 0)) for r in rows}, f"FY{fy} {k} by {column}")
+
     def test_planner_needs_without_requests(self):
         """A need shown as a possible gap is not the subject of a request's title."""
         with open(os.path.join(ROOT, "plan", "planner.json"), encoding="utf-8") as f:
