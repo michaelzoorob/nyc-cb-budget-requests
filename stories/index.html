@@ -954,6 +954,8 @@ function readURL(){
   var t = p.get("topic"), i = p.get("issue"), k = p.get("pick");
   if(t) T.forEach(function(x, j){ if(x[0] === t) S.story = {k: "t", id: j}; });
   if(i) M.issues.forEach(function(x, j){ if(slug(x[0]) === i) S.story = {k: "i", id: j}; });
+  // An issue a board wrote in is not on DCP's list. The planner links to it by its name.
+  if(i && !S.story && S.scope.indexOf("bd:") === 0) M.issues.forEach(function(x, j){ if(writeIn(j)) S.story = {k: "i", id: j}; });
   if(k) M.picks.forEach(function(x, j){ if(PICKSLUG[j] === k || slug(x[1]) === k) S.story = {k: "p", id: j}; });
   S.q = p.get("q") || ""; if(p.get("in") === "requests") NGSRC = "r";
   var tb = p.get("tab");
@@ -992,6 +994,11 @@ function loadText(fy){
     function(e){ delete TEXTS[fy]; throw e; });
   return TEXTS[fy];
 }
+// A link that ends in #story opens at the story, which is under the tables. The page drops the ending from its address.
+// A reader who has started to scroll is left where they are. (The browser's own jump, made before the tables are drawn, stops short.)
+var JUMP = location.hash === "#story";
+if(JUMP) ["wheel", "touchmove", "keydown", "mousedown"].forEach(function(ev){ window.addEventListener(ev, function(){ JUMP = false; }, {passive: true, once: true}); });
+function jump(){ if(JUMP && !$("storyBox").hidden) $("story").scrollIntoView({block: "start"}); JUMP = false; }
 function go(){
   var fy = S.year, prev = String(+fy - 1), now = function(){ return S.year === fy; };   // a year picked since then wins
   TEXTFAIL = false; $("loadErr").hidden = true;
@@ -1000,7 +1007,7 @@ function go(){
   Promise.all([load(fy), TR ? null : getJSON("trends.json").then(function(d){ TR = d; })]).then(function(){
     if(!now()) return;
     Y = CACHE[fy]; waiting(false); render();
-    loadText(fy).then(function(){ if(now()){ renderStory(); if(S.tab === "search") renderSearch(); } }, function(){ if(now()){ TEXTFAIL = true; renderStory(); if(S.tab === "search") renderSearch(); } });
+    loadText(fy).then(function(){ if(now()){ renderStory(); jump(); if(S.tab === "search") renderSearch(); } }, function(){ if(now()){ TEXTFAIL = true; renderStory(); if(S.tab === "search") renderSearch(); } });
     if(M.years.indexOf(prev) >= 0 && !CACHE[prev]) load(prev).then(function(){ if(now()){ renderLeads(); renderIssues(); renderStory(); } }, function(){});
   }).catch(function(e){ if(!now()) return;
     $("loadErr").firstChild.textContent = "FY" + fy + "’s data could not be loaded (" + e.message + ")."; $("loadErr").hidden = false; if(S.tab === "search") renderSearch(); });

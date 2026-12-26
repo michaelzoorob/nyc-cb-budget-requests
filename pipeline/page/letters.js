@@ -890,7 +890,7 @@
     var cur0=T.getSet('Follow-up'), one=cur0&&cur0.length===1?cur0[0]:'';
     cards.innerHTML=ACTIONS.map(function(a){ return '<button type="button" class="fu-card fu-'+SLUG[a]+(one===a?' on':'')+'" data-a="'+esc(a)+'" aria-pressed="'+(one===a)+'"><span>'+esc(a)+'</span><b>'+(c[a]||0)+'</b></button>'; }).join('')+
       '<button type="button" class="fu-card fu-sentcount'+(window.cbRowFilter===isSent?' on':'')+'" aria-pressed="'+(window.cbRowFilter===isSent)+'"><span>Marked sent</span><b>'+(c.__extra||0)+'</b></button>'+
-      '<button type="button" class="fu-digest"'+(shown&&nb===1?'':' disabled')+'>'+(nb>1?'Pick one board to draft one letter per official':'Draft one letter per official ('+shown+' requests)')+'</button>';
+      '<button type="button" class="fu-digest"'+(shown&&nb===1?'':' disabled')+'>'+(nb>1?'Pick one board to draft one letter per official':'Draft one letter per official ('+shown+(shown===1?' request)':' requests)'))+'</button>';
     [].forEach.call(cards.querySelectorAll('.fu-card[data-a]'),function(b){ b.addEventListener('click',function(){
       window.cbRowFilter=null; var a=b.dataset.a; T.setSet('Follow-up', one===a?null:[a]); }); });
     cards.querySelector('.fu-digest').addEventListener('click',openDigest);

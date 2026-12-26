@@ -394,9 +394,12 @@ body.fu-lock{overflow:hidden}
     boxes.forEach(function(c){c.checked=boardPick.has(c.value);});
     updBoard();
   }
-  // ?id= shows one request (a link from the stories page). An id this year's page lacks is ignored.
-  var reqId='';                          // one request, by its id or its tracking code
-  function isReq(r){ return r.d.id===reqId||r.d.tc===reqId; }
+  // ?id= shows one request (a link from the stories page), or several with commas between them (the
+  // planner's years, which say what they are about in ?for=). Ids this year's page lacks are ignored.
+  var reqId='', reqSet={}, reqFor='';    // requests, by their ids or their tracking codes
+  function isReq(r){ return has(reqSet,r.d.id)||has(reqSet,r.d.tc); }
+  function setReq(ids,what){ reqSet={}; String(ids||'').split(',').forEach(function(s){ if(s.trim()) reqSet[s.trim()]=1; });
+    reqId=rows.some(isReq)?Object.keys(reqSet).join(','):''; reqFor=reqId?String(what||'').slice(0,80):''; }
   function rowOk(r){
     if(reqId && !isReq(r)) return false;
     if(absentReq.length && boardPick.size===0) return false;
@@ -404,7 +407,8 @@ body.fu-lock{overflow:hidden}
     if(commFilter && ((r.d.committees||'').split('|').indexOf(commFilter)===-1)) return false;
     for(var ci in filters){var f=filters[ci], v=cell(r,+ci);
       if(f.type==='set'){ if(!has(f.allowed,v)) return false; }
-      else if(f.type==='text'){ if(norm(v).indexOf(norm(f.q))===-1) return false; }}
+      else if(f.type==='text'){ var ft=norm(f.q), st=ft.charAt(0)==='^', at=norm(v).indexOf(st?ft.slice(1):ft);   // ^ means "starts with"
+        if(st?at!==0:at===-1) return false; }}
     if(term && searchText(r).indexOf(term)===-1) return false;
     if(window.cbRowFilter && !window.cbRowFilter(r)) return false;
     return true;
@@ -421,15 +425,16 @@ body.fu-lock{overflow:hidden}
   function renderChips(){
     var box=document.getElementById('chips'); if(!box) return;
     box.innerHTML='';
-    if(reqId){ var one=rows.filter(isReq)[0], c1=document.createElement('span'), x1=document.createElement('button');
-      c1.className='chip'; c1.innerHTML='<span><b>Request:</b> '+esc(one.v[LABELS.indexOf('Title')].slice(0,80))+'</span>';
-      x1.type='button'; x1.title='Show the other requests'; x1.setAttribute('aria-label','Clear the single request'); x1.textContent='×'; x1.onclick=function(){reqId=''; apply(); chipFocus(0);};
+    if(reqId){ var some=rows.filter(isReq), one=some[0], c1=document.createElement('span'), x1=document.createElement('button');
+      c1.className='chip'; c1.innerHTML=some.length===1?'<span><b>Request:</b> '+esc(one.v[LABELS.indexOf('Title')].slice(0,80))+'</span>'
+        :'<span><b>'+esc(reqFor||'Requests in the link')+':</b> '+some.length+' requests</span>';
+      x1.type='button'; x1.title='Show the other requests'; x1.setAttribute('aria-label',some.length===1?'Clear the single request':'Clear these requests'); x1.textContent='×'; x1.onclick=function(){setReq(''); apply(); chipFocus(0);};
       c1.appendChild(x1); box.appendChild(c1); }
     Object.keys(filters).forEach(function(ci){
       var f=filters[ci], lab=ths[ci].dataset.label||'', txt;
       if(f.type==='set'){var v=Object.keys(f.allowed);
         txt=v.length? v.slice(0,3).join(', ')+(v.length>3?' +'+(v.length-3)+' more':'') : 'none';}
-      else txt='contains “'+f.q+'”';
+      else txt=f.q.charAt(0)==='^'?'starts with “'+f.q.slice(1)+'”':'contains “'+f.q+'”';
       var s=document.createElement('span'); s.className='chip';
       // The chip's label opens its column's filter menu, which a phone can reach no other way.
       s.innerHTML='<button type="button" class="chip-edit" title="Change this filter"><b>'+esc(lab)+':</b> '+esc(txt)+'</button>';
@@ -448,7 +453,7 @@ body.fu-lock{overflow:hidden}
     var pv=pressed=ths.map(function(t,i){return i===boardCol?onlyBoard():onlyVal(i);});
     view=order.filter(rowOk);
     // One request opened from a link gives way when another choice (a board, a search) hides it.
-    if(reqId&&!view.length){ reqId=''; view=order.filter(rowOk); }
+    if(reqId&&!view.length){ setReq(''); view=order.filter(rowOk); }
     view.forEach(function(r){ n++; var ty=cell(r,typeCol),st=cell(r,stanceCol);
       if(ty==='Expense')exp++; else if(ty==='Capital')cap++;
       if(st==='Support')sup++; else if(st==='Oppose')opp++; else neu++; });
@@ -723,6 +728,7 @@ body.fu-lock{overflow:hidden}
     } else p.set('board',Array.from(boardPick).join(','));
     if(rawTerm) p.set('q',rawTerm);
     if(reqId) p.set('id',reqId);
+    if(reqFor) p.set('for',reqFor);
     if(commFilter) p.set('committee',commFilter);
     ths.forEach(function(t,i){if(!has(filters,i)) return; var f=filters[i], k=colKey(i);
       if(f.type==='set'){var v=Object.keys(f.allowed); if(!v.length) p.append(k,'__none__'); v.forEach(function(x){p.append(k,x);});}
@@ -755,7 +761,7 @@ body.fu-lock{overflow:hidden}
       boxes.forEach(function(c){c.checked=boardPick.has(c.value);});
     }
     if(p.has('q')){ rawTerm=p.get('q').trim(); term=norm(rawTerm); q.value=rawTerm; }
-    if(p.has('id')){ var rid=p.get('id'); reqId=rid||''; if(!rows.some(isReq)) reqId=''; }
+    if(p.has('id')) setReq(p.get('id'),p.get('for'));
     if(p.has('committee')&&commSel){ var want=p.get('committee').toLowerCase();
       [].forEach.call(commSel.options,function(o){ if(o.value&&o.value.toLowerCase()===want){commFilter=o.value; commSel.value=o.value;} }); }
     var slug2ci={}; ths.forEach(function(t,i){slug2ci[colKey(i)]=i;});
@@ -1692,7 +1698,7 @@ If something here is wrong, <a id="fuReport" class="report" href="#">report a mi
     var cur0=T.getSet('Follow-up'), one=cur0&&cur0.length===1?cur0[0]:'';
     cards.innerHTML=ACTIONS.map(function(a){ return '<button type="button" class="fu-card fu-'+SLUG[a]+(one===a?' on':'')+'" data-a="'+esc(a)+'" aria-pressed="'+(one===a)+'"><span>'+esc(a)+'</span><b>'+(c[a]||0)+'</b></button>'; }).join('')+
       '<button type="button" class="fu-card fu-sentcount'+(window.cbRowFilter===isSent?' on':'')+'" aria-pressed="'+(window.cbRowFilter===isSent)+'"><span>Marked sent</span><b>'+(c.__extra||0)+'</b></button>'+
-      '<button type="button" class="fu-digest"'+(shown&&nb===1?'':' disabled')+'>'+(nb>1?'Pick one board to draft one letter per official':'Draft one letter per official ('+shown+' requests)')+'</button>';
+      '<button type="button" class="fu-digest"'+(shown&&nb===1?'':' disabled')+'>'+(nb>1?'Pick one board to draft one letter per official':'Draft one letter per official ('+shown+(shown===1?' request)':' requests)'))+'</button>';
     [].forEach.call(cards.querySelectorAll('.fu-card[data-a]'),function(b){ b.addEventListener('click',function(){
       window.cbRowFilter=null; var a=b.dataset.a; T.setSet('Follow-up', one===a?null:[a]); }); });
     cards.querySelector('.fu-digest').addEventListener('click',openDigest);

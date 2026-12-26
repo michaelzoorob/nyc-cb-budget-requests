@@ -266,7 +266,8 @@ def main():
         for c in boards:
             boards[c]["needs"][n["id"]] = {"counts": series[c], "rate": rate[c], "rank": ranks[c], "countRank": count_ranks[c],
                                            "vsMedian": round(rate[c] / med, 2) if med else None,
-                                           "requests": [], "yearsRequested": [], "yearsMentioned": []}
+                                           "requests": [], "yearsRequested": [], "yearsMentioned": [],
+                                           "codes": {}}      # earlier years' requests, which the page links to
 
     # --- the Register ------------------------------------------------------------
     reg_path = fetch(REGISTER_URL + "?" + urllib.parse.urlencode({"$limit": "1000000"}),
@@ -321,7 +322,11 @@ def main():
                 years = need["yearsRequested" if direct else "yearsMentioned"]
                 if fy not in years:
                     years.append(fy)
-                if fy == latest:
+                if fy != latest:
+                    codes = need["codes"].setdefault(fy, [])
+                    if r["tracking_code"] not in codes:
+                        codes.append(r["tracking_code"])
+                else:
                     need["requests"].append({
                         "trackingCode": r["tracking_code"], "priority": r["priority"], "type": cap,
                         "category": r["request"], "agency": agency,
